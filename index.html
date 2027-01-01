@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>地下城食堂 / Cantine du Donjon v0.6.0</title>
+<title>地下城食堂 / Cantine du Donjon v0.7.1</title>
 <meta name="description" content="招募夥伴、深入地下城打怪採集食材，回鎮上開食堂賣料理的像素 RPG。Recrutez des compagnons, explorez le donjon, puis servez vos plats à la cantine !">
 <meta name="theme-color" content="#141021">
 <meta property="og:type" content="website">
@@ -15,8 +15,8 @@
 <meta name="twitter:title" content="地下城食堂 / Cantine du Donjon">
 <meta name="twitter:description" content="招募夥伴、深入地下城打怪採集食材，回鎮上開食堂賣料理的像素 RPG。Recrutez des compagnons, explorez le donjon, puis servez vos plats à la cantine !">
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-html,body{margin:0;height:100%;background:#141021;color:#fff8e7;font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+html,body{margin:0;height:100%;touch-action:manipulation;-webkit-text-size-adjust:100%;overscroll-behavior:none;background:#141021;color:#fff8e7;font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
 #app{max-width:430px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;background:#1d1730;overflow:hidden}
 header{height:36px;flex:0 0 36px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 10px;background:#241b3d;border-bottom:2px solid #c9a24b;font-weight:800;font-size:15px}
 #gold{color:#ffd94d;background:#3a2c12;border:1px solid #c9a24b;border-radius:999px;padding:2px 10px;font-size:14px;white-space:nowrap}
@@ -668,7 +668,7 @@ button.danger{background:linear-gradient(#e5484d,#a51f26);color:#fff;border-colo
  .tableScene .orderBubble img{width:24px;height:24px}
 }
 @media(prefers-reduced-motion:reduce){.serveBar,.shopToast,.tableCard.selected{animation:none}}
-/* ===== v0.6.0 料理完成改到下方資訊區 =====
+/* ===== v0.7.0 料理完成改到下方資訊區 =====
    舊版揭曉卡蓋在舞台上，卡片 max-height 被舞台截住、料理圖照原尺寸
    溢出框框下緣，左右還留大片空。改成下方橫式卡：料理圖完整收在框內
    （正方形圖、正方形框，不裁切不溢出），標題、稀有度、料理名、
@@ -701,11 +701,25 @@ button.danger{background:linear-gradient(#e5484d,#a51f26);color:#fff;border-colo
 .chestWrap .itemCard{max-height:100%;overflow-y:auto}
 .chestWrap>img{max-width:92%;max-height:100%}
 @media(prefers-reduced-motion:reduce){.dishCard{animation:none}}
+/* ===== v0.7.0 階段1 夥伴：個性標籤＋好感心數＋技能成長說明 ===== */
+.slot .bondRow{display:flex;justify-content:space-between;align-items:center;gap:3px;font-size:9.5px;font-weight:1000;line-height:1.35;white-space:nowrap}
+.slot .hearts{color:#ff8ac2;letter-spacing:.5px}
+.slot .traitTag{color:#ffe28a;overflow:hidden;text-overflow:ellipsis}
+.cand .ctrait{margin:3px 0 1px;background:#3a2c12;border:1.5px solid #ffd94d;color:#ffe9bb;border-radius:999px;padding:1px 6px;font-size:11.5px;font-weight:1000;line-height:1.45}
+.cand .ctraitRule{font-size:10px;line-height:1.35;color:#e8ddff;font-weight:800;margin:2px 0}
+.cand .cbond{font-size:11px;font-weight:1000;color:#ff8ac2;line-height:1.35}
+.cand .cstats{font-size:10.5px}
+@media(max-width:899px){.candidates{top:44px}.cand{padding:5px 4px}.cand img{width:34px;height:42px}
+ .cand .cname{font-size:14px}.cand .cclass{font-size:11px}.cand .ctrait{font-size:10.5px;padding:0 4px}
+ .cand .ctraitRule{font-size:9px;line-height:1.3}.cand .cbond{font-size:10px}
+ .cand .cstats{font-size:9.5px;line-height:1.32;margin:2px 0}.cand button{min-height:36px;padding:5px 6px}
+ .slot .bondRow{font-size:8.5px}.slot .hearts{font-size:7.5px;letter-spacing:0}}
+@media(min-width:900px){.slot .bondRow{font-size:11.5px}.cand .ctrait{font-size:13px}.cand .ctraitRule{font-size:11.5px}.cand .cstats{font-size:12px}}
 </style>
 </head>
 <body>
 <div id="app">
-<header><span>地下城食堂<small>v0.6.0</small></span><span><button id="muteBtn" aria-label="音效開關">🔊</button><button id="bagBtn" aria-label="背包">🎒 背包</button><button id="langBtn">FR</button><span id="gold">🪙 120 G</span><button id="saveBtn" aria-label="存檔">💾</button></span></header>
+<header><span>地下城食堂<small>v0.7.1</small></span><span><button id="muteBtn" aria-label="音效開關">🔊</button><button id="bagBtn" aria-label="背包">🎒 背包</button><button id="langBtn">FR</button><span id="gold">🪙 120 G</span><button id="saveBtn" aria-label="存檔">💾</button></span></header>
 <main id="stage"></main>
 <section id="party" aria-label="隊伍"></section>
 <section id="bottom"></section>
@@ -720,6 +734,10 @@ button.danger{background:linear-gradient(#e5484d,#a51f26);color:#fff;border-colo
 <script src="assets/data-08.js"></script>
 <script src="assets/data-09.js"></script>
 <script>
+/* ===== v0.7.1 防雙擊/捏合放大（iOS Safari 不理 viewport user-scalable）===== */
+['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},{passive:false})});
+document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preventDefault()},{passive:false});
 /* ===== src/data.js ===== */
 // ===== 資料模組：夥伴 / 魔物 / 食材稀有度 / 裝備 / 食譜（只放資料，不放流程邏輯）=====
 const LEADER={id:'liya',name:'梨亞',cls:'劍士',sprite:'hero1',hue:0,lv:5,hp:86,maxHp:86,mp:18,maxMp:18,atk:22,spd:12,skill:{name:'疾風斬',mp:6,type:'dmg',mult:1.7}};
@@ -839,7 +857,7 @@ function makeCandidate(tpl,lv){
  c.atk=tpl.atk+g.atk*k;c.spd=tpl.spd+Math.floor(k/2);
  return c;
 }
-function freshCandidates(lv){return POOL.slice(0,3).map(c=>attachWorn(makeCandidate(c,lv)))}
+function freshCandidates(lv){return POOL.slice(0,3).map(c=>attachBond(attachWorn(makeCandidate(c,lv))))}
 // ===== 裝備跟著人走：主角與每位夥伴身上裝備永久保留（隔天招募同一位還穿著、全滅不掉）=====
 // 只有玩家主動換裝/卸下/分解/合成用掉，裝備才離開身上；換下來的回背包
 function syncWorn(hero){if(!hero)return;
@@ -847,6 +865,122 @@ function syncWorn(hero){if(!hero)return;
 function attachWorn(hero){const it=S.wornGear[hero.id];
  if(it&&hero.equipment!==it){hero.equipment=it;applyItemStats(hero,it,1)}return hero}
 function wornOwnerName(id){const t=id==='liya'?LEADER:POOL.find(c=>c.id===id);return t?t.name:id}
+// ===== v0.7.0 階段1 夥伴豐富：專屬技能成長 / 好感 / 隨機個性 =====
+// 個性在第一次見到這位夥伴時隨機決定，之後跟著人走：隔天招回同一位，個性與好感都保留。
+// 所有加成都寫在候選卡與觸發訊息裡，明算帳、不暗改數值。
+const TRAITS={
+ spicy:{icon:'🌶',name:'愛吃辣',rule:'營火或全隊料理用到熾心辣椒時好感額外+5；餐廳賣出辣椒料理時額外+2'},
+ dark:{icon:'🌙',name:'怕黑',rule:'營火聊天好感額外+4；營火小休息額外回復6 HP・3 MP'},
+ collector:{icon:'🎒',name:'愛收集',rule:'採集時有30%機率多採1份'},
+ early:{icon:'🌅',name:'早起鳥',rule:'餐廳每接待1位客人，好感額外+1'},
+ sweet:{icon:'🍯',name:'愛吃甜',rule:'營火或全隊料理用到星光蜂蜜或夜翼莓果時好感額外+5；餐廳賣出蜂蜜或莓果料理時額外+2'},
+ herb:{icon:'🌿',name:'懂藥草',rule:'使用治療藥草時回復量+8 HP'},
+};
+const TRAIT_KEYS=Object.keys(TRAITS);
+// 專屬技能隨等級成長：每升1級強化數值，Lv.8 與 Lv.11 追加效果（說明顯示成長後數值）
+const SKILL_GROWTH={liya:{per:.07},noah:{per:.09},mina:{per:5},takumi:{per:.07},
+ aira:{per:.08},sakura:{per:5},ron:{per:.06},vera:{per:.07},kain:{per:.09}};
+function skillOf(h){
+ const base=h.skill,k=Math.max(0,h.lv-5),per=(SKILL_GROWTH[h.id]||{per:base.type==='heal'?4:.07}).per;
+ const extraMp=h.lv>=11?(base.type==='heal'?10:4):h.lv>=8?(base.type==='heal'?6:2):0;
+ if(base.type==='heal')return {...base,amount:base.amount+per*k,per,extraMp};
+ return {...base,mult:Math.round((base.mult+per*k)*100)/100,per,extraMp};
+}
+function skillGrowthText(h){
+ const sk=skillOf(h);
+ const main=sk.type==='heal'?`單體回復 +${sk.amount} HP`:`傷害倍率 ×${sk.mult.toFixed(2)}`;
+ const perText=sk.type==='heal'?`每升1級回復+${sk.per}`:`每升1級倍率+${sk.per.toFixed(2)}`;
+ const mile=h.lv>=11
+  ?(sk.type==='heal'?'Lv.11追加：目標額外回復10 MP':'Lv.11追加：施放後回復4 MP')
+  :h.lv>=8
+  ?(sk.type==='heal'?'Lv.8追加：目標額外回復6 MP':'Lv.8追加：施放後回復2 MP')
+  :(sk.type==='heal'?'Lv.8追加：目標額外回復6 MP':'Lv.8追加：施放後回復2 MP');
+ return `${main}（${perText}；${mile}）`;
+}
+function skillLabelHero(h){return `${h.skill.name}・${skillGrowthText(h)}（MP ${h.skill.mp}）`}
+function attachBond(h){
+ if(!h||!S)return h;
+ S.affinity=S.affinity||{};S.traits=S.traits||{};S.bondSeen=S.bondSeen||{};S.pendingBondScenes=S.pendingBondScenes||[];
+ if(h.id==='liya'){h.trait=null;h.affinity=0;return h}
+ if(!S.traits[h.id])S.traits[h.id]=TRAIT_KEYS[Math.floor(Math.random()*TRAIT_KEYS.length)];
+ h.trait=S.traits[h.id];h.affinity=S.affinity[h.id]||0;
+ return h;
+}
+function ensureCompanionData(){
+ if(!S)return;
+ S.affinity=S.affinity||{};S.traits=S.traits||{};S.bondSeen=S.bondSeen||{};S.pendingBondScenes=S.pendingBondScenes||[];
+ [...(S.party||[]),...(S.candidates||[])].forEach(h=>h&&attachBond(h));
+}
+function traitOf(h){return h&&h.trait?TRAITS[h.trait]:null}
+function heartsCount(points){return [10,25,45,70,100].filter(t=>points>=t).length}
+function heartsText(h){const n=heartsCount((S.affinity&&S.affinity[h.id])||h.affinity||0);
+ return '♥'.repeat(n)+'♡'.repeat(5-n)}
+// 好感里程碑小劇情：好感達10（♥）與45（♥♥♥）各一段，每位夥伴2段，溫馨短句
+const BOND_SCENES={
+ noah:['諾亞把火球收成一朵小小的火花，照亮營火旁的書頁。「跟妳一起冒險，連地下城都像圖書館一樣安心。」「那下次我帶熱茶，妳負責念故事。」梨亞笑著說。',
+  '諾亞在筆記本最後一頁畫了四個小人，旁邊寫著「食堂的大家」。「以前我只記錄魔法，現在想記錄的人變多了。」'],
+ mina:['米娜輕輕搖了搖鈴鐺，聲音像星星落在水面上。「梨亞，謝謝妳每次都先問大家累不累。」「因為妳的鈴聲一響，大家就安心了呀。」',
+  '米娜把一朵小白花別在梨亞的圍裙上。「這是謝謝妳的。食堂的湯和妳的笑容，都是治癒魔法喔。」'],
+ takumi:['拓真把箭頭擦得亮亮的，望著遠處的風。「風向對了，路就對了。跟妳們走，風一直都很好。」「那就繼續順風前進吧！」梨亞說。',
+  '拓真默默把最完整的莓果留給梨亞。「獵人的規矩：最好的，要給帶路的人。」'],
+ aira:['艾拉在指尖凝出一朵小冰花，遞到梨亞面前。「冰不只是冷的。跟妳們在一起，它會變成漂亮的東西。」',
+  '艾拉把冰鎮過的布巾敷在梨亞額頭上。「店長也要休息。妳倒下了，誰來煮湯給我們喝？」'],
+ sakura:['櫻在營火旁輕輕哼著歌，櫻花瓣落在湯鍋邊。「願我們的食堂，每天都有人笑著說好吃。」「一定會的。」梨亞點頭。',
+  '櫻泡了一壺花茶，先倒給梨亞。「神社的規矩：先謝謝照顧大家的人。今天，謝謝妳。」'],
+ ron:['羅恩攤開手繪地圖，上面標滿了食堂和營火的位置。「冒險的終點不是寶藏，是回來吃飯的地方。」「那你可要每次都回來。」梨亞說。',
+  '羅恩把一枚舊銅幣放進梨亞手心。「幸運幣。連射會失手，但跟妳們的緣分不會。」'],
+ vera:['薇拉收劍入鞘，難得露出笑容。「妳的湯比任何訓練都更能讓人站起來。」「那明天也來喝，管飽！」梨亞拍胸脯。',
+  '薇拉把披風披到睡著的夥伴身上，輕聲說：「守護別人原來是這種感覺。梨亞，是妳教我的。」'],
+ kain:['凱恩望著星星，暗影在指尖安靜地跳舞。「黑暗不可怕，可怕的是沒人一起看星星。謝謝妳在。」',
+  '凱恩把一顆發光的小石子放在食堂櫃檯。「夜裡的燈。客人迷路時，就看著它走回來。」'],
+};
+// 加好感：amount 為全體夥伴基本值，extraFn(h) 回傳個性額外值；跨過里程碑排入小劇情
+function gainAffinity(amount,reason,extraFn,onlyHero){
+ ensureCompanionData();
+ const targets=(onlyHero?[onlyHero]:S.party.slice(1)).filter(h=>h&&h.id!=='liya');
+ const notes=[];
+ for(const h of targets){
+  attachBond(h);
+  const add=amount+(extraFn?extraFn(h)||0:0);
+  if(add<=0)continue;
+  const before=S.affinity[h.id]||0,after=before+add;
+  S.affinity[h.id]=after;h.affinity=after;
+  notes.push(`${h.name} +${add} ${heartsText(h)}`);
+  [10,45].forEach((mile,stage)=>{
+   const seen=S.bondSeen[h.id]||[];
+   if(before<mile&&after>=mile&&!seen.includes(stage)
+    &&!S.pendingBondScenes.some(x=>x.id===h.id&&x.stage===stage))
+    S.pendingBondScenes.push({id:h.id,stage});
+  });
+ }
+ renderParty();
+ return notes.length?`♥ 夥伴好感上升（${reason}）：${notes.join('、')}`:'';
+}
+function showBondScenes(done){
+ ensureCompanionData();
+ const next=S.pendingBondScenes[0];
+ if(!next){if(done)done();return}
+ const tpl=POOL.find(p=>p.id===next.id);
+ const hero=S.party.find(h=>h.id===next.id)||tpl;
+ const scene=(BOND_SCENES[next.id]||[])[next.stage]||'';
+ sfx('happy');
+ dialogue(`${tpl?tpl.name:next.id}・好感小劇情 ${hero?heartsText(hero):''}`,
+  scene+'\n（好感里程碑達成，個性與好感會保留，隔天招回同一位還在。）',
+  [['♥ 繼續',()=>{
+    S.pendingBondScenes.shift();
+    S.bondSeen[next.id]=[...(S.bondSeen[next.id]||[]),next.stage];
+    renderParty();showBondScenes(done);
+  }]]);
+ compactBottom();
+}
+function cookingTraitExtra(ings){
+ const names=(ings||[]).map(i=>i.name);
+ return h=>{
+  if(h.trait==='spicy'&&names.includes('熾心辣椒'))return 5;
+  if(h.trait==='sweet'&&(names.includes('星光蜂蜜')||names.includes('夜翼莓果')))return 5;
+  return 0;
+ };
+}
 const ING_RARITY=[
  {rarity:'普通',color:'#f2f2f2',weight:70,value:15},
  {rarity:'魔法',color:'#4da3ff',weight:20,value:30},
@@ -864,7 +998,7 @@ const ITEMS=[
 
 /* ===== src/core.js ===== */
 // ===== 核心模組：狀態 / 隊伍狀態欄 / 對話框 / 開場 =====
-const DATA=window.DATA;
+const DATA=window.DATA;;
 const $=id=>document.getElementById(id);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const rnd=(a,b)=>Math.floor(a+Math.random()*(b-a+1));
@@ -875,7 +1009,7 @@ function reset(){
  atContinue=false;
  B=null;R=null;MENU=null;BAG={tab:'equip',detailUid:null,target:0,msg:'',warn:false,returnToChest:false};
  SYN={mode:'fuse',sel:[],enhUid:null,phase:'select',result:null,from:'yard',msg:'',warn:false};
- S={gold:120,exp:0,party:[structuredClone(LEADER)],candidates:[],herbs:3,scene:'intro',pos:{x:50,y:88},trail:[],depth:1,maxDepth:0,inDungeon:false,returnedToday:false,chestGoldTaken:false,ingredients:[],floor:null,day:1,recipes:['果凍紫晶湯','夜翼莓果派','香煎紫晶菇排','熾心辣椒燉鍋','洞窟蟹肉燉飯','星光蜂蜜布丁','冰晶薄荷聖代'],proficiency:0,reputation:3,foodBuff:0,pityIng:0,pityChest:0,item:null,equipped:false,active:-1,backpack:[],materials:{},pendingLoot:[],chestCallback:null,wornGear:{},runLoot:null,todayMenu:null};
+ S={gold:120,exp:0,party:[structuredClone(LEADER)],candidates:[],herbs:3,scene:'intro',pos:{x:50,y:88},trail:[],depth:1,maxDepth:0,inDungeon:false,returnedToday:false,chestGoldTaken:false,ingredients:[],floor:null,day:1,recipes:['果凍紫晶湯','夜翼莓果派','香煎紫晶菇排','熾心辣椒燉鍋','洞窟蟹肉燉飯','星光蜂蜜布丁','冰晶薄荷聖代'],proficiency:0,reputation:3,foodBuff:0,pityIng:0,pityChest:0,item:null,equipped:false,active:-1,backpack:[],materials:{},pendingLoot:[],chestCallback:null,wornGear:{},runLoot:null,todayMenu:null,affinity:{},traits:{},bondSeen:{},pendingBondScenes:[]};
  // 後院舊裝備：背包先有 3 件普通裝備 + 史萊姆膠，馬上能試三合一合成
  S.backpack.push(makeItem(0,0),makeItem(0,2),makeItem(0,1));S.materials={slime:2};
  S.candidates=freshCandidates(S.party[0].lv);
@@ -901,7 +1035,7 @@ function gainExp(amount){
 }
 function expText(r){ // 結算文字：+XX 經驗值（目前進度），升級時附 LEVEL UP 說明
  return `經驗值 +${r.gained}（經驗 ${S.exp}/${expNeed(S.party[0].lv)}）`+
-  (r.leveled?`\n✨ LEVEL UP！全員升到 Lv.${r.toLv}！HP 回復上限的 50%、MP 全滿。`:'');
+  (r.leveled?`\n✨ LEVEL UP！全員升到 Lv.${r.toLv}！HP 回復上限的 50%、MP 全滿，專屬技能也成長了！`:'');
 }
 function levelUpFx(fromLv,toLv){
  sfx('levelup');
@@ -1010,9 +1144,10 @@ const FLOOR_THEMES=[
 function floorTheme(d){return FLOOR_THEMES[(Math.max(1,d)-1)%FLOOR_THEMES.length]}
 function floorBg(d){return floorTheme(d).bg}
 // 技能說明：治癒是單體（不是全隊），標明回復量；酒館卡與戰鬥按鈕共用
-function skillLabel(sk){return sk.type==='heal'?`${sk.name}・單體回復 +${sk.amount} HP（MP ${sk.mp}）`:`${sk.name}（MP ${sk.mp}）`}
+function skillLabel(h){return skillLabelHero(h)}
 function healEst(h,amount){return Math.min(amount,h.maxHp-h.hp)}
 function renderParty(){
+ ensureCompanionData();
  updateBgm();
  $('gold').textContent=`${S.inDungeon?'B'+S.depth+'・':''}第${S.day}天🪙${S.gold}G`;
  const bb=$('bagBtn');if(bb)bb.textContent=`🎒${bagUsed()}/${BAG_CAP}`;
@@ -1039,7 +1174,12 @@ function renderParty(){
   if(h.equipment)eqTag.title=itemDisplayName(h.equipment);
   n2.append(el('span','',`MP ${h.mp}/${h.maxMp}`),eqTag);
   const n3=el('div','nums expNums');n3.append(el('span','',`經驗 ${S.exp}/${expNeed(h.lv)}`));
-  s.append(hb,mb,eb,n1,n2,n3);p.append(s);
+  const bond=el('div','bondRow');
+  if(h.id==='liya')bond.append(el('span','hearts','♥ 主角'),el('span','traitTag','✦ 技能成長'));
+  else{const tr=traitOf(h);
+   bond.append(el('span','hearts',heartsText(h)),
+    el('span','traitTag',tr?`${tr.icon} ${tr.name}`:''));}
+  s.append(hb,mb,eb,n1,n2,n3,bond);p.append(s);
  }
 }
 function setStage(bg){const st=$('stage');st.replaceChildren();st.style.backgroundImage=`url(${DATA[bg]})`;st.style.backgroundPosition='center';st.style.backgroundSize='cover';return st}
@@ -1053,12 +1193,12 @@ function dialogue(speaker,text,buttons){
 const INTRO=[
  ['梨亞','村子北邊的地下城裡，最近半夜都會傳來奇怪的鈴聲……'],
  ['村長','傳說地下城越深，寶箱和稀有食材越好，但怪物也越強。梨亞，先去橡木酒館找齊夥伴吧，一個人太危險了。'],
- ['梨亞','好！招募三位夥伴，組成四人隊伍，我們就出發！背包裡有後院舊裝備 3 件，寶箱裝備先進背包比較；3 件同稀有度就能去後院合成台賭一把——失敗裝備消失喔！打倒魔物、採集、開寶箱、接待客人都會累積全隊共享經驗值，一起升級！記得：全滅的話本趟戰利品全部失去，主動撤退就全部保留；身上已裝備的裝備不會掉，夥伴的裝備跟著人走。進度會隨時自動記憶，誤按返回離開也沒關係，再進來按「繼續遊戲」就回到離開的地方。'],
+ ['梨亞','好！招募三位夥伴，組成四人隊伍，我們就出發！背包裡有後院舊裝備 3 件，寶箱裝備先進背包比較；3 件同稀有度就能去後院合成台賭一把——失敗裝備消失喔！打倒魔物、採集、開寶箱、接待客人都會累積全隊共享經驗值，一起升級！記得：全滅的話本趟戰利品全部失去，主動撤退就全部保留；身上已裝備的裝備不會掉，夥伴的裝備跟著人走。進度會隨時自動記憶，誤按返回離開也沒關係，再進來按「繼續遊戲」就回到離開的地方。夥伴有隨機個性與好感心數，專屬技能會隨等級成長，營火聊天還能觸發小劇情喔！'],
 ];
 function intro(i){
  clearPanelOverlay();
  S.scene='intro';const st=setStage('overworld');
- const ov=el('div','overlay');ov.append(el('div','title','地下城食堂'),el('div','subtitle','招募夥伴・深入地下城・開餐館經營　v0.6.0'));st.append(ov);
+ const ov=el('div','overlay');ov.append(el('div','title','地下城食堂'),el('div','subtitle','招募夥伴・深入地下城・開餐館經營\u3000v0.7.1'));st.append(ov);
  const [sp,tx]=INTRO[i];
  dialogue(sp,tx,[[i<INTRO.length-1?'下一句 ▶':'前往酒館招募夥伴',()=>i<INTRO.length-1?intro(i+1):tavern('老闆娘：歡迎光臨橡木酒館！今天有幾位冒險者在找隊伍喔。')]]);
  checkpoint({name:'intro',i});
@@ -1072,7 +1212,7 @@ function refreshCandidates(){
  S.gold-=cost;
  const joined=new Set(S.party.map(h=>h.id));
  const avail=POOL.filter(c=>!joined.has(c.id)).sort(()=>Math.random()-.5).slice(0,3);
- S.candidates=avail.map(c=>attachWorn(makeCandidate(c,S.party[0].lv)));
+ S.candidates=avail.map(c=>attachBond(attachWorn(makeCandidate(c,S.party[0].lv))));
  renderParty();tavern(`老闆娘：收你 ${cost} G！我去後面喊一聲，換一批冒險者來啦。`);
 }
 function tavern(msg){
@@ -1083,26 +1223,31 @@ function tavern(msg){
  for(let i=0;i<3;i++){
   const c=S.candidates[i];
   if(!c){wrap.append(el('div','seat','空位\n刷新後會有新夥伴'));continue}
+  attachBond(c);
   const card=el('div','cand');card.append(img(c.sprite,'',c.hue),el('div','cname',c.name),el('div','cclass',`Lv.${c.lv} ${c.cls}`));
-  card.append(el('div','cstats',`HP ${c.maxHp}　MP ${c.maxMp}\n攻擊 ${c.atk}　速度 ${c.spd}\n技能：${skillLabel(c.skill)}`));
+  const tr=traitOf(c);
+  if(tr)card.append(el('div','ctrait',`${tr.icon} 個性：${tr.name}`),el('div','ctraitRule',tr.rule));
+  card.append(el('div','cbond',`好感 ${heartsText(c)}`));
+  card.append(el('div','cstats',`HP ${c.maxHp}　MP ${c.maxMp}\n攻擊 ${c.atk}　速度 ${c.spd}\n技能：${skillLabelHero(c)}`));
   if(c.equipment)card.append(el('div','cgear',`⚔ ${itemDisplayName(c.equipment)}（裝備跟著他）`));
   const btn=el('button','','招募加入');btn.disabled=S.party.length>=4;
   const recruit=()=>{if(!S.candidates[i]||S.party.length>=4)return;
-   S.party.push(attachWorn(makeCandidate(POOL.find(p=>p.id===c.id),S.party[0].lv)));S.candidates[i]=null;renderParty();
-   tavern(S.party.length>=4?`${c.name}：隊伍到齊了！出發去地下城吧！`:`${c.name}：請多指教！還需要 ${4-S.party.length} 位夥伴。`)};
+   const joined=attachBond(attachWorn(makeCandidate(POOL.find(p=>p.id===c.id),S.party[0].lv)));S.party.push(joined);S.candidates[i]=null;const bondNote=gainAffinity(2,'一起冒險',null,joined);renderParty();
+   tavern((S.party.length>=4?`${c.name}：隊伍到齊了！出發去地下城吧！`:`${c.name}：請多指教！還需要 ${4-S.party.length} 位夥伴。`)+(bondNote?'\n'+bondNote:''))};
   btn.onclick=e=>{e.stopPropagation();recruit()};
   card.onclick=recruit; // 點整張卡（角色/名字）也能招募，不只下面小按鈕
   card.append(btn);wrap.append(card);
  }
  st.append(wrap);
  const full=S.party.length>=4;
- dialogue('酒館老闆娘',msg+`\n夥伴等級與梨亞相同（Lv.${S.party[0].lv}，經驗 ${S.exp}/${expNeed(S.party[0].lv)}），全隊共享經驗值，一起升級。`,[
+ dialogue('酒館老闆娘',msg+`\n夥伴等級與梨亞相同（Lv.${S.party[0].lv}，經驗 ${S.exp}/${expNeed(S.party[0].lv)}），全隊共享經驗值，一起升級。專屬技能隨等級成長；個性與好感會保留，隔天招回同一位還在。`,[
   [`🔄 刷新夥伴（20 G）`,refreshCandidates,true,S.gold<20||full],
   ['重新選擇隊伍',()=>{const lv=S.party[0].lv;S.party.forEach(syncWorn);const leader=attachWorn(makeCandidate(LEADER,lv));S.party=[leader];S.candidates=freshCandidates(lv);renderParty();tavern('老闆娘：好，重新來過。今天的冒險者都在這裡了。夥伴的裝備跟著他們走，下次招募同一位還穿著，不會空空的。')},true,S.party.length===1],
   ['⚔ 出發冒險！',()=>startMap(),false,!full],
   ['🗺 回地圖',()=>startMap(),true],
  ]);
  checkpoint({name:'tavern',msg});
+ if(S.pendingBondScenes&&S.pendingBondScenes.length)showBondScenes(()=>tavern(msg));
 }
 
 /* ===== src/explore.js ===== */
@@ -1295,6 +1440,8 @@ function moveDirection(dx,dy){
 function returnFloor(msg){
  if(!S.floor){depthChoice(msg);return}
  S.floor.locked=false;S.floor.moving=false;drawFloorMap(msg);
+ if(S.pendingBondScenes&&S.pendingBondScenes.length)
+  showBondScenes(()=>{drawFloorMap(msg)});
 }
 // 戰鬥節點的怪物：種類隨深度解鎖、依節點輪替，同層每場不完全一樣；強度縮放與樓層相同
 function battleNodeFoes(node){
@@ -1382,6 +1529,14 @@ function gatherScene(node){
  dialogue('採集點',`發現了${main.name}！大家拿著籃子採集吧。`,[
   ['🌿 採集！',async()=>{
    node.cleared=true;S.ingredients.push(...got);
+   const collectNotes=[];
+   S.party.slice(1).forEach(h=>{attachBond(h);
+    if(h.trait==='collector'&&Math.random()<.3){
+     const extra=rollIngredient({name:main.name,icon:main.icon},S.depth);
+     got.push(extra);S.ingredients.push(extra);
+     collectNotes.push(`🎒 愛收集的${h.name}多採了1份【${extra.rarity}】${extra.name}！`);
+    }});
+   const bondNote=gainAffinity(1,'一起冒險');
    const expR=gainExp(4+S.depth);sfx('gather');renderParty();
    const reveal=el('div','gatherReveal');
    got.forEach(ing=>{
@@ -1399,7 +1554,7 @@ function gatherScene(node){
     setTimeout(()=>fly.remove(),700);
    });
    dialogue('採集完成',
-    `採集到 ${got.map(x=>`【${x.rarity}】${x.name}`).join('、')}！\n${expText(expR)}\n食材共 ${S.ingredients.length} 份，帶回食堂做菜吧。`,
+    `採集到 ${got.map(x=>`【${x.rarity}】${x.name}`).join('、')}！${collectNotes.length?'\n'+collectNotes.join('\n'):''}\n${expText(expR)}${bondNote?'\n'+bondNote:''}\n食材共 ${S.ingredients.length} 份，帶回食堂做菜吧。`,
     [['🌿 收下，繼續探索',()=>returnFloor('採集完成，繼續探索。')]]);
    compactBottom();checkpoint({name:'floor',msg:'採集完成，繼續探索。'});
   }],
@@ -1434,16 +1589,30 @@ function campNode(node,msg){
   [`🍲 營火料理回復（食材 ${S.ingredients.length} 份）`,
    ()=>cookScene(()=>campNode(node,'營火料理吃飽了，狀態回復！'),'吃飽了，回到營火'),
    true,S.ingredients.length<1],
-  [node.rested?'💤 小休息（這一層已休息過）':'💤 小休息（全員回復 12 HP・6 MP）',
+  [node.chatted?'💬 營火聊天（這一層聊過了）':'💬 營火聊天（好感+8，怕黑額外+4）',
+   ()=>{node.chatted=true;
+    const note=gainAffinity(8,'營火聊天',h=>h.trait==='dark'?4:0);
+    const darkNames=S.party.slice(1).filter(h=>h.trait==='dark').map(h=>h.name);
+    const chatMsg='大家圍著營火聊天，火光暖暖的。'
+     +(darkNames.length?`\n🌙 怕黑的${darkNames.join('、')}靠近火光，心裡踏實多了（好感額外+4）。`:'')
+     +(note?'\n'+note:'');
+    renderParty();showBondScenes(()=>campNode(node,chatMsg));},
+   true,node.chatted],
+  [node.rested?'💤 小休息（這一層已休息過）':'💤 小休息（全員回復 12 HP・6 MP，怕黑額外+6 HP・3 MP）',
    ()=>{node.rested=true;
-    S.party.forEach(h=>{if(h.hp>0){h.hp=Math.min(h.maxHp,h.hp+12);h.mp=Math.min(h.maxMp,h.mp+6)}});
-    renderParty();campNode(node,'小休息了一下，精神好多了。')},
+    const darkNames=[];
+    S.party.forEach(h=>{attachBond(h);if(h.hp>0){
+     const dark=h.trait==='dark';if(dark)darkNames.push(h.name);
+     h.hp=Math.min(h.maxHp,h.hp+12+(dark?6:0));h.mp=Math.min(h.maxMp,h.mp+6+(dark?3:0))}});
+    renderParty();campNode(node,'小休息了一下，精神好多了。'
+     +(darkNames.length?`\n🌙 怕黑的${darkNames.join('、')}靠近火光，額外回復6 HP・3 MP。`:''));},
    true,node.rested],
   ['🔥 營火合成（失敗裝備消失）',()=>openSynthesis('camp'),true],
   ['🏠 先回食堂（保留戰利品）',retreat,true],
   ['⬇ 繼續探索',()=>returnFloor('離開營火，繼續探索。點相鄰節點前進。')],
  ]);compactBottom();$('bottom').classList.add('campBottom');
  checkpoint({name:'camp',nodeId:node.id,msg:msg||''});
+ if(S.pendingBondScenes&&S.pendingBondScenes.length)showBondScenes(()=>campNode(node,msg));
 }
 // 越深畫面越暗紫，營造深入感
 function addDepthTint(st){const cyc=Math.floor((S.depth-1)/8);if(!cyc)return;const t=el('div','depthTint');t.style.opacity=Math.min(.4,cyc*.14);st.append(t)}
@@ -1595,9 +1764,11 @@ function battlePrompt(){
  const addHeal=(label,action,amount,dis)=>{const btn=el('button','',label);btn.disabled=!!dis;
   btn.onclick=()=>{B.healPick={action,amount};sfx('click');battlePrompt()};grid.append(btn)};
  add('⚔ 攻擊','attack');
- if(h.skill.type==='heal')addHeal(`✦ ${h.skill.name}・單體 +${h.skill.amount} HP（MP ${h.skill.mp}）`,'skill',h.skill.amount,h.mp<h.skill.mp);
- else add(`✦ ${h.skill.name}（MP ${h.skill.mp}）`,'skill',h.mp<h.skill.mp);
- addHeal(`🌿 治療藥草・單體 +32 HP（×${S.herbs}）`,'heal',32,S.herbs<=0);
+ const sk=skillOf(h);
+ if(sk.type==='heal')addHeal(`✦ ${sk.name}・單體 +${sk.amount} HP（MP ${sk.mp}）`,'skill',sk.amount,h.mp<sk.mp);
+ else add(`✦ ${sk.name}・倍率×${sk.mult.toFixed(2)}（MP ${sk.mp}）`,'skill',h.mp<sk.mp);
+ const herbAmt=32+(h.trait==='herb'?8:0);
+ addHeal(`🌿 治療藥草・單體 +${herbAmt} HP${h.trait==='herb'?'（懂藥草+8）':''}（×${S.herbs}）`,'heal',herbAmt,S.herbs<=0);
  add('🛡 防禦','defend');
  b.append(grid);
  checkpoint({name:'battle'});
@@ -1684,20 +1855,24 @@ async function resolveRound(){
    fx=()=>presentDefend(act.hero);}
   else if(act.action==='heal'||(act.action==='skill'&&h.skill.type==='heal')){
    const isHerb=act.action==='heal';
-   if(isHerb){S.herbs--;if(S.runLoot)S.runLoot.herbUsed++}else h.mp-=h.skill.mp;
+   const sk=skillOf(h);
+   if(isHerb){S.herbs--;if(S.runLoot)S.runLoot.herbUsed++}else h.mp-=sk.mp;
    const chosen=act.target!=null?S.party[act.target]:null;
    const redirected=!(chosen&&chosen.hp>0);
    const t=redirected?S.party.filter(x=>x.hp>0).sort((a,c)=>a.hp/a.maxHp-c.hp/c.maxHp)[0]:chosen;
    const fromPct=t.hp/t.maxHp*100,heroIdx=S.party.indexOf(t);
-   const amt=Math.min(isHerb?32:h.skill.amount,t.maxHp-t.hp);t.hp+=amt;sfx('heal');
-   B.log=(isHerb?`${h.name} 使用回復藥草，${t.name} 回復 ${amt} HP！`:`${h.name} 施展${h.skill.name}，${t.name} 回復 ${amt} HP！`)+(redirected&&act.target!=null?'（原目標倒下，改補最低血）':'');
+   const amt=Math.min(isHerb?32+(h.trait==='herb'?8:0):sk.amount,t.maxHp-t.hp);t.hp+=amt;sfx('heal');
+   let mpNote='';if(!isHerb&&sk.extraMp>0){const mpGain=Math.min(sk.extraMp,t.maxMp-t.mp);t.mp+=mpGain;if(mpGain>0)mpNote=`（${sk.name}追加：${t.name}額外回復 ${mpGain} MP）`}
+   B.log=(isHerb?`${h.name} 使用回復藥草，${t.name} 回復 ${amt} HP！`:`${h.name} 施展${h.skill.name}，${t.name} 回復 ${amt} HP！`)+mpNote+(redirected&&act.target!=null?'（原目標倒下，改補最低血）':'');
    fx=()=>presentHeal(heroIdx,amt,fromPct);
   }else{
-   let mult=1,label='攻擊';
-   if(act.action==='skill'){h.mp-=h.skill.mp;mult=h.skill.mult;label=h.skill.name}
+   let mult=1,label='攻擊',mpNote='';
+   if(act.action==='skill'){const sk=skillOf(h);h.mp-=sk.mp;mult=sk.mult;label=sk.name;
+    if(sk.extraMp>0){const mpGain=Math.min(sk.extraMp,h.maxMp-h.mp);h.mp+=mpGain;
+     if(mpGain>0)mpNote=`（${sk.name}追加：${h.name}回復 ${mpGain} MP）`}}
    const dmg=Math.max(1,Math.round(h.atk*mult*rnd(88,112)/100));
    const fromPct=Math.max(0,foe.hp)/foe.maxHp*100,foeIdx=B.target;
-   foe.hp-=dmg;sfx(act.action==='skill'?'skill':'attack');B.log=`${h.name} 的${label}！${foe.name} 受到 ${dmg} 傷害！`;
+   foe.hp-=dmg;sfx(act.action==='skill'?'skill':'attack');B.log=`${h.name} 的${label}！${foe.name} 受到 ${dmg} 傷害！`+mpNote;
    if(h.starSword){h.mp=Math.min(h.maxMp,h.mp+2)}
    fx=()=>presentHit({attackerSel:`.heroUnit[data-hero="${act.hero}"]`,targetSel:`.enemy[data-foe="${foeIdx}"]`,
     dmg,color:'#ffd94d',fromPct,barSel:`.enemy[data-foe="${foeIdx}"] .ebar i`});
@@ -1735,9 +1910,10 @@ function winBattle(){
  S.ingredients.push(...drops);
  S.maxDepth=Math.max(S.maxDepth,d);
  const expGain=B.foes.reduce((a,f)=>a+(f.exp||7),0);
+ const bondNote=gainAffinity(3,'一起冒險');
  const expR=gainExp(expGain); // Boss 給大量經驗，走同一套門檻，不再直接升一級
  S.active=-1;renderParty();drawBattle();
- const msg=(boss?`B${d} 守護者倒下了！獲得 ${gold} G。`:`B${d} 打倒魔物了！獲得 ${gold} G。`)+`\n${expText(expR)}\n掉落食材：${drops.map(x=>`【${x.rarity}】${x.name}`).join('、')}。\n掉落素材：${matDrops.map(m=>`${MATERIALS[m.key].name} ×${m.count}`).join('、')}（進背包素材頁）${pendingNote()}`;
+ const msg=(boss?`B${d} 守護者倒下了！獲得 ${gold} G。`:`B${d} 打倒魔物了！獲得 ${gold} G。`)+`\n${expText(expR)}${bondNote?'\n'+bondNote:''}\n掉落食材：${drops.map(x=>`【${x.rarity}】${x.name}`).join('、')}。\n掉落素材：${matDrops.map(m=>`${MATERIALS[m.key].name} ×${m.count}`).join('、')}（進背包素材頁）${pendingNote()}`;
  if(boss){
   const back=()=>returnFloor(msg+'\n回到探索地圖，往下樓梯就在前面。');
   dialogue('戰鬥勝利！',msg+'\n守護者身後有寶箱！',[
@@ -1894,10 +2070,11 @@ function cookScene(onDone,doneLabel){
     const n=use.length;S.ingredients=S.ingredients.slice(n);
     const heal=n>=2?30:20,buff=n>=2?2:1;
     S.party.forEach(h=>{if(h.hp>0){h.hp=Math.min(h.maxHp,h.hp+heal);h.mp=Math.min(h.maxMp,h.mp+8);h.atk+=buff}});
+    const bondNote=gainAffinity(6,'營火料理',cookingTraitExtra(use));
     renderParty();
     dishReveal({dish:dishForIngredients(use),ings:use,
-     effectText:`全員回復 ${heal} HP、8 MP，攻擊 +${buff}！`,
-     buttonLabel:next[0],onDone:next[1]});
+     effectText:`全員回復 ${heal} HP、8 MP，攻擊 +${buff}！${bondNote?'\n'+bondNote:''}`,
+     buttonLabel:next[0],onDone:()=>showBondScenes(next[1])});
   }],
   ['先不料理',next[1],true],
  ]);
@@ -2027,19 +2204,20 @@ async function eatDish(){
  await animateIntoPot(ings,ings.length);
  S.ingredients=[];S.proficiency++;
  S.foodBuff=3;S.party.forEach(h=>{if(h.hp>0){h.hp=Math.min(h.maxHp,h.hp+40);h.mp=h.maxMp}});
+ const bondNote=gainAffinity(6,'全隊料理',cookingTraitExtra(ings));
  let unlock='';
  if(!S.recipes.includes('星塵燉鍋')&&(rareUsed||S.proficiency>=1)){S.recipes.push('星塵燉鍋');unlock='\n✨ 新食譜解鎖：「星塵燉鍋」！（熟練度／稀有食材解鎖）下次售價更高。'}
  renderParty();
  dishReveal({dish,ings,
-  effectText:'全隊回復 40 HP、MP 全滿，明天出發攻擊 +3',
+  effectText:'全隊回復 40 HP、MP 全滿，明天出發攻擊 +3'+(bondNote?'\n'+bondNote:''),
   buttonLabel:'🍽 開動！',
-  onDone:()=>{
-   const eatText=`大家把用${used}做的菜吃光光！回復 40 HP、MP 全滿，明天出發全隊攻擊 +3。${unlock}\n食材吃完了，明天再去酒館招募夥伴、深入地下城找寶物和食材吧！`;
+  onDone:()=>showBondScenes(()=>{
+   const eatText=`大家把用${used}做的菜吃光光！回復 40 HP、MP 全滿，明天出發全隊攻擊 +3。${unlock}${bondNote?'\n'+bondNote:''}\n食材吃完了，明天再去酒館招募夥伴、深入地下城找寶物和食材吧！`;
    dialogue('全隊',eatText,
     [[`🌅 第 ${S.day+1} 天：回酒館招募夥伴`,nextDay],
      ['🎉 冒險完成！再玩一次',()=>confirmNewGame(),true]]);
    checkpoint({name:'eatDone',text:eatText});
-  }});
+  })});
 }
 // ===== 開店經營：先設定今日菜單，客人只點菜單上做得出來的料理 =====
 // 特製餐點：菜單設定時加入罕見食材（黃色稀有以上），加入幾份＝幾份特製；
@@ -2474,11 +2652,15 @@ async function serveGuest(i){ // 上菜接既有下鍋＋料理揭曉演出，�
  S.gold+=g.pay;R.income+=g.pay;R.served++;
  if(!g.recipe.soup)S.proficiency++;
  const expGain=g.recipe.soup?3:6;
+ const bondNote=gainAffinity(1,'餐廳幫忙',h=>
+  (h.trait==='early'?1:0)
+  +(h.trait==='spicy'&&g.recipe.name.includes('辣椒')?2:0)
+  +(h.trait==='sweet'&&(g.recipe.name.includes('蜂蜜')||g.recipe.name.includes('莓果'))?2:0));
  const expR=gainExp(expGain);R.expGained+=expGain;
  sfx('serve');setTimeout(()=>{sfx('coin');sfx('happy')},180);
  renderParty();
  dishReveal({dish:g.recipe.name,ings:g.reserved,
-  effectText:`${g.name} 的餐點完成！收入 +${g.pay} G${g.special?`・✨特製滿意度上升，聲望 +${repGain}（現在 ${repStars()} ${S.reputation.toFixed(2)}/5）`:'・一般餐點只得金錢'}\n${expText(expR)}`,
+  effectText:`${g.name} 的餐點完成！收入 +${g.pay} G${g.special?`・✨特製滿意度上升，聲望 +${repGain}（現在 ${repStars()} ${S.reputation.toFixed(2)}/5）`:'・一般餐點只得金錢'}\n${expText(expR)}${bondNote?'\n'+bondNote:''}`,
   buttonLabel:'🍽 上菜！',
   onDone:async()=>{
    g.dish=true;g.happy=true;g.paid=g.pay;
@@ -2498,6 +2680,7 @@ async function serveGuest(i){ // 上菜接既有下鍋＋料理揭曉演出，�
    else if(R.seated>=R.guestCap)R.msg='今天的客人接待完了，打烊結算吧！';
    else R.msg=R.tables.some(g=>g&&!g.happy)?'今日菜單的食材都預留給入座客人了，繼續上菜吧！':'今日菜單都售完了，後續客人不會再點，打烊結算吧！';
    renderShop();
+   if(S.pendingBondScenes&&S.pendingBondScenes.length)showBondScenes(()=>renderShop());
   }});
 }
 function closeShop(){
@@ -3449,6 +3632,49 @@ const FR={
 '他道':'autre plat','已加入這道，再點取消':'ajouté à ce plat, retouche pour annuler',
 '點了移到這道':'touche pour déplacer ici','點了加入這道特製':'touche pour ajouter en spécial à ce plat',
 '減少':'Réduire','增加':'Augmenter','特製份數':'portions spéciales',
+
+// v0.7.0 階段1 夥伴：個性 / 好感 / 技能成長
+'愛吃辣':'Aime le piquant','怕黑':'Peur du noir','愛收集':'Collectionneur','早起鳥':'Lève-tôt','愛吃甜':'Aime le sucré','懂藥草':'Connaît les herbes',
+'個性':'Personnalité','好感':'Affinité','好感小劇情':'Petite scène d’affinité','好感里程碑達成':'palier d’affinité atteint',
+'營火或全隊料理用到熾心辣椒時好感額外+5；餐廳賣出辣椒料理時額外+2':'Cuisine au feu ou en équipe avec du piment ardent : affinité +5 en bonus ; plat au piment vendu au restaurant : +2 en bonus',
+'營火聊天好感額外+4；營火小休息額外回復6 HP・3 MP':'Discussion au feu : affinité +4 en bonus ; petit repos au feu : +6 PV · 3 PM en bonus',
+'採集時有30%機率多採1份':'Récolte : 30 % de chance de récolter 1 portion de plus',
+'餐廳每接待1位客人，好感額外+1':'Restaurant : +1 affinité en bonus par client servi',
+'營火或全隊料理用到星光蜂蜜或夜翼莓果時好感額外+5；餐廳賣出蜂蜜或莓果料理時額外+2':'Cuisine au feu ou en équipe avec du miel étoilé ou des baies aile-de-nuit : affinité +5 en bonus ; plat au miel ou aux baies vendu au restaurant : +2 en bonus',
+'使用治療藥草時回復量+8 HP':'Herbe de soin utilisée : +8 PV de soin',
+'專屬技能隨等級成長':'les compétences signature progressent avec le niveau',
+'專屬技能也成長了':'les compétences signature progressent aussi','技能成長中':'compétence en progression',
+'傷害倍率':'multiplicateur de dégâts','倍率':'multiplicateur',
+'每升1級倍率':'chaque niveau : multiplicateur','每升1級回復':'chaque niveau : soin',
+'追加：施放後回復':'bonus : après lancement, récupère','追加：目標額外回復':'bonus : la cible récupère en plus',
+'追加':'bonus','額外回復':'récupère en plus','回復':'récupère',
+'夥伴好感上升':'Affinité des compagnons en hausse','一起冒險':'aventure ensemble',
+'營火聊天':'Discussion au feu de camp','營火料理':'cuisine au feu de camp','全隊料理':'cuisine d’équipe','餐廳幫忙':'aide au restaurant',
+'個性與好感會保留':'La personnalité et l’affinité sont conservées','隔天招回同一位還在':'le même compagnon recruté demain les garde',
+'這一層聊過了':'déjà discuté à cet étage','怕黑額外':'peur du noir : bonus',
+'大家圍著營火聊天，火光暖暖的':'Tout le monde discute autour du feu, la lumière est chaude',
+'靠近火光，心裡踏實多了（好感額外+4）':'près du feu, bien plus rassuré (affinité +4 en bonus)',
+'靠近火光，額外回復6 HP・3 MP':'près du feu, récupère 6 PV · 3 PM en bonus',
+'多採了1份':'a récolté 1 portion de plus','愛收集的':'le collectionneur ',
+'懂藥草+8':'connaît les herbes +8','主角':'héroïne',
+'夥伴有隨機個性與好感心數，專屬技能會隨等級成長，營火聊天還能觸發小劇情喔':'Les compagnons ont une personnalité aléatoire et des cœurs d’affinité, leurs compétences signature progressent avec le niveau, et discuter au feu peut déclencher de petites scènes',
+'繼續':'Continuer','繼續探索':'Continuer l’exploration','HP':'PV','MP':'PM',
+'諾亞把火球收成一朵小小的火花，照亮營火旁的書頁。「跟妳一起冒險，連地下城都像圖書館一樣安心。」「那下次我帶熱茶，妳負責念故事。」梨亞笑著說。':'Noah réduit sa boule de feu en une petite étincelle qui éclaire le livre près du feu. « Avec toi, même le donjon ressemble à une bibliothèque rassurante. » « La prochaine fois, j’apporte du thé chaud, tu racontes l’histoire. » dit Liya en riant.',
+'諾亞在筆記本最後一頁畫了四個小人，旁邊寫著「食堂的大家」。「以前我只記錄魔法，現在想記錄的人變多了。」':'Sur la dernière page de son carnet, Noah a dessiné quatre petits personnages, avec « la bande de la cantine » à côté. « Avant, je ne notais que la magie. Maintenant, il y a plus de gens à noter. »',
+'米娜輕輕搖了搖鈴鐺，聲音像星星落在水面上。「梨亞，謝謝妳每次都先問大家累不累。」「因為妳的鈴聲一響，大家就安心了呀。」':'Mina secoue doucement sa clochette, un son comme des étoiles sur l’eau. « Liya, merci de toujours demander si tout le monde est fatigué. » « Parce que quand ta clochette sonne, tout le monde se sent rassuré. »',
+'米娜把一朵小白花別在梨亞的圍裙上。「這是謝謝妳的。食堂的湯和妳的笑容，都是治癒魔法喔。」':'Mina accroche une petite fleur blanche au tablier de Liya. « C’est pour te remercier. La soupe de la cantine et ton sourire, c’est de la magie de soin. »',
+'拓真把箭頭擦得亮亮的，望著遠處的風。「風向對了，路就對了。跟妳們走，風一直都很好。」「那就繼續順風前進吧！」梨亞說。':'Takumi polit sa pointe de flèche en regardant le vent au loin. « Quand le vent est bon, le chemin est bon. Avec vous, le vent est toujours bon. » « Alors continuons avec le vent dans le dos ! » dit Liya.',
+'拓真默默把最完整的莓果留給梨亞。「獵人的規矩：最好的，要給帶路的人。」':'Takumi garde discrètement la baie la plus parfaite pour Liya. « Règle de chasseur : le meilleur revient à celle qui montre le chemin. »',
+'艾拉在指尖凝出一朵小冰花，遞到梨亞面前。「冰不只是冷的。跟妳們在一起，它會變成漂亮的東西。」':'Aira fait naître une petite fleur de glace au bout de ses doigts et la tend à Liya. « La glace n’est pas que froide. Avec vous, elle devient quelque chose de beau. »',
+'艾拉把冰鎮過的布巾敷在梨亞額頭上。「店長也要休息。妳倒下了，誰來煮湯給我們喝？」':'Aira pose un linge refroidi à la glace sur le front de Liya. « La patronne aussi doit se reposer. Si tu tombes, qui nous fera la soupe ? »',
+'櫻在營火旁輕輕哼著歌，櫻花瓣落在湯鍋邊。「願我們的食堂，每天都有人笑著說好吃。」「一定會的。」梨亞點頭。':'Près du feu, Sakura fredonne doucement, des pétales de cerisier tombent près de la marmite. « Que notre cantine ait chaque jour quelqu’un qui sourit en disant : c’est délicieux. » « C’est certain. » acquiesce Liya.',
+'櫻泡了一壺花茶，先倒給梨亞。「神社的規矩：先謝謝照顧大家的人。今天，謝謝妳。」':'Sakura prépare un thé aux fleurs et sert Liya en premier. « Règle du sanctuaire : remercier d’abord celle qui prend soin de tout le monde. Aujourd’hui, merci. »',
+'羅恩攤開手繪地圖，上面標滿了食堂和營火的位置。「冒險的終點不是寶藏，是回來吃飯的地方。」「那你可要每次都回來。」梨亞說。':'Ron déplie sa carte dessinée à la main, pleine de marques pour la cantine et les feux de camp. « La fin de l’aventure, ce n’est pas le trésor, c’est l’endroit où l’on revient manger. » « Alors reviens à chaque fois. » dit Liya.',
+'羅恩把一枚舊銅幣放進梨亞手心。「幸運幣。連射會失手，但跟妳們的緣分不會。」':'Ron dépose une vieille pièce de cuivre dans la paume de Liya. « Pièce de chance. Un tir peut rater, mais notre lien, jamais. »',
+'薇拉收劍入鞘，難得露出笑容。「妳的湯比任何訓練都更能讓人站起來。」「那明天也來喝，管飽！」梨亞拍胸脯。':'Vera remet son épée au fourreau et sourit, fait rare. « Ta soupe remet debout mieux que n’importe quel entraînement. » « Alors reviens demain, à volonté ! » dit Liya en se frappant la poitrine.',
+'薇拉把披風披到睡著的夥伴身上，輕聲說：「守護別人原來是這種感覺。梨亞，是妳教我的。」':'Vera pose sa cape sur un compagnon endormi et murmure : « Protéger les autres, c’est donc ça. Liya, c’est toi qui me l’as appris. »',
+'凱恩望著星星，暗影在指尖安靜地跳舞。「黑暗不可怕，可怕的是沒人一起看星星。謝謝妳在。」':'Kain regarde les étoiles, l’ombre danse calmement au bout de ses doigts. « Le noir ne fait pas peur ; ce qui fait peur, c’est de regarder les étoiles seul. Merci d’être là. »',
+'凱恩把一顆發光的小石子放在食堂櫃檯。「夜裡的燈。客人迷路時，就看著它走回來。」':'Kain pose une petite pierre lumineuse sur le comptoir de la cantine. « Une lampe pour la nuit. Si un client se perd, il n’aura qu’à la suivre pour revenir. »',
 // 通用
 '第':'Jour ','天':'','。':'. ','！':' !','，':', ','：':' : ','、':', ','・':' · ','「':'« ','」':' »','【':'[','】':']','（':' (','）':')','？':' ?','……':'…',
 };
@@ -3467,7 +3693,7 @@ function walkTranslate(node){
   if(!e.dataset.ariaOrig)e.dataset.ariaOrig=e.getAttribute('aria-label');
   e.setAttribute('aria-label',LANG==='fr'?translateText(e.dataset.ariaOrig):e.dataset.ariaOrig);
  });
- document.title=LANG==='fr'?'Cantine du Donjon v0.6.0':'地下城食堂 v0.6.0';
+ document.title=LANG==='fr'?'Cantine du Donjon v0.7.1':'地下城食堂 v0.7.1';
 }
 let observer=null;
 function setLang(l){
@@ -3531,7 +3757,7 @@ function saveChecksum(str){let h=0x811c9dc5;
  for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}
  return h.toString(16)}
 function packSave(view){
- const payload={app:'dc',ver:1,gameVer:'0.6.0',savedAt:Date.now(),view,
+ const payload={app:'dc',ver:1,gameVer:'0.7.1',savedAt:Date.now(),view,
   data:encGraph({S,B,R,MENU,BAG,SYN,itemUid,LANG,muted})};
  const body=JSON.stringify(payload);
  const fingerprint=saveChecksum(JSON.stringify(payload.view)+'|'+JSON.stringify(payload.data));
@@ -3629,6 +3855,7 @@ function applyPayload(payload,fromMainStored){
  S.party.forEach(h=>bump(h.equipment));(S.candidates||[]).forEach(c=>c&&bump(c.equipment));
  (S.pendingLoot||[]).forEach(p=>bump(p.item));bump(S.item);
  S.chestCallback=null;
+ ensureCompanionData(); // 舊存檔補上個性/好感欄位，進度不丟
  currentView=payload.view;lastSaveBody='';
  // 只有「本來就是主存檔」才標記已寫入；回復備份要真的寫成主存檔，
  // 原主存檔輪替成備份，才能再回復回來（來回回復不卡住）
@@ -3742,7 +3969,7 @@ function showContinue(payload,backupPayload,note,fromMainStored){
  clearPanelOverlay();
  S.scene='intro';const st=setStage('overworld');
  const ov=el('div','overlay');
- ov.append(el('div','title','地下城食堂'),el('div','subtitle','招募夥伴・深入地下城・開餐館經營'));
+ ov.append(el('div','title','地下城食堂'),el('div','subtitle','招募夥伴・深入地下城・開餐館經營'),el('div','subtitle','v0.7.1'));
  st.append(ov);renderParty();
  const buttons=[['▶ 繼續遊戲',()=>restoreView(payload.view)]];
  if(backupPayload)buttons.push(['↩ 回復備份存檔',()=>restoreBackup(backupPayload),true]);
