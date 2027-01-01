@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>地下城食堂 / Cantine du Donjon v0.7.1</title>
+<title>地下城食堂 / Cantine du Donjon v0.8.1</title>
 <meta name="description" content="招募夥伴、深入地下城打怪採集食材，回鎮上開食堂賣料理的像素 RPG。Recrutez des compagnons, explorez le donjon, puis servez vos plats à la cantine !">
 <meta name="theme-color" content="#141021">
 <meta property="og:type" content="website">
@@ -715,11 +715,138 @@ button.danger{background:linear-gradient(#e5484d,#a51f26);color:#fff;border-colo
  .cand .cstats{font-size:9.5px;line-height:1.32;margin:2px 0}.cand button{min-height:36px;padding:5px 6px}
  .slot .bondRow{font-size:8.5px}.slot .hearts{font-size:7.5px;letter-spacing:0}}
 @media(min-width:900px){.slot .bondRow{font-size:11.5px}.cand .ctrait{font-size:13px}.cand .ctraitRule{font-size:11.5px}.cand .cstats{font-size:12px}}
+
+/* ===== v0.8.0 階段2 地下城豐富：9節點地圖・事件/陷阱/謎題/隱藏房・小Boss守樓梯 ===== */
+.floorNode{width:clamp(30px,11cqh,48px);height:clamp(30px,11cqh,48px);font-size:clamp(14px,4.6cqh,20px)}
+.floorNode .nodeLabel{font-size:clamp(8.5px,2.3cqh,10px);padding:0 5px}
+.floorNode .nodeLabel.labelSide{top:50%;left:calc(100% + 3px);transform:translateY(-50%)}
+.floorParty{width:clamp(48px,17cqh,76px);height:clamp(38px,13.5cqh,60px)}
+.floorNode.miniNode{border-color:#ffb020;background:radial-gradient(circle at 35% 30%,#7a4a12,#3a2008);box-shadow:0 0 14px #ffb02088,0 5px 10px #000b}
+.floorNode.hiddenNode{border-color:#3ddc68;border-style:dashed;background:radial-gradient(circle at 35% 30%,#14532d,#0a2e1a);box-shadow:0 0 14px #3ddc6888,0 5px 10px #000b}
+.floorNode.eventNode{border-color:#ff8ac2}
+.floorNode.trapNode{border-color:#ff5252}
+.floorNode.puzzleNode{border-color:#4da3ff}
+.floorNode.lockedStairs{opacity:.75;border-color:#8a6420;filter:grayscale(.4)}
+.objective.floorObjective{max-width:46%}
+#bottom.eventBottom .btnrow{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#bottom.eventBottom .btnrow button{font-size:13.5px;padding:8px 7px;min-height:44px;line-height:1.3}
+#bottom.eventBottom .dialogue{font-size:14.5px;line-height:1.42;min-height:0}
+.eventEmoji{position:absolute;left:50%;top:24%;transform:translateX(-50%);font-size:min(96px,26cqh);z-index:4;filter:drop-shadow(0 8px 6px #000c);pointer-events:none}
+.gateFoe{position:absolute;left:50%;top:16%;transform:translateX(-50%);width:min(190px,44cqh);height:min(190px,44cqh);object-fit:contain;image-rendering:pixelated;z-index:4;filter:drop-shadow(0 10px 8px #000c);pointer-events:none}
+.gateWeak{position:absolute;left:50%;top:calc(16% + min(190px,44cqh));transform:translateX(-50%);z-index:5;background:#120d22d9;border:1.5px solid #ffb020;color:#ffe28a;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:1000;white-space:nowrap;pointer-events:none}
+@media(min-width:900px){.floorNode{width:clamp(36px,11cqh,58px);height:clamp(36px,11cqh,58px)}
+ #bottom.eventBottom .btnrow button{font-size:15px;padding:10px 9px}
+ #bottom.eventBottom .dialogue{font-size:16px}}
+/* ===== v0.8.1 酒館候選卡不被蓋住 =====
+   根因：候選卡絕對定位在 overflow:hidden 的舞台裡，下方對話框隨招募訊息
+   變長、隊伍卡又高，舞台被壓成一條，候選卡只剩頂端露出、點不到；
+   每招募一位對話越長，蓋得越多。修法：酒館專用版面——候選卡改回舞台
+   正常流排版（舞台可捲動保底），對話框限高可捲、按鈕固定兩欄、
+   隊伍卡縮小，招募 0~3 位每個階段候選卡都完整可見可點。 */
+#app.tavernMode #stage{overflow-y:auto;overflow-x:hidden;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+#app.tavernMode .tavernSign{position:sticky;top:6px;left:auto;transform:none;width:fit-content;margin:6px auto 0;font-size:15px;padding:4px 12px;z-index:7}
+#app.tavernMode .candidates{position:relative;left:auto;right:auto;top:auto;margin:8px 7px 8px;align-items:stretch}
+#app.tavernMode .seat{min-height:0}
+#app.tavernMode #party{padding:7px 5px 4px}
+#app.tavernMode .slot img{width:24px;height:30px}
+#app.tavernMode .slot .name{font-size:13px}
+#app.tavernMode .slot .lv{font-size:9px}
+#app.tavernMode .bar{height:6px;margin-top:1px}
+#app.tavernMode .bar.exp{height:4px;margin-top:2px}
+#app.tavernMode .nums{font-size:8.5px;line-height:1.2}
+#app.tavernMode .slot .bondRow{font-size:8px;line-height:1.25}
+#bottom.tavernBottom{padding:7px 9px calc(7px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#bottom.tavernBottom .dialogue{font-size:14px;line-height:1.4;min-height:0;max-height:80px;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding:7px 10px}
+#bottom.tavernBottom .speaker{display:inline;margin-right:6px}
+#bottom.tavernBottom .dialogue>div:last-child{display:inline}
+#bottom.tavernBottom .btnrow{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}
+#bottom.tavernBottom .btnrow button{min-height:42px;padding:8px 6px;font-size:14px}
+@media(max-height:660px){
+ #bottom.tavernBottom .dialogue{max-height:68px}
+ #app.tavernMode .cand img{width:28px;height:34px}
+}
+@media(min-width:900px){
+ #app.tavernMode .tavernSign{font-size:17px;padding:5px 14px}
+ #app.tavernMode .candidates{margin:10px 60px 10px}
+ #app.tavernMode .cand img{width:72px;height:88px}
+ #app.tavernMode #party{padding:9px 12px 6px}
+ #app.tavernMode .slot img{width:34px;height:44px}
+ #app.tavernMode .slot .name{font-size:16px}
+ #app.tavernMode .slot .lv{font-size:11px}
+ #app.tavernMode .nums{font-size:11px}
+ #app.tavernMode .slot .bondRow{font-size:11px}
+ #bottom.tavernBottom .dialogue{font-size:15.5px;max-height:104px}
+ #bottom.tavernBottom .btnrow{grid-template-columns:repeat(4,1fr)}
+ #bottom.tavernBottom .btnrow button{min-height:46px;font-size:15px}
+}
+/* v0.8.1 續：最長的候選卡（技能說明多行）也要整張露出來——
+   名字/職業同行、文字行距收緊；酒館時隊伍卡不顯示經驗列
+   （經驗在下方對話有寫），把高度還給候選區 */
+#app.tavernMode .cand{padding:4px 4px 5px}
+#app.tavernMode .cand .cname{display:inline;font-size:13.5px;white-space:nowrap}
+#app.tavernMode .cand .cclass{display:inline;font-size:10.5px;margin-left:3px;white-space:nowrap}
+#app.tavernMode .cand .ctrait{font-size:10px;line-height:1.35;margin:2px 0 1px}
+#app.tavernMode .cand .ctraitRule{font-size:9px;line-height:1.28}
+#app.tavernMode .cand .cbond{font-size:10px;line-height:1.3}
+#app.tavernMode .cand .cstats{font-size:9.5px;line-height:1.3;margin:2px 0}
+#app.tavernMode .cand .cgear{font-size:10px;line-height:1.3}
+#app.tavernMode .cand button{min-height:38px}
+#app.tavernMode .candidates{gap:6px;margin:6px 6px 6px}
+#app.tavernMode .tavernSign{margin-top:4px;font-size:14px;padding:3px 11px}
+#app.tavernMode #party{padding:5px 5px 4px}
+#app.tavernMode .slot img{width:22px;height:27px}
+#app.tavernMode .bar.exp,#app.tavernMode .nums.expNums{display:none}
+#app.tavernMode .slot .bondRow{flex-wrap:nowrap}
+#app.tavernMode .slot .hearts{white-space:nowrap}
+#app.tavernMode .slot .traitTag{min-width:0}
+#bottom.tavernBottom .btnrow button{min-height:40px;padding:6px;line-height:1.25}
+@media(max-height:660px){#bottom.tavernBottom .dialogue{max-height:58px;font-size:13.5px}}
+@media(min-width:900px){
+ #app.tavernMode .candidates{margin:8px 60px 8px}
+ #app.tavernMode .cand{padding:7px 6px}
+ #app.tavernMode .cand img{width:64px;height:78px}
+ #app.tavernMode .cand .cname{font-size:18px}
+ #app.tavernMode .cand .cclass{font-size:13px}
+ #app.tavernMode .cand .ctrait{font-size:12.5px}
+ #app.tavernMode .cand .ctraitRule{font-size:11px;line-height:1.35}
+ #app.tavernMode .cand .cbond{font-size:12px}
+ #app.tavernMode .cand .cstats{font-size:12px;line-height:1.4}
+ #app.tavernMode .cand button{min-height:44px}
+ #app.tavernMode .tavernSign{font-size:16px;padding:4px 13px}
+ #bottom.tavernBottom .dialogue{max-height:86px}
+ #bottom.tavernBottom .btnrow button{min-height:46px}
+}
+@media(max-width:899px) and (max-height:660px){
+ #app.tavernMode .cand img{width:24px;height:30px}
+ #app.tavernMode .cand .ctraitRule{line-height:1.24}
+ #app.tavernMode .cand .cstats{line-height:1.26}
+ #app.tavernMode .candidates{margin-top:4px}
+ #app.tavernMode .tavernSign{margin-top:3px}
+}
+/* v0.8.1 法文酒館：法文說明較長，手機版卡片文字再收一號、
+   下方按鈕字縮小不換行，候選卡一樣整張露出來 */
+@media(max-width:899px){
+ html[lang="fr"] #app.tavernMode .cand img{width:24px;height:30px}
+ html[lang="fr"] #app.tavernMode .cand .cname{font-size:12.5px}
+ html[lang="fr"] #app.tavernMode .cand .cclass{font-size:9.5px}
+ html[lang="fr"] #app.tavernMode .cand .ctrait{font-size:9px;line-height:1.3}
+ html[lang="fr"] #app.tavernMode .cand .ctraitRule{font-size:8.5px;line-height:1.22}
+ html[lang="fr"] #app.tavernMode .cand .cbond{font-size:9px}
+ html[lang="fr"] #app.tavernMode .cand .cstats{font-size:8.5px;line-height:1.22}
+ html[lang="fr"] #app.tavernMode .cand .cgear{font-size:9px}
+ html[lang="fr"] #bottom.tavernBottom .btnrow button{font-size:12.5px}
+ html[lang="fr"] #bottom.tavernBottom .dialogue{font-size:13px;max-height:56px}
+ html[lang="fr"] #bottom.tavernBottom .btnrow button{font-size:11.5px;padding:6px 2px}
+ html[lang="fr"] #app.tavernMode .cand{padding:3px 3px 4px}
+ html[lang="fr"] #app.tavernMode .cand .ctraitRule,html[lang="fr"] #app.tavernMode .cand .cstats{letter-spacing:-.2px}
+ html[lang="fr"] #app.tavernMode .cand button{min-height:36px}
+ html[lang="fr"] #app.tavernMode .tavernSign{font-size:13px}
+}
 </style>
 </head>
 <body>
 <div id="app">
-<header><span>地下城食堂<small>v0.7.1</small></span><span><button id="muteBtn" aria-label="音效開關">🔊</button><button id="bagBtn" aria-label="背包">🎒 背包</button><button id="langBtn">FR</button><span id="gold">🪙 120 G</span><button id="saveBtn" aria-label="存檔">💾</button></span></header>
+<header><span>地下城食堂<small>v0.8.1</small></span><span><button id="muteBtn" aria-label="音效開關">🔊</button><button id="bagBtn" aria-label="背包">🎒 背包</button><button id="langBtn">FR</button><span id="gold">🪙 120 G</span><button id="saveBtn" aria-label="存檔">💾</button></span></header>
 <main id="stage"></main>
 <section id="party" aria-label="隊伍"></section>
 <section id="bottom"></section>
@@ -810,10 +937,11 @@ function floorStrength(d){ // 深入前判斷資訊：星級 + 推薦等級 + �
  return {stars:'★'.repeat(Math.min(5,Math.ceil(d/2)))+'☆'.repeat(5-Math.min(5,Math.ceil(d/2))),
   recLv:4+Math.ceil(d/2),count:foes.length,totalAtk:foes.reduce((a,f)=>a+f.atk,0),boss:isBossFloor(d)};
 }
-function nextSpeciesText(n){ // 下一層預告：新怪物給期待感
- if(DEBUT[n])return `下一層可能出現：${DEBUT[n]}（新怪物！）`;
+function nextSpeciesText(n){ // 下一層預告：新怪物給期待感＋守樓梯的小Boss/守護者
+ const gate=typeof gatePreview==='function'?gatePreview(n):null;
+ if(DEBUT[n])return `下一層可能出現：${DEBUT[n]}（新怪物！）${gate?`・守樓梯：${gate.name}（弱點${gate.weakLabel}）`:''}`;
  const names=[...new Set(floorMonsters(n).map(f=>f.name.replace(/★+$/,'')))];
- return `下一層敵人：${names.join('、')}`;
+ return `下一層敵人：${names.join('、')}${gate?`・守樓梯：${gate.name}（弱點${gate.weakLabel}）`:''}`;
 }
 function floorDrops(d,foes){ // 每隻怪掉對應食材；Boss 額外掉紫晶菇＋熾心晶鹽
  if(!isBossFloor(d))return foes.map(f=>({...f.drop}));
@@ -1009,7 +1137,7 @@ function reset(){
  atContinue=false;
  B=null;R=null;MENU=null;BAG={tab:'equip',detailUid:null,target:0,msg:'',warn:false,returnToChest:false};
  SYN={mode:'fuse',sel:[],enhUid:null,phase:'select',result:null,from:'yard',msg:'',warn:false};
- S={gold:120,exp:0,party:[structuredClone(LEADER)],candidates:[],herbs:3,scene:'intro',pos:{x:50,y:88},trail:[],depth:1,maxDepth:0,inDungeon:false,returnedToday:false,chestGoldTaken:false,ingredients:[],floor:null,day:1,recipes:['果凍紫晶湯','夜翼莓果派','香煎紫晶菇排','熾心辣椒燉鍋','洞窟蟹肉燉飯','星光蜂蜜布丁','冰晶薄荷聖代'],proficiency:0,reputation:3,foodBuff:0,pityIng:0,pityChest:0,item:null,equipped:false,active:-1,backpack:[],materials:{},pendingLoot:[],chestCallback:null,wornGear:{},runLoot:null,todayMenu:null,affinity:{},traits:{},bondSeen:{},pendingBondScenes:[]};
+ S={gold:120,exp:0,party:[structuredClone(LEADER)],candidates:[],herbs:3,scene:'intro',pos:{x:50,y:88},trail:[],depth:1,maxDepth:0,inDungeon:false,returnedToday:false,chestGoldTaken:false,ingredients:[],floor:null,day:1,recipes:['果凍紫晶湯','夜翼莓果派','香煎紫晶菇排','熾心辣椒燉鍋','洞窟蟹肉燉飯','星光蜂蜜布丁','冰晶薄荷聖代'],proficiency:0,reputation:3,foodBuff:0,pityIng:0,pityChest:0,item:null,equipped:false,active:-1,backpack:[],materials:{},pendingLoot:[],chestCallback:null,wornGear:{},runLoot:null,todayMenu:null,affinity:{},traits:{},bondSeen:{},pendingBondScenes:[],recipeFragments:0,runEventOffset:null,runTrapParity:0};
  // 後院舊裝備：背包先有 3 件普通裝備 + 史萊姆膠，馬上能試三合一合成
  S.backpack.push(makeItem(0,0),makeItem(0,2),makeItem(0,1));S.materials={slime:2};
  S.candidates=freshCandidates(S.party[0].lv);
@@ -1182,7 +1310,7 @@ function renderParty(){
   s.append(hb,mb,eb,n1,n2,n3,bond);p.append(s);
  }
 }
-function setStage(bg){const st=$('stage');st.replaceChildren();st.style.backgroundImage=`url(${DATA[bg]})`;st.style.backgroundPosition='center';st.style.backgroundSize='cover';return st}
+function setStage(bg){$('app').classList.remove('tavernMode');const st=$('stage');st.replaceChildren();st.style.backgroundImage=`url(${DATA[bg]})`;st.style.backgroundPosition='center';st.style.backgroundSize='cover';return st}
 function dialogue(speaker,text,buttons){
  const b=$('bottom');b.className='';b.replaceChildren();
  const d=el('div','dialogue');d.append(el('div','speaker',speaker),el('div','',text));b.append(d);
@@ -1193,12 +1321,12 @@ function dialogue(speaker,text,buttons){
 const INTRO=[
  ['梨亞','村子北邊的地下城裡，最近半夜都會傳來奇怪的鈴聲……'],
  ['村長','傳說地下城越深，寶箱和稀有食材越好，但怪物也越強。梨亞，先去橡木酒館找齊夥伴吧，一個人太危險了。'],
- ['梨亞','好！招募三位夥伴，組成四人隊伍，我們就出發！背包裡有後院舊裝備 3 件，寶箱裝備先進背包比較；3 件同稀有度就能去後院合成台賭一把——失敗裝備消失喔！打倒魔物、採集、開寶箱、接待客人都會累積全隊共享經驗值，一起升級！記得：全滅的話本趟戰利品全部失去，主動撤退就全部保留；身上已裝備的裝備不會掉，夥伴的裝備跟著人走。進度會隨時自動記憶，誤按返回離開也沒關係，再進來按「繼續遊戲」就回到離開的地方。夥伴有隨機個性與好感心數，專屬技能會隨等級成長，營火聊天還能觸發小劇情喔！'],
+ ['梨亞','好！招募三位夥伴，組成四人隊伍，我們就出發！背包裡有後院舊裝備 3 件，寶箱裝備先進背包比較；3 件同稀有度就能去後院合成台賭一把——失敗裝備消失喔！打倒魔物、採集、開寶箱、接待客人都會累積全隊共享經驗值，一起升級！記得：全滅的話本趟戰利品全部失去，主動撤退就全部保留；身上已裝備的裝備不會掉，夥伴的裝備跟著人走。進度會隨時自動記憶，誤按返回離開也沒關係，再進來按「繼續遊戲」就回到離開的地方。夥伴有隨機個性與好感心數，專屬技能會隨等級成長，營火聊天還能觸發小劇情喔！地下城每層有隨機事件、陷阱或謎題，牆壁裂縫後可能藏著隱藏房間；往下樓梯前有小Boss守著，戰前會提示弱點，打贏才能下樓，也可以先撤退回營火準備！'],
 ];
 function intro(i){
  clearPanelOverlay();
  S.scene='intro';const st=setStage('overworld');
- const ov=el('div','overlay');ov.append(el('div','title','地下城食堂'),el('div','subtitle','招募夥伴・深入地下城・開餐館經營\u3000v0.7.1'));st.append(ov);
+ const ov=el('div','overlay');ov.append(el('div','title','地下城食堂'),el('div','subtitle','招募夥伴・深入地下城・開餐館經營'));st.append(ov);
  const [sp,tx]=INTRO[i];
  dialogue(sp,tx,[[i<INTRO.length-1?'下一句 ▶':'前往酒館招募夥伴',()=>i<INTRO.length-1?intro(i+1):tavern('老闆娘：歡迎光臨橡木酒館！今天有幾位冒險者在找隊伍喔。')]]);
  checkpoint({name:'intro',i});
@@ -1246,6 +1374,7 @@ function tavern(msg){
   ['⚔ 出發冒險！',()=>startMap(),false,!full],
   ['🗺 回地圖',()=>startMap(),true],
  ]);
+ $('app').classList.add('tavernMode');$('bottom').classList.add('tavernBottom'); // v0.8.1 候選卡完整可見可點的專用版面
  checkpoint({name:'tavern',msg});
  if(S.pendingBondScenes&&S.pendingBondScenes.length)showBondScenes(()=>tavern(msg));
 }
@@ -1261,11 +1390,12 @@ function tryEnterDungeon(){
 // ===== 本趟戰利品追蹤：全滅＝本趟帶不回任何東西；撤退＝全部保留 =====
 // 出發前原有的金幣/背包物品/已裝備裝備/等級保留；已裝備裝備全滅不掉（只失本趟未裝備戰利品）
 function startRunLoot(){
+ S.runEventOffset=rnd(0,6);S.runTrapParity=rnd(0,1); // 本趟事件輪替起點隨機，同一趟每層事件不重複
  S.runLoot={goldStart:S.gold,goldGained:0,herbsStart:S.herbs,herbGained:0,herbUsed:0,
   ingStart:new Set(S.ingredients),matStart:{...S.materials},matGained:{},matConsumed:{},
   itemUids:new Set()};
 }
-function addRunGold(n){if(S.inDungeon&&S.runLoot)S.runLoot.goldGained+=n}
+function addRunGold(n){if(S.inDungeon&&S.runLoot)S.runLoot.goldGained+=n} // n 可為負：地下城裡花掉的錢，全滅時不重複扣
 function trackRunItem(it){if(S.inDungeon&&S.runLoot&&it)S.runLoot.itemUids.add(it.uid)}
 function isRunItem(it){return !!(S.runLoot&&it&&S.runLoot.itemUids.has(it.uid))}
 function runMatLost(k){const L=S.runLoot;if(!L)return 0;
@@ -1276,7 +1406,7 @@ function runHerbLost(){const L=S.runLoot;if(!L)return 0;
  return Math.min(S.herbs,Math.max(0,L.herbGained-Math.max(0,L.herbUsed-L.herbsStart)))}
 function runLootSummary(){const L=S.runLoot;
  if(!L)return {gold:0,ing:0,mat:0,items:0,herbs:0};
- return {gold:L.goldGained,
+ return {gold:Math.max(0,L.goldGained),
   ing:S.ingredients.filter(i=>!L.ingStart.has(i)).length,
   mat:Object.keys(L.matGained).reduce((a,k)=>a+runMatLost(k),0),
   items:S.backpack.filter(it=>L.itemUids.has(it.uid)).length
@@ -1290,7 +1420,7 @@ function groupIngText(list){const m=new Map();
 function applyWipeLoss(){ // 全滅結算：扣掉本趟所得，回傳失去清單（原有財產不動）
  const L=S.runLoot;if(!L)return {lines:[],goldStart:S.gold};
  const lines=[];
- const goldLost=Math.min(L.goldGained,S.gold);
+ const goldLost=Math.min(Math.max(0,L.goldGained),S.gold);
  if(goldLost>0){S.gold-=goldLost;lines.push(`🪙 本趟賺的金幣 ${goldLost} G`)}
  const lostIng=S.ingredients.filter(i=>!L.ingStart.has(i));
  if(lostIng.length){S.ingredients=S.ingredients.filter(i=>L.ingStart.has(i));
@@ -1317,31 +1447,57 @@ function enterDungeon(){
  S.scene='dungeon';S.inDungeon=true;let buffNote='';
  if(S.foodBuff>0){S.party.forEach(h=>h.atk+=S.foodBuff);buffNote=`（食堂增益：全隊攻擊 +${S.foodBuff}）`;S.foodBuff=0}
  S.floor=makeFloor(S.depth);renderParty();
- drawFloorMap(`地下城 B${S.depth} 探索地圖：從樓梯口出發，點發亮的相鄰節點前進。走到往下樓梯，再決定深入還是回食堂。${buffNote}`);
+ drawFloorMap(`地下城 B${S.depth} 探索地圖：點發亮的相鄰節點前進。隨機事件、陷阱或謎題都在路上，營火在小Boss前；戰鬥或採集後留意牆壁裂縫，隱藏房間可能出現。打贏守樓梯的小Boss才能下樓。${buffNote}`);
 }
 function descend(){sfx('descend');S.depth++;enterDungeon()}
 function retreat(){sfx('retreat');S.lastRunLootText=runLootSummaryText();S.runLoot=null;
  S.inDungeon=false;S.returnedToday=true;S.floor=null;renderParty();returnTown('retreat')}
-// ===== 每層探索地圖：8 個節點、兩條分岔路（左右各 2 節點，中間有橫向連接）=====
-// 事件分佈：樓梯口 1・戰鬥 3（Boss 層為戰鬥 2＋守護者 1）・採集 1・寶箱 1（Boss 層改小事件，寶箱在守護者後）・營火 1・下樓梯 1
+// ===== 每層探索地圖（v0.8.0 階段2）：9 個節點，兩條分岔路在營火匯合，小Boss 守往下樓梯 =====
+// 分佈：樓梯口・戰鬥・（採集/隨機事件）・（陷阱或謎題/寶箱）・營火・小Boss（每3層為守護者）・下樓梯
+// 隱藏房間是第 10 個節點：小機率存在（B1 必有，讓玩家先認識），戰鬥或採集後牆壁裂縫才露出
 const NODE_META={
  start:{icon:'🪜',label:'樓梯口'},battle:{icon:'⚔',label:'戰鬥'},boss:{icon:'👑',label:'守護者'},
- gather:{icon:'🌿',label:'採集'},chest:{icon:'🎁',label:'寶箱'},camp:{icon:'🔥',label:'營火'},
- small:{icon:'✨',label:'小事件'},stairs:{icon:'⬇',label:'下樓梯'},
+ mini:{icon:'👑',label:'小Boss'},gather:{icon:'🌿',label:'採集'},chest:{icon:'🎁',label:'寶箱'},
+ camp:{icon:'🔥',label:'營火'},small:{icon:'✨',label:'小事件'},stairs:{icon:'⬇',label:'下樓梯'},
+ event:{icon:'✨',label:'隨機事件'},trap:{icon:'⚠',label:'陷阱'},puzzle:{icon:'🧩',label:'謎題'},
+ hidden:{icon:'🕳',label:'隱藏房間'},
 };
-const FLOOR_POS=[[50,85],[50,71],[27,57],[73,57],[27,40],[73,40],[50,26],[50,12]];
+function nodeMeta(node){
+ if(node.type==='event'&&typeof EVENT_META!=='undefined'&&EVENT_META[node.eventKind])
+  return EVENT_META[node.eventKind];
+ return NODE_META[node.type]||NODE_META.small;
+}
+const FLOOR_POS=[[50,90],[50,78],[25,66],[75,66],[25,53],[75,53],[50,41],[50,28],[50,15]];
 function makeFloor(depth){
  const swap=depth%2===0,boss=isBossFloor(depth);
- // 一側採集→營火，另一側戰鬥→寶箱；偶數層左右互換
- let types=['start','battle',
-  swap?'battle':'gather',swap?'gather':'battle',
-  swap?'chest':'camp',swap?'camp':'chest',
-  boss?'boss':'battle','stairs'];
- if(boss)types=types.map(t=>t==='chest'?'small':t);
+ if(S.runEventOffset==null)S.runEventOffset=rnd(0,6);
+ const eventKind=EVENT_KINDS[(S.runEventOffset+depth-1)%EVENT_KINDS.length];
+ const trapOrPuzzle=((depth+(S.runTrapParity||0))%2===0)?'trap':'puzzle';
+ // 一側採集→陷阱/謎題，另一側隨機事件→寶箱；偶數層左右互換；營火在小Boss前匯合
+ const types=['start','battle',
+  swap?'event':'gather',swap?'gather':'event',
+  swap?'chest':trapOrPuzzle,swap?trapOrPuzzle:'chest',
+  'camp',boss?'boss':'mini','stairs'];
  const nodes=types.map((type,id)=>({id,type,x:FLOOR_POS[id][0],y:FLOOR_POS[id][1],
   visited:id===0,cleared:id===0,rested:false}));
- const edges=[[0,1],[1,2],[1,3],[2,3],[2,4],[3,5],[4,5],[4,6],[5,6],[6,7]];
- return {depth,current:0,nodes,edges,locked:false,moving:false,msg:''};
+ const ev=nodes.find(n=>n.type==='event');ev.eventKind=eventKind;
+ const tp=nodes.find(n=>n.type==='trap'||n.type==='puzzle');
+ if(tp.type==='trap')tp.trapKind=TRAP_KINDS[(depth-1)%TRAP_KINDS.length];
+ else{tp.puzzleIdx=(depth*3+(S.runEventOffset||0))%PUZZLES.length;
+  tp.puzzleOrder=[0,1,2].sort(()=>Math.random()-.5)}
+ const edges=[[0,1],[1,2],[1,3],[2,3],[2,4],[3,5],[4,5],[4,6],[5,6],[6,7],[7,8]];
+ // 隱藏房間：B1 必有，之後每層 35%；裂縫藏在戰鬥或採集節點旁，清理後才露出
+ const gatherNode=nodes.find(n=>n.type==='gather');
+ const anchorId=Math.random()<.5?1:gatherNode.id;
+ const hidden={exists:depth===1||Math.random()<.35,anchorId,
+  kind:Math.random()<.55?'chest':'rare',revealed:false};
+ return {depth,current:0,nodes,edges,locked:false,moving:false,msg:'',hidden};
+}
+function gateNodeOf(F){return F?F.nodes.find(n=>n.type==='mini'||n.type==='boss'):null}
+function stairsLocked(F){
+ if(!F)return false;
+ const gate=gateNodeOf(F)||F.nodes[F.nodes.length-2]; // 舊存檔 8 節點：樓梯前是戰鬥/守護者
+ return !!(gate&&!gate.cleared);
 }
 function adjacentIds(id){
  return S.floor.edges.filter(e=>e.includes(id)).map(e=>e[0]===id?e[1]:e[0]);
@@ -1351,9 +1507,9 @@ function drawFloorMap(msg){
  S.scene='dungeon';
  if(msg!=null)S.floor.msg=msg;
  const F=S.floor,st=setStage(floorBg(F.depth));addDepthTint(st);
- F.nodes.forEach(n=>{const fp=FLOOR_POS[n.id];if(fp){n.x=fp[0];n.y=fp[1]}}); // 舊存檔座標也對齊新版面
+ if(F.nodes.length>=9)F.nodes.forEach(n=>{const fp=FLOOR_POS[n.id];if(fp&&n.type!=='hidden'){n.x=fp[0];n.y=fp[1]}}); // 新版 9 節點對齊版面；舊存檔 8 節點保留原座標
  const explored=F.nodes.filter(n=>n.visited).length;
- const ob=el('div','objective floorObjective',`⬇ B${F.depth} ${floorTheme(F.depth).name}・探索 ${explored}/8`);
+ const ob=el('div','objective floorObjective',`⬇ B${F.depth} ${floorTheme(F.depth).name}・探索 ${explored}/${F.nodes.length}`);
  st.append(ob);
  const map=el('div','floorMap');
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -1370,19 +1526,28 @@ function drawFloorMap(msg){
  }
  map.append(svg);
  const adj=adjacentIds(F.current);
+ const locked=stairsLocked(F);
  for(const node of F.nodes){
-  const meta=NODE_META[node.type];
+  const meta=nodeMeta(node);
   const isAdj=adj.includes(node.id),isCur=node.id===F.current;
   const btn=el('button','floorNode'+(isAdj&&!F.locked?' adjacent':'')+
    (node.cleared&&!isCur?' cleared':'')+(isCur?' current':'')+
-   (node.type==='stairs'?' stairsNode':''));
+   (node.type==='stairs'?' stairsNode':'')+
+   (node.type==='mini'||node.type==='boss'?' miniNode':'')+
+   (node.type==='hidden'?' hiddenNode':'')+
+   (node.type==='event'?' eventNode':'')+
+   (node.type==='trap'?' trapNode':'')+
+   (node.type==='puzzle'?' puzzleNode':'')+
+   (node.type==='stairs'&&locked?' lockedStairs':''));
   btn.style.left=node.x+'%';btn.style.top=node.y+'%';
   btn.dataset.node=node.id;
   btn.setAttribute('aria-label',meta.label+'節點');
   if(!isAdj&&!isCur)btn.style.opacity='.78';
   const done=node.cleared&&!['start','camp','stairs'].includes(node.type);
-  btn.append(el('span','',done?'✓':meta.icon),
-   el('span','nodeLabel',meta.label+(node.visited&&!isCur?' ✓':'')));
+  const icon=node.type==='stairs'&&locked?'🔒':done?'✓':meta.icon;
+  const labelCls='nodeLabel'+(['start','stairs'].includes(node.type)?' labelSide':'');
+  btn.append(el('span','',icon),
+   el('span',labelCls,meta.label+(node.type==='stairs'&&locked?'・鎖著':node.visited&&!isCur?' ✓':'')));
   btn.disabled=F.locked||F.moving;
   btn.onclick=()=>{
    if(isCur)triggerNode(node.id,true);
@@ -1415,6 +1580,11 @@ function drawFloorMap(msg){
 async function moveToNode(id){
  const F=S.floor;
  if(!F||F.locked||F.moving||!adjacentIds(F.current).includes(id))return;
+ if(F.nodes[id].type==='stairs'&&stairsLocked(F)){
+  const gate=gateNodeOf(F);
+  drawFloorMap(`🔒 往下樓梯鎖著：先打倒守樓梯的${gate&&gate.type==='boss'?'守護者':'小Boss'}才能下樓。可以先撤退回營火料理、小休息，或回食堂保留戰利品。`);
+  return;
+ }
  F.moving=true;sfx('step');
  const st=$('stage');
  st.querySelectorAll('.floorNode,.dpad button').forEach(x=>x.disabled=true);
@@ -1446,6 +1616,7 @@ function returnFloor(msg){
 // 戰鬥節點的怪物：種類隨深度解鎖、依節點輪替，同層每場不完全一樣；強度縮放與樓層相同
 function battleNodeFoes(node){
  if(node.type==='boss')return floorMonsters(S.depth);
+ if(node.type==='mini')return [miniBossFoe(S.depth)];
  const d=S.depth,unlocked=['slime','bat'];
  if(d>=2)unlocked.push('mushroom');
  if(d>=4)unlocked.push('chili');
@@ -1481,9 +1652,29 @@ function floorEventDialogue(speaker,text,buttonLabel,msg){
 function triggerNode(id,revisit){
  const F=S.floor,node=F.nodes[id];
  if(F.locked)return;
- if(node.type==='battle'||node.type==='boss'){
+ if(node.type==='battle'){
   if(node.cleared){drawFloorMap('這裡的魔物已經打倒了，繼續探索吧。');return}
-  F.locked=true;startBattle(battleNodeFoes(node),node.type==='boss',node.id);return;
+  F.locked=true;startBattle(battleNodeFoes(node),false,node.id);return;
+ }
+ if(node.type==='mini'||node.type==='boss'){
+  if(node.cleared){drawFloorMap('守樓梯的敵人已經打倒了，往下樓梯開著，繼續前進吧。');return}
+  gateScene(node);return;
+ }
+ if(node.type==='event'){
+  if(node.cleared){drawFloorMap('這裡的隨機事件已經結束了，繼續探索吧。');return}
+  eventScene(node);return;
+ }
+ if(node.type==='trap'){
+  if(node.cleared){drawFloorMap('陷阱已經處理完了，繼續探索吧。');return}
+  trapScene(node);return;
+ }
+ if(node.type==='puzzle'){
+  if(node.cleared){drawFloorMap('謎題已經解開了，繼續探索吧。');return}
+  puzzleScene(node);return;
+ }
+ if(node.type==='hidden'){
+  if(node.cleared){drawFloorMap('隱藏房間已經搜刮完了，繼續探索吧。');return}
+  hiddenScene(node);return;
  }
  if(node.type==='gather'){
   if(node.cleared){drawFloorMap('這裡已經採集過了，繼續探索吧。');return}
@@ -1505,7 +1696,9 @@ function triggerNode(id,revisit){
   return;
  }
  if(node.type==='camp'){node.cleared=true;campNode(node);return}
- if(node.type==='stairs'){depthChoice('走到往下樓梯了！');return}
+ if(node.type==='stairs'){
+  if(stairsLocked(F)){drawFloorMap('🔒 往下樓梯鎖著：先打倒守樓梯的小Boss才能下樓。可以先撤退回營火準備，或回食堂保留戰利品。');return}
+  depthChoice('走到往下樓梯了！');return}
  drawFloorMap(revisit?'這裡是樓梯口，點相鄰節點開始探索。':'從樓梯口出發，點相鄰節點前進。');
 }
 // 採集場景：依主食材切專屬場景圖，夥伴彎腰採集，點採集後食材卡彈出＋飛進背包
@@ -1537,6 +1730,7 @@ function gatherScene(node){
      collectNotes.push(`🎒 愛收集的${h.name}多採了1份【${extra.rarity}】${extra.name}！`);
     }});
    const bondNote=gainAffinity(1,'一起冒險');
+   const crackNote=revealHidden(node.id);
    const expR=gainExp(4+S.depth);sfx('gather');renderParty();
    const reveal=el('div','gatherReveal');
    got.forEach(ing=>{
@@ -1554,7 +1748,7 @@ function gatherScene(node){
     setTimeout(()=>fly.remove(),700);
    });
    dialogue('採集完成',
-    `採集到 ${got.map(x=>`【${x.rarity}】${x.name}`).join('、')}！${collectNotes.length?'\n'+collectNotes.join('\n'):''}\n${expText(expR)}${bondNote?'\n'+bondNote:''}\n食材共 ${S.ingredients.length} 份，帶回食堂做菜吧。`,
+    `採集到 ${got.map(x=>`【${x.rarity}】${x.name}`).join('、')}！${collectNotes.length?'\n'+collectNotes.join('\n'):''}\n${expText(expR)}${bondNote?'\n'+bondNote:''}${crackNote?'\n'+crackNote:''}\n食材共 ${S.ingredients.length} 份，帶回食堂做菜吧。`,
     [['🌿 收下，繼續探索',()=>returnFloor('採集完成，繼續探索。')]]);
    compactBottom();checkpoint({name:'floor',msg:'採集完成，繼續探索。'});
   }],
@@ -1623,7 +1817,8 @@ function depthInfoText(){
  const mp=S.party.reduce((a,h)=>a+h.mp,0),mmp=S.party.reduce((a,h)=>a+h.maxMp,0);
  const rare=S.ingredients.filter(i=>i.value>=55).length;
  const low=S.party.filter(h=>h.hp>0).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];
- return `下一層 B${n}「${floorTheme(n).name}」${fs.stars}・推薦 Lv.${fs.recLv}（全隊目前 Lv.${S.party[0].lv}，經驗 ${S.exp}/${expNeed(S.party[0].lv)}）・${fs.boss?'守護者＋寶箱':'魔物 ×'+fs.count}（敵方每回合總攻擊約 ${fs.totalAtk}）\n${nextSpeciesText(n)}\n全隊 HP ${hp}/${mhp}・MP ${mp}/${mmp}・藥草 ×${S.herbs}・食材 ${S.ingredients.length} 份（稀有以上 ${rare} 份）・背包 ${bagUsed()}/${BAG_CAP} 格${low&&low.hp/low.maxHp<.35?`\n⚠ ${low.name} HP 偏低（${low.hp}/${low.maxHp}），小心被打倒！`:''}\n越深金幣、稀有食材與寶箱裝備越好，但怪物也越強。\n⚠ 全滅＝本趟戰利品全部失去（目前本趟：${runLootSummaryText()}）；主動撤退＝全部保留。身上已裝備的裝備和等級不會掉。覺得打不贏就先回食堂！`;
+ const gate=gatePreview(n);
+ return `下一層 B${n}「${floorTheme(n).name}」${fs.stars}・推薦 Lv.${fs.recLv}（全隊目前 Lv.${S.party[0].lv}，經驗 ${S.exp}/${expNeed(S.party[0].lv)}）・${fs.boss?'守護者＋寶箱':'小Boss守樓梯'}「${gate.name}」HP ${gate.hp}・攻擊 ${gate.atk}・弱點${gate.weakLabel}・專屬掉落「${gate.dropName}」\n${nextSpeciesText(n)}\n全隊 HP ${hp}/${mhp}・MP ${mp}/${mmp}・藥草 ×${S.herbs}・食材 ${S.ingredients.length} 份（稀有以上 ${rare} 份）・背包 ${bagUsed()}/${BAG_CAP} 格${low&&low.hp/low.maxHp<.35?`\n⚠ ${low.name} HP 偏低（${low.hp}/${low.maxHp}），小心被打倒！`:''}\n越深金幣、稀有食材與寶箱裝備越好，但怪物也越強。\n⚠ 全滅＝本趟戰利品全部失去（目前本趟：${runLootSummaryText()}）；主動撤退＝全部保留。身上已裝備的裝備和等級不會掉。覺得打不贏就先回食堂！`;
 }
 // 走到往下樓梯才出現深入/撤退選擇（判斷資訊照舊）；也可回頭繼續探索這一層
 function depthChoice(msg){
@@ -1697,25 +1892,503 @@ function checkZone(){
  return false;
 }
 
+/* ===== src/dungeon-rich.js ===== */
+// ===== v0.8.0 階段2 地下城豐富：隨機事件 / 陷阱 / 謎題 / 隱藏房間 / 每層小Boss =====
+// 平衡原則：事件與陷阱/謎題取代舊版一場分支戰鬥，獎勵與深度掛鉤但小於戰鬥+寶箱；
+// 小Boss 是單體（總傷害低於舊版 2-3 隻戰鬥節點），守樓梯但不陡化生存曲線。
+// 所有機率、代價、獎勵都寫在按鈕和說明裡，明算帳、不暗改。
+function ingredientPool(depth){
+ const d=depth||S.depth,pool=[{name:'史萊姆果凍',icon:'ing_jelly'},{name:'夜翼莓果',icon:'ing_berry'}];
+ if(d>=2)pool.push({name:'紫晶菇',icon:'ing_crystal'});
+ if(d>=3)pool.push({name:'秘製香料',icon:'ing_spice'});
+ if(d>=4)pool.push({name:'熾心辣椒',icon:'ing_chili'});
+ if(d>=5)pool.push({name:'洞窟蟹肉',icon:'ing_crab'});
+ if(d>=6)pool.push({name:'熾心晶鹽',icon:'ing_salt'});
+ if(d>=7)pool.push({name:'星光蜂蜜',icon:'ing_honey'},{name:'冰晶薄荷',icon:'ing_mint'});
+ return pool;
+}
+function lowestIngredient(){
+ if(!S.ingredients.length)return null;
+ return [...S.ingredients].sort((a,b)=>a.value-b.value)[0];
+}
+function consumeIngredient(ing){
+ const i=S.ingredients.indexOf(ing);if(i<0)return false;
+ S.ingredients.splice(i,1);return true;
+}
+function gainGold(n){S.gold+=n;addRunGold(n);renderParty()}
+function spendGold(n){S.gold-=n;addRunGold(-n);renderParty()}
+function gainHerb(n){S.herbs+=n;if(S.runLoot)S.runLoot.herbGained+=n;renderParty()}
+function useHerb(n){S.herbs-=n;if(S.runLoot)S.runLoot.herbUsed+=n;renderParty()}
+function healParty(hp,mp){
+ S.party.forEach(h=>{if(h.hp>0){h.hp=Math.min(h.maxHp,h.hp+(hp||0));h.mp=Math.min(h.maxMp,h.mp+(mp||0))}});
+ renderParty();
+}
+function hurtParty(dmg){ // 事件/陷阱傷害不致死：HP 至少保留 1，不會在戰鬥外全滅
+ S.party.forEach(h=>{if(h.hp>0)h.hp=Math.max(1,h.hp-dmg)});renderParty();
+}
+function drainPartyMp(n){S.party.forEach(h=>{h.mp=Math.max(0,h.mp-n)});renderParty()}
+function unlockedMatKeys(){
+ const d=S.depth,keys=['slime','bat'];
+ if(d>=2)keys.push('mushroom');if(d>=4)keys.push('chili');
+ if(d>=5)keys.push('crab');if(d>=7)keys.push('bear','fox');
+ return keys;
+}
+function eventStage(signText,bg,emoji,npc){
+ const st=setStage(bg||floorBg(S.depth));addDepthTint(st);
+ st.append(el('div','tavernSign',signText));
+ if(emoji)st.append(el('div','eventEmoji',emoji));
+ if(npc){const im=img(npc.sprite,'sceneHero',npc.hue);
+  im.style.width='min(92px,26cqh)';im.style.height='min(118px,33cqh)';
+  im.style.left='50%';im.style.bottom='30%';im.style.transform='translateX(-50%)';st.append(im)}
+ const spots=[{l:'4%',b:'4%',s:64},{r:'4%',b:'4%',s:64},{l:'20%',b:'1%',s:74},{r:'20%',b:'1%',s:74}];
+ S.party.forEach((h,i)=>{
+  const p=spots[i%4];const im=img(h.sprite,'sceneHero',h.hue);
+  im.style.width=`min(${p.s}px,21cqh)`;im.style.height=`min(${Math.round(p.s*1.28)}px,27cqh)`;
+  im.style.bottom=p.b;if(p.l)im.style.left=p.l;else{im.style.right=p.r;im.style.scale='-1 1'}
+  st.append(im);
+ });
+ renderParty();return st;
+}
+function eventDialogue(speaker,text,buttons,viewName,node){
+ dialogue(speaker,text,buttons);compactBottom();
+ $('bottom').classList.add('eventBottom');
+ if(viewName&&node)checkpoint({name:viewName,nodeId:node.id});
+}
+function finishNode(node,speaker,text,buttonLabel){
+ node.cleared=true;sfx('happy');renderParty();
+ floorEventDialogue(speaker,text,buttonLabel||'✨ 收下，繼續探索','繼續探索，點相鄰節點前進。');
+ $('bottom').classList.add('eventBottom');
+}
+// 隱藏房間露出：戰鬥/採集清理後（anchor 相符）或受傷冒險者情報（force）
+function revealHidden(anchorId,force){
+ const F=S.floor;if(!F||!F.hidden||!F.hidden.exists||F.hidden.revealed)return '';
+ if(!force&&anchorId!==F.hidden.anchorId)return '';
+ F.hidden.revealed=true;
+ const anchor=F.nodes[F.hidden.anchorId];
+ const id=Math.max(...F.nodes.map(n=>n.id))+1;
+ const x=anchor.x<40?10:anchor.x>60?90:88;
+ F.nodes.push({id,type:'hidden',x,y:anchor.y,visited:false,cleared:false,
+  hiddenKind:F.hidden.kind});
+ F.edges.push([F.hidden.anchorId,id]);
+ sfx('chest',1);
+ return `🧱 牆壁出現裂縫！${nodeMeta(anchor).label}旁邊露出隱藏房間入口（地圖上的🕳節點），裡面好像有寶物，去看看吧。`;
+}
+
+// ===== 每層小Boss（守護者層為原 Boss）：弱點＋專屬掉落 =====
+const WEAKNESS={
+ salt:{label:'怕鹽',ing:'熾心晶鹽'},
+ spicy:{label:'怕辣',ing:'熾心辣椒'},
+ sweet:{label:'怕甜香',ing:'星光蜂蜜'},
+ ice:{label:'怕冰',ing:'冰晶薄荷',skillHero:'aira',skillName:'冰錐術'},
+ fire:{label:'怕火',ing:'熾心辣椒',skillHero:'noah',skillName:'火球術'},
+};
+const GATE_INFO={
+ slime:{name:'睏睏史萊姆王',weak:'salt',dishIng:'夜翼莓果',dropIng:{name:'史萊姆王果凍',icon:'ing_jelly'}},
+ mushroom:{name:'紫晶菇王',weak:'spicy',dishIng:'史萊姆果凍',dropEquip:{name:'紫晶菇傘杖',icon:'item_staff',desc:'小Boss專屬掉落：紫晶菇王的菇傘做成的法杖，微微發光。'}},
+ skeleton:{name:'骷髏廚師',weak:'sweet',dishIng:'夜翼莓果',dropIng:{name:'主廚的秘製香料',icon:'ing_spice'}},
+ chili:{name:'辣椒大鬼',weak:'ice',dishIng:'紫晶菇',dropIng:{name:'熾心辣椒王',icon:'ing_chili'}},
+ crab:{name:'洞窟蟹王',weak:'spicy',dropIng:{name:'蟹王鉗肉',icon:'ing_crab'}},
+ golem:{name:'石像守護者',weak:'ice',dishIng:'紫晶菇',dropIng:{name:'石像核心晶鹽',icon:'ing_salt'}},
+ bear:{name:'蜂蜜熊老大',weak:'spicy',dropIng:{name:'星光蜂蜜王漿',icon:'ing_honey'}},
+ fox:{name:'冰晶狐老大',weak:'fire',dropEquip:{name:'冰晶狐尾弓',icon:'item_bow',desc:'小Boss專屬掉落：冰晶狐尾毛纏成的弓弦，拉弓時有冰晶聲。'}},
+};
+const MINI_SPECIES=['slime','mushroom',null,'chili','crab',null,'bear','fox'];
+function miniSpecies(d){return MINI_SPECIES[(d-1)%8]||'slime'}
+function weakDishIng(info){return info.dishIng||WEAKNESS[info.weak].ing} // 弱點料理食材選當層拿得到的，不吊胃口
+function miniBossFoe(d){
+ const key=miniSpecies(d),base=MON_BASE[key],info=GATE_INFO[key];
+ const {hs,as}=normalScale(d);
+ const hp=Math.round(base.hp*1.65*hs),atk=Math.round(base.atk*as)+1;
+ const stars=d>=4?'★'.repeat(Math.min(3,Math.floor((d-1)/3))):'';
+ return {name:info.name+stars,sprite:base.sprite,mat:key,exp:16+4*d,
+  hp,maxHp:hp,atk,spd:base.spd+Math.floor((d-1)/3),mini:true,weak:info.weak,dishIng:weakDishIng(info),
+  drop:info.dropIng?{...info.dropIng}:{name:'史萊姆果凍',icon:'ing_jelly'}};
+}
+function gateEquipTier(d){return Math.min(3,1+Math.floor(Math.max(0,d-2)/6))}
+function makeGateEquip(info,d){
+ const tier=gateEquipTier(d);
+ const idx=ITEM_CATALOG[tier].findIndex(x=>x.icon===info.dropEquip.icon);
+ const it=makeItem(tier,idx<0?0:idx);
+ it.name=info.dropEquip.name;it.desc=info.dropEquip.desc;it.gold+=40;
+ return it;
+}
+function gatePreview(d){
+ if(isBossFloor(d)){
+  const foe=floorMonsters(d)[0],info=GATE_INFO[foe.mat];
+  return {name:foe.name,hp:foe.maxHp,atk:foe.atk,boss:true,
+   weakLabel:WEAKNESS[info.weak].label,
+   dropName:info.dropEquip?info.dropEquip.name:info.dropIng.name};
+ }
+ const foe=miniBossFoe(d),info=GATE_INFO[foe.mat];
+ return {name:foe.name,hp:foe.maxHp,atk:foe.atk,boss:false,
+  weakLabel:WEAKNESS[info.weak].label,
+  dropName:info.dropEquip?info.dropEquip.name:info.dropIng.name};
+}
+function gateScene(node){
+ const F=S.floor;F.locked=true;S.scene='dungeon';
+ const boss=node.type==='boss',d=S.depth;
+ const foe=boss?floorMonsters(d)[0]:miniBossFoe(d);
+ if(boss){foe.weak=GATE_INFO[foe.mat].weak;foe.dishIng=weakDishIng(GATE_INFO[foe.mat]);foe.mini=false}
+ const info=GATE_INFO[foe.mat],weak=WEAKNESS[info.weak];
+ const st=setStage(floorBg(d));addDepthTint(st);
+ st.append(el('div','tavernSign',`👑 B${d} ${boss?'守護者':'小Boss'}・${foe.name}`));
+ const fim=img(foe.sprite,'gateFoe');st.append(fim);
+ st.append(el('div','gateWeak',`弱點：${weak.label}（可用${weakDishIng(info)}）`));
+ const hw=el('div','heroes');hw.style.bottom='2%';
+ S.party.forEach(h=>{const im=img(h.sprite,'',h.hue);
+  im.style.width='min(58px,18cqh)';im.style.height='min(74px,23cqh)';
+  if(h.hp<=0)im.style.opacity=.25;hw.append(im)});
+ st.append(hw);renderParty();
+ const dishIng=S.ingredients.filter(i=>i.name===weakDishIng(info))
+  .sort((a,b)=>a.value-b.value)[0]||null;
+ let dropText;
+ if(info.dropEquip){
+  const tier=gateEquipTier(d);
+  const base=ITEM_CATALOG[tier].find(x=>x.icon===info.dropEquip.icon);
+  dropText=`專屬掉落裝備「${info.dropEquip.name}」【${TIER_META[tier].rarity}】${statText({stats:base.stats,plus:0})}，適合${base.forCls.join('、')}`;
+ }else dropText=`專屬掉落食材「${info.dropIng.name}」（稀有度依深度擲骰，只有牠會掉）`;
+ let skillText='';
+ if(weak.skillHero){
+  const heroName=(POOL.find(p=>p.id===weak.skillHero)||{}).name;
+  const inParty=S.party.some(h=>h.id===weak.skillHero);
+  skillText=`\n${heroName}的${weak.skillName}命中弱點時傷害×1.4（${inParty?'目前在隊伍中':'目前不在隊伍中'}）。`;
+ }
+ const text=`「${foe.name}」守著往下樓梯${boss?'和寶箱':''}，打贏才能下樓。\nHP ${foe.maxHp}・攻擊 ${foe.atk}・速度 ${foe.spd}・弱點${weak.label}。\n🍲 弱點料理：消耗 1 份${weakDishIng(info)}，開場讓牠 HP -15%（-${Math.round(foe.maxHp*.15)}）。${dishIng?`目前有【${dishIng.rarity}】${dishIng.name}可用（會先用稀有度最低的一份）。`:`目前沒有${weakDishIng(info)}，可以直接迎戰。`}${skillText}\n👑 ${dropText}。\n打不贏可以先撤退回營火料理、小休息，或回食堂保留戰利品，樓梯會一直鎖著等妳。`;
+ eventDialogue(boss?'守護者':'小Boss',text,[
+  [`⚔ 迎戰${foe.name}（打贏才能下樓）`,
+   ()=>startBattle([foe],boss,node.id,{mini:!boss})],
+  [dishIng?`🍲 弱點料理迎戰（消耗【${dishIng.rarity}】${dishIng.name}，牠 HP -15%）`
+          :`🍲 弱點料理迎戰（需要${weakDishIng(info)}，目前沒有）`,
+   ()=>{consumeIngredient(dishIng);
+    foe.hp-=Math.round(foe.maxHp*.15);
+    startBattle([foe],boss,node.id,{mini:!boss,weakDish:`【${dishIng.rarity}】${dishIng.name}`})},
+   false,!dishIng],
+  ['🗺 先撤退回探索（去營火準備，樓梯仍鎖著）',
+   ()=>returnFloor('先撤退回探索。營火就在附近，料理或小休息後再來挑戰小Boss。'),true],
+  ['🏠 回食堂（保留戰利品）',retreat,true],
+ ],'gate',node);
+}
+
+// ===== 隨機事件節點（7 種）=====
+const EVENT_KINDS=['merchant','injured','fountain','chef','cat','shrine','mushroom'];
+const EVENT_META={
+ merchant:{icon:'🧺',label:'迷路商人'},injured:{icon:'🩹',label:'受傷冒險者'},
+ fountain:{icon:'⛲',label:'許願泉'},chef:{icon:'👨‍🍳',label:'流浪廚師'},
+ cat:{icon:'🐱',label:'迷路小貓'},shrine:{icon:'🏮',label:'星塵祭壇'},
+ mushroom:{icon:'🍄',label:'發光菇圈'},
+};
+function eventScene(node){
+ const F=S.floor;F.locked=true;S.scene='dungeon';
+ const kind=node.eventKind||'merchant',d=S.depth;
+ if(kind==='merchant')return merchantScene(node);
+ if(kind==='injured'){
+  eventStage(`🩹 B${d} 受傷的冒險者`,floorBg(d),null,{sprite:'hero4',hue:200});
+  const low=lowestIngredient();
+  eventDialogue('受傷的冒險者',
+   `「嗚……我被魔物追到這裡，肚子好餓。給我一點吃的，我告訴妳這層的秘密：牆壁裂縫後面有沒有隱藏房間，還有守樓梯那傢伙的弱點。」\n給食材：治療藥草 +1、情報（有隱藏房間就直接標出來，沒有就給金幣袋 ${20+5*d} G）、經驗 +${8+2*d}。\n給藥草：他自己包紮，謝禮金幣 ${35+5*d} G、經驗 +${8+2*d}。`,
+   [[low?`🍲 給他【${low.rarity}】${low.name}換情報`:'🍲 給他食材換情報（目前沒有食材）',
+     ()=>{consumeIngredient(low);gainHerb(1);
+      const crack=revealHidden(null,true);
+      let reward;
+      if(crack)reward=crack;
+      else if(F.hidden&&F.hidden.revealed)reward='「隱藏房間妳已經找到了，裡面有寶物，記得去拿。」';
+      else{const g=20+5*d;gainGold(g);reward=`「這層牆壁很結實，沒有隱藏房間。這個金幣袋給妳，${g} G。」`}
+      const gate=gatePreview(d);
+      const expR=gainExp(8+2*d);
+      finishNode(node,'受傷的冒險者',
+       `他吃飽了，精神好多了。\n${reward}\n「守樓梯的${gate.name}弱點是${gate.weakLabel}，記得帶對應食材做弱點料理。」\n治療藥草 +1（共 ${S.herbs} 份）。\n${expText(expR)}`);},
+     false,!low],
+    [`🌿 給他治療藥草（×${S.herbs}）換謝禮`,
+     ()=>{useHerb(1);const g=35+5*d;gainGold(g);const expR=gainExp(8+2*d);
+      finishNode(node,'受傷的冒險者',
+       `他包紮好傷口，遞上謝禮金幣 ${g} G。\n「謝謝妳，食堂的大家都是好人。」\n${expText(expR)}`);},
+     false,S.herbs<=0],
+    ['🗺 先離開（事件結束）',()=>{node.cleared=true;returnFloor('先離開，繼續探索。')},true],
+   ],'event',node);
+  return;
+ }
+ if(kind==='fountain'){
+  eventStage(`⛲ B${d} 許願泉`,'gather_jelly','⛲',null);
+  const cost=15;
+  eventDialogue('許願泉',
+   `泉水閃著星光，石碑寫著：「投 ${cost} G 許願，結果看運氣。」\n機率明示：40% 全隊回復 15 HP・30% 泉水吐出金幣 ${30+5*d} G・20% 全隊回復 10 MP・10% 只有水花，什麼都沒發生。\n經驗 +${4+d}（投幣才有）。`,
+   [[`🪙 投 ${cost} G 許願（目前 ${S.gold} G）`,
+     ()=>{spendGold(cost);const r=Math.random();let text;
+      if(r<.4){healParty(15,0);text='泉水變成溫暖的光，全隊回復 15 HP！'}
+      else if(r<.7){const g=30+5*d;gainGold(g);text=`泉水咕嘟咕嘟，吐出金幣 ${g} G！（扣掉投幣，淨賺 ${g-cost} G）`}
+      else if(r<.9){healParty(0,10);text='星光落在大家肩上，全隊回復 10 MP！'}
+      else text='只有水花，什麼都沒發生。泉水好像在偷笑。';
+      const expR=gainExp(4+d);sfx('coin');
+      finishNode(node,'許願泉',text+`\n${expText(expR)}`);},
+     false,S.gold<cost],
+    ['🗺 不投幣，離開（事件結束）',()=>{node.cleared=true;returnFloor('不投幣，繼續探索。')},true],
+   ],'event',node);
+  return;
+ }
+ if(kind==='chef'){
+  eventStage(`👨‍🍳 B${d} 流浪廚師`,'cook_camp',null,{sprite:'hero2',hue:40});
+  const low=lowestIngredient();
+  const frag=S.recipeFragments||0;
+  const hasStar=S.recipes.includes('星塵燉鍋');
+  eventDialogue('流浪廚師',
+   `「喔？地下城食堂的梨亞！我正在收集各地的味道。給我一份食材，我教你一張食譜碎片。」\n食譜碎片目前 ${frag}/2，集滿 2 張解鎖「星塵燉鍋」${hasStar?'（已解鎖，碎片改為料理熟練度 +1）':''}。\n花 40 G 學藝：料理熟練度 +1、經驗 +${8+2*d}。`,
+   [[low?`🍲 給他【${low.rarity}】${low.name}換食譜碎片`:'🍲 給他食材換食譜碎片（目前沒有食材）',
+     ()=>{consumeIngredient(low);let note;
+      if(hasStar){S.proficiency++;note='「星塵燉鍋妳已經會了，這張碎片當作心得，料理熟練度 +1。」'}
+      else{S.recipeFragments=(S.recipeFragments||0)+1;
+       if(S.recipeFragments>=2){S.recipes.push('星塵燉鍋');
+        note='✨ 食譜碎片集滿 2 張，解鎖新食譜：「星塵燉鍋」！（需稀有以上食材 1 份＋任意 1 份，售價更高）'}
+       else note=`拿到食譜碎片（${S.recipeFragments}/2），再集 1 張就能解鎖「星塵燉鍋」。`}
+      const expR=gainExp(6+2*d);
+      finishNode(node,'流浪廚師',note+`\n${expText(expR)}`);},
+     false,!low],
+    [`🪙 花 40 G 學藝（熟練度 +1，目前 ${S.gold} G）`,
+     ()=>{spendGold(40);S.proficiency++;const expR=gainExp(8+2*d);
+      finishNode(node,'流浪廚師',
+       `他示範了火候和調味的小訣竅，料理熟練度 +1（共 ${S.proficiency}）。\n${expText(expR)}`);},
+     false,S.gold<40],
+    ['🗺 先離開（事件結束）',()=>{node.cleared=true;returnFloor('先離開，繼續探索。')},true],
+   ],'event',node);
+  return;
+ }
+ if(kind==='cat'){
+  eventStage(`🐱 B${d} 迷路小貓`,floorBg(d),'🐱',null);
+  const low=lowestIngredient();
+  eventDialogue('迷路小貓',
+   `一隻小貓坐在路中間，喵喵叫著看著妳的食材籃。\n餵牠一份食材：牠會叼來素材 ×2 和治療藥草 +1，夥伴好感 +2。\n只摸摸頭：夥伴好感 +3、經驗 +${4+d}。`,
+   [[low?`🍲 餵牠【${low.rarity}】${low.name}`:'🍲 餵牠食材（目前沒有食材）',
+     ()=>{consumeIngredient(low);
+      const keys=unlockedMatKeys(),key=keys[rnd(0,keys.length-1)];
+      addMaterial(key,2);gainHerb(1);
+      const bondNote=gainAffinity(2,'一起冒險');
+      const expR=gainExp(6+2*d);
+      finishNode(node,'迷路小貓',
+       `小貓吃飽了，跑進石縫叼出${MATERIALS[key].name} ×2 和治療藥草 +1（共 ${S.herbs} 份），還蹭了蹭大家的腳。\n${expText(expR)}${bondNote?'\n'+bondNote:''}${pendingNote()}`);},
+     false,!low],
+    ['🐱 摸摸頭就好',
+     ()=>{const bondNote=gainAffinity(3,'一起冒險');const expR=gainExp(4+d);
+      finishNode(node,'迷路小貓',
+       `小貓呼嚕呼嚕地瞇起眼睛，大家都被療癒了。\n${expText(expR)}${bondNote?'\n'+bondNote:''}`);}],
+    ['🗺 先離開（事件結束）',()=>{node.cleared=true;returnFloor('先離開，繼續探索。')},true],
+   ],'event',node);
+  return;
+ }
+ if(kind==='shrine'){
+  eventStage(`🏮 B${d} 星塵祭壇`,'bg_b6_temple','🏮',null);
+  eventDialogue('星塵祭壇',
+   `小小的祭壇上供著星塵，燭光搖曳。\n供奉 30 G：全隊回復 22 HP・8 MP（確定生效）。\n免費祈禱：50% 全隊回復 12 MP，50% 什麼都沒發生。\n經驗 +${4+d}。`,
+   [[`🪙 供奉 30 G（全隊 +22 HP・+8 MP，目前 ${S.gold} G）`,
+     ()=>{spendGold(30);healParty(22,8);const expR=gainExp(4+d);sfx('heal');
+      finishNode(node,'星塵祭壇',`燭光變亮了，全隊回復 22 HP・8 MP。\n${expText(expR)}`);},
+     false,S.gold<30],
+    ['🙏 免費祈禱（50% 全隊 +12 MP）',
+     ()=>{let text;
+      if(Math.random()<.5){healParty(0,12);text='星塵輕輕落下，全隊回復 12 MP。';sfx('heal')}
+      else text='燭光搖了搖，什麼都沒發生。心意到了就好。';
+      const expR=gainExp(4+d);
+      finishNode(node,'星塵祭壇',text+`\n${expText(expR)}`);}],
+    ['🗺 先離開（事件結束）',()=>{node.cleared=true;returnFloor('先離開，繼續探索。')},true],
+   ],'event',node);
+  return;
+ }
+ // mushroom 發光菇圈
+ eventStage(`🍄 B${d} 發光菇圈`,'gather_mushroom','🍄',null);
+ eventDialogue('發光菇圈',
+  `一圈紫晶菇發著柔光，空氣甜甜的。\n採集：拿到紫晶菇 1 份（稀有度依深度擲骰）、經驗 +${6+2*d}。\n吃一朵發光菇：60% 全隊回復 18 HP，40% 頭暈，全隊 MP -6。經驗 +${6+2*d}。`,
+  [['🌿 採集紫晶菇',
+    ()=>{const ing=rollIngredient({name:'紫晶菇',icon:'ing_crystal'},d);
+     S.ingredients.push(ing);const expR=gainExp(6+2*d);sfx('gather');
+     finishNode(node,'發光菇圈',
+      `採集到【${ing.rarity}】紫晶菇！食材共 ${S.ingredients.length} 份。\n${expText(expR)}`);}],
+   ['🍄 吃一朵發光菇（60% 全隊 +18 HP／40% 全隊 MP -6）',
+    ()=>{let text;
+     if(Math.random()<.6){healParty(18,0);text='菇菇甜甜的，全隊回復 18 HP！';sfx('heal')}
+     else{drainPartyMp(6);text='頭好暈……大家看東西都有星星，全隊 MP -6。'}
+     const expR=gainExp(6+2*d);
+     finishNode(node,'發光菇圈',text+`\n${expText(expR)}`);}],
+   ['🗺 先離開（事件結束）',()=>{node.cleared=true;returnFloor('先離開，繼續探索。')},true],
+  ],'event',node);
+}
+function merchantScene(node){
+ const F=S.floor;F.locked=true;S.scene='dungeon';
+ const d=S.depth;
+ if(!node.offer){
+  const pool=ingredientPool(d);
+  node.offer=rollIngredient(pool[rnd(0,pool.length-1)],d);
+  node.offerPrice=node.offer.value+15;
+  node.herbPrice=25+3*d;node.herbStock=2;node.offerStock=1;node.eventMsg='';
+ }
+ eventStage(`🧺 B${d} 迷路商人`,floorBg(d),null,{sprite:'hero3',hue:90});
+ const low=lowestIngredient();
+ const sellPrice=low?Math.round(low.value*.8)+5:0;
+ const text=`「哎呀，食堂的大家！我迷路到這層了，賣妳一點補給，價格公道明算帳。」\n治療藥草 ${node.herbPrice} G（剩 ${node.herbStock} 份）・【${node.offer.rarity}】${node.offer.name} ${node.offerPrice} G（剩 ${node.offerStock} 份）。\n賣食材：我用 ${sellPrice} G 收妳稀有度最低的一份${low?`【${low.rarity}】${low.name}`:'（目前沒有食材）'}。\n目前金幣 ${S.gold} G・藥草 ×${S.herbs}・食材 ${S.ingredients.length} 份。${node.eventMsg?'\n'+node.eventMsg:''}`;
+ eventDialogue('迷路商人',text,[
+  [`🌿 買治療藥草（${node.herbPrice} G，剩 ${node.herbStock}）`,
+   ()=>{spendGold(node.herbPrice);node.herbStock--;gainHerb(1);
+    node.eventMsg=`買了治療藥草 +1（共 ${S.herbs} 份），花了 ${node.herbPrice} G。`;sfx('coin');
+    merchantScene(node);},
+   false,node.herbStock<=0||S.gold<node.herbPrice],
+  [`🍲 買【${node.offer.rarity}】${node.offer.name}（${node.offerPrice} G，剩 ${node.offerStock}）`,
+   ()=>{spendGold(node.offerPrice);node.offerStock--;
+    S.ingredients.push(node.offer);
+    node.eventMsg=`買了【${node.offer.rarity}】${node.offer.name}，花了 ${node.offerPrice} G。食材共 ${S.ingredients.length} 份。`;sfx('coin');
+    merchantScene(node);},
+   false,node.offerStock<=0||S.gold<node.offerPrice],
+  [low?`💰 賣出【${low.rarity}】${low.name}（+${sellPrice} G）`:'💰 賣食材（目前沒有食材）',
+   ()=>{consumeIngredient(low);gainGold(sellPrice);
+    node.eventMsg=`賣出【${low.rarity}】${low.name}，獲得 ${sellPrice} G。`;sfx('coin');
+    merchantScene(node);},
+   false,!low],
+  ['🗺 離開商人（事件結束）',
+   ()=>{node.cleared=true;const expR=gainExp(4+d);
+    floorEventDialogue('迷路商人',
+     `「謝謝惠顧，路上小心，小Boss在樓梯前等妳喔！」\n${expText(expR)}`,
+     '✨ 繼續探索','離開商人，繼續探索。');
+    $('bottom').classList.add('eventBottom');},true],
+ ],'event',node);
+}
+
+// ===== 陷阱節點：偵查 / 繞路 / 硬闖 =====
+const TRAP_KINDS=['arrow','poison','stone','spores'];
+const TRAP_META={
+ arrow:{icon:'🏹',name:'箭矢陷阱',desc:'牆上的小孔排成一列，地上有斷箭。'},
+ poison:{icon:'☠',name:'毒霧陷阱',desc:'石縫冒著綠色霧氣，聞起來甜甜的。'},
+ stone:{icon:'🪨',name:'滾石陷阱',desc:'斜坡上卡著一顆圓石，繩子連著踏板。'},
+ spores:{icon:'🍄',name:'孢子陷阱',desc:'巨大的菇傘垂著，碰一下就會噴孢子。'},
+};
+function trapScene(node){
+ const F=S.floor;F.locked=true;S.scene='dungeon';
+ const d=S.depth,meta=TRAP_META[node.trapKind||'arrow'];
+ eventStage(`${meta.icon} B${d} ${meta.name}`,floorBg(d),meta.icon,null);
+ const baseChance=62-Math.min(12,d);
+ const chance=node.scouted==='ok'?Math.min(90,baseChance+25):baseChance;
+ const dmg=6+2*d,lootGold=25+6*d;
+ const scoutText=node.scouted==='ok'
+  ?`偵查成功！機關看清楚了：硬闖成功率 ${baseChance}% → ${chance}%，失敗傷害也減半（全隊 -${Math.ceil(dmg/2)} HP）。`
+  :node.scouted==='fail'
+  ?'偵查時踩到小機關，全隊 -4 HP（HP 至少保留 1）。機關還是沒看清。'
+  :`還沒偵查：偵查有 80% 成功看清機關（硬闖成功率 +25%、失敗傷害減半），20% 踩到小機關全隊 -4 HP。`;
+ eventDialogue(meta.name,
+  `${meta.desc}\n${scoutText}\n硬闖：${chance}% 成功，拿到金幣 ${lootGold} G＋素材 ×2＋經驗 +${8+2*d}；失敗全隊 -${node.scouted==='ok'?Math.ceil(dmg/2):dmg} HP（不會倒下，HP 至少保留 1），沒有獎勵。\n繞路：安全通過，全隊 MP -2，經驗 +${4+d}，沒有獎勵。`,
+  [[node.scouted?'🔍 偵查（這一層偵查過了）':'🔍 偵查機關（80% 看清／20% 全隊 -4 HP）',
+    ()=>{if(Math.random()<.8){node.scouted='ok';sfx('happy')}
+     else{node.scouted='fail';hurtParty(4);sfx('hurt')}
+     trapScene(node);},
+    false,!!node.scouted],
+   [`💪 硬闖（${chance}% 成功拿 ${lootGold} G＋素材）`,
+    ()=>{if(Math.random()*100<chance){
+      gainGold(lootGold);
+      const keys=unlockedMatKeys(),key=keys[rnd(0,keys.length-1)];
+      addMaterial(key,2);const expR=gainExp(8+2*d);sfx('chest',1);
+      finishNode(node,meta.name,
+       `硬闖成功！大家閃過機關，拿到金幣 ${lootGold} G 和${MATERIALS[key].name} ×2。\n${expText(expR)}${pendingNote()}`);
+     }else{
+      const hurt=node.scouted==='ok'?Math.ceil(dmg/2):dmg;
+      hurtParty(hurt);const expR=gainExp(4);sfx('hurt');
+      finishNode(node,meta.name,
+       `機關觸發了！全隊 -${hurt} HP（HP 至少保留 1，沒有人倒下），陷阱也用完了，沒有獎勵。\n${expText(expR)}`);
+     }}],
+   ['🗺 繞路（安全，全隊 MP -2）',
+    ()=>{drainPartyMp(2);const expR=gainExp(4+d);
+     finishNode(node,meta.name,
+      `大家貼著牆慢慢繞過去，全隊 MP -2，沒有受傷。\n${expText(expR)}`);},true],
+  ],'trap',node);
+}
+
+// ===== 謎題節點：料理/怪物知識選擇題 =====
+const PUZZLES=[
+ {q:'夜翼莓果派需要哪種主食材？',opts:['夜翼莓果','紫晶菇','洞窟蟹肉'],a:0,why:'夜翼莓果派需要夜翼莓果＋任意 1 份食材。'},
+ {q:'哪隻魔物會掉星光蜂蜜？',opts:['冰晶狐','蜂蜜熊','紫翼蝙蝠'],a:1,why:'蜂蜜熊掉星光蜂蜜，冰晶狐掉冰晶薄荷。'},
+ {q:'特製餐點加入什麼，客人吃到才會加聲望？',opts:['普通食材','治療藥草','罕見食材（黃色稀有以上）'],a:2,why:'特製要加入罕見食材（黃色稀有以上），一般餐點只得金錢。'},
+ {q:'全滅的時候會失去什麼？',opts:['本趟戰利品','身上已裝備的裝備','等級'],a:0,why:'全滅失去本趟戰利品；已裝備的裝備和等級都保留，主動撤退則全部保留。'},
+ {q:'冰晶狐會掉什麼食材？',opts:['星光蜂蜜','紫晶菇','冰晶薄荷'],a:2,why:'冰晶狐掉冰晶薄荷，可以做冰晶薄荷聖代。'},
+ {q:'營火料理的主要效果是什麼？',opts:['直接下樓','回復 HP/MP 並加攻擊','賣掉裝備'],a:1,why:'營火料理回復全員 HP/MP，還會加攻擊。'},
+ {q:'香煎紫晶菇排需要哪種主食材？',opts:['熾心辣椒','紫晶菇','夜翼莓果'],a:1,why:'香煎紫晶菇排需要紫晶菇＋任意 1 份食材。'},
+ {q:'骷髏廚師通常守在哪裡？',opts:['橡木酒館','餐廳櫃檯','每 3 層的守護者位置'],a:2,why:'每 3 層有守護者守著往下樓梯和寶箱，骷髏廚師是其中之一。'},
+ {q:'三合一合成失敗會怎樣？',opts:['三件裝備全部消失','只扣一點金幣','變成傳奇裝備'],a:0,why:'合成失敗三件裝備全部消失，所以成功率要看清楚再賭。'},
+ {q:'洞窟螃蟹會掉什麼食材？',opts:['洞窟蟹肉','熾心晶鹽','史萊姆果凍'],a:0,why:'洞窟螃蟹掉洞窟蟹肉，可以做洞窟蟹肉燉飯。'},
+ {q:'星塵燉鍋需要什麼？',opts:['只要治療藥草','稀有以上食材 1 份＋任意 1 份','只要金幣'],a:1,why:'星塵燉鍋需要稀有以上食材 1 份＋任意 1 份，售價更高。'},
+ {q:'熾心辣椒燉鍋需要哪種主食材？',opts:['星光蜂蜜','冰晶薄荷','熾心辣椒'],a:2,why:'熾心辣椒燉鍋需要熾心辣椒＋任意 1 份食材。'},
+];
+function puzzleScene(node){
+ const F=S.floor;F.locked=true;S.scene='dungeon';
+ const d=S.depth,pz=PUZZLES[node.puzzleIdx||0];
+ const order=node.puzzleOrder||[0,1,2];
+ eventStage(`🧩 B${d} 石碑謎題`,floorBg(d),'🧩',null);
+ const buttons=order.map((oi,i)=>[
+  `${'ABC'[i]}. ${pz.opts[oi]}`,
+  ()=>{if(oi===pz.a){
+     const g=20+5*d;gainGold(g);gainHerb(1);
+     const expR=gainExp(10+2*d);sfx('chest',1);
+     finishNode(node,'石碑謎題',
+      `答對了！石碑亮起，掉出金幣 ${g} G 和治療藥草 +1（共 ${S.herbs} 份）。\n${pz.why}\n${expText(expR)}`);
+    }else{
+     drainPartyMp(4);const expR=gainExp(4);sfx('hurt');
+     finishNode(node,'石碑謎題',
+      `答錯了……石碑噴出冷風，全隊 MP -4。\n正確答案是「${pz.opts[pz.a]}」。${pz.why}\n${expText(expR)}`);
+    }}]);
+ buttons.push(['🗺 先不答，離開（謎題結束）',
+  ()=>{node.cleared=true;returnFloor('先不答謎題，繼續探索。')},true]);
+ eventDialogue('石碑謎題',
+  `石碑上刻著問題，答對有獎勵，答錯小懲罰。\n「${pz.q}」\n答對：金幣 ${20+5*d} G＋治療藥草 +1＋經驗 +${10+2*d}。答錯：全隊 MP -4，經驗 +4。`,
+  buttons,'puzzle',node);
+}
+
+// ===== 隱藏房間：寶箱或稀有食材 =====
+function hiddenScene(node){
+ const F=S.floor;F.locked=true;S.scene='dungeon';
+ const d=S.depth;
+ eventStage(`🕳 B${d} 隱藏房間`,floorBg(d),'🕳',null);
+ eventDialogue('隱藏房間',
+  '裂縫後面是一間小小的隱藏房間，裡面有寶物的氣息。\n進去搜刮：可能是寶箱裝備，也可能是稀有食材。\n先不進去也可以，入口會留在地圖上。',
+  [['🕳 進去搜刮',()=>{
+     if(node.hiddenKind==='chest'){
+      chestScene(()=>{node.cleared=true;
+       returnFloor('隱藏房間的寶箱開完了，回到探索地圖繼續前進。')});
+     }else{
+      const pool=ingredientPool(d);
+      const base1=pool[rnd(0,pool.length-1)];
+      let base2=pool[rnd(0,pool.length-1)];
+      if(pool.length>1&&base2.name===base1.name)base2=pool[(pool.indexOf(base2)+1)%pool.length];
+      const rare={...base1,...ING_RARITY[2]}; // 保證一份稀有（黃色）
+      const rolled=rollIngredient(base2,d);
+      S.ingredients.push(rare,rolled);
+      const g=20+5*d;gainGold(g);
+      const expR=gainExp(8+2*d);sfx('chest',2);
+      finishNode(node,'隱藏房間',
+       `牆角藏著稀有食材！拿到【${rare.rarity}】${rare.name} 和【${rolled.rarity}】${rolled.name}，還有金幣 ${g} G。\n食材共 ${S.ingredients.length} 份，帶回食堂做特製吧。\n${expText(expR)}`);
+     }}],
+   ['🗺 先不進去（入口留在地圖上）',
+    ()=>returnFloor('先不進隱藏房間，入口留在地圖上，隨時可以回來。'),true],
+  ],'hidden',node);
+}
+
 /* ===== src/battle.js ===== */
 // ===== 戰鬥模組：回合制（速度決定行動順序）=====
 let B=null;
-function startBattle(foesOverride,isBoss,nodeId){
+function startBattle(foesOverride,isBoss,nodeId,opts){
  S.scene='battle';
  const foes=foesOverride||floorMonsters(S.depth);
  const boss=isBoss!=null?isBoss:isBossFloor(S.depth);
- B={depth:S.depth,boss,nodeId:nodeId!=null?nodeId:null,foes,target:0,turn:0,order:S.party.map((h,i)=>i).sort((a,b)=>S.party[b].spd-S.party[a].spd),actions:[],busy:false,healPick:null,log:(boss?`B${S.depth} 守護者擋住了寶箱！打倒牠！`:`B${S.depth} 魔物出現了！點敵人可以換攻擊目標。`)};
+ const mini=!!(opts&&opts.mini);
+ const gateFoe=foes[0];
+ const weakNote=gateFoe&&gateFoe.weak?`弱點${WEAKNESS[gateFoe.weak].label}（弱點料理可用${gateFoe.dishIng||WEAKNESS[gateFoe.weak].ing}）`:'';
+ B={depth:S.depth,boss,mini,nodeId:nodeId!=null?nodeId:null,foes,target:0,turn:0,order:S.party.map((h,i)=>i).sort((a,b)=>S.party[b].spd-S.party[a].spd),actions:[],busy:false,healPick:null,
+  log:(opts&&opts.weakDish?`🍲 弱點料理「${opts.weakDish}」命中！${gateFoe.name} 開場 HP -15%。`:'')
+   +(boss?`B${S.depth} 守護者擋住了往下樓梯和寶箱！${weakNote}打倒牠才能下樓！`
+     :mini?`B${S.depth} 小Boss「${gateFoe.name}」守著往下樓梯！${weakNote}打倒牠才能下樓！`
+     :`B${S.depth} 魔物出現了！點敵人可以換攻擊目標。`)};
  S.party.forEach(h=>h.defending=false);
  drawBattle();battlePrompt();
 }
 function drawBattle(){
  const st=setStage(floorBg(B.depth));st.onclick=null;addDepthTint(st);
- st.append(el('div','objective',B.boss?`⚔ B${B.depth} ${floorTheme(B.depth).name}・守護者戰`:`⚔ B${B.depth} ${floorTheme(B.depth).name}`));
+ st.append(el('div','objective',B.boss?`⚔ B${B.depth} ${floorTheme(B.depth).name}・守護者戰`:B.mini?`⚔ B${B.depth} ${floorTheme(B.depth).name}・小Boss戰`:`⚔ B${B.depth} ${floorTheme(B.depth).name}`));
  const ew=el('div','enemies');
  B.foes.forEach((f,i)=>{
-  const d=el('div','enemy'+(f.boss?' boss':'')+(i===B.target&&f.hp>0?' target':'')+(f.hp<=0?' dead':''));
+  const d=el('div','enemy'+(f.boss||f.mini?' boss':'')+(i===B.target&&f.hp>0?' target':'')+(f.hp<=0?' dead':''));
   d.dataset.foe=i;
-  d.append(img(f.sprite),el('div','ename',`${f.name} HP ${Math.max(0,f.hp)}/${f.maxHp}`));
+  d.append(img(f.sprite),el('div','ename',`${f.name} HP ${Math.max(0,f.hp)}/${f.maxHp}${f.weak?'・弱點'+WEAKNESS[f.weak].label:''}`));
   const bar=el('div','ebar');const fill=el('i');fill.style.width=Math.max(0,f.hp/f.maxHp*100)+'%';bar.append(fill);d.append(bar);
   d.onclick=()=>{if(f.hp>0&&!B.busy&&!B.healPick){B.target=i;drawBattle()}};
   ew.append(d);
@@ -1866,13 +2539,14 @@ async function resolveRound(){
    B.log=(isHerb?`${h.name} 使用回復藥草，${t.name} 回復 ${amt} HP！`:`${h.name} 施展${h.skill.name}，${t.name} 回復 ${amt} HP！`)+mpNote+(redirected&&act.target!=null?'（原目標倒下，改補最低血）':'');
    fx=()=>presentHeal(heroIdx,amt,fromPct);
   }else{
-   let mult=1,label='攻擊',mpNote='';
+   let mult=1,label='攻擊',mpNote='',weakHit=false;
    if(act.action==='skill'){const sk=skillOf(h);h.mp-=sk.mp;mult=sk.mult;label=sk.name;
+    if(foe.weak&&WEAKNESS[foe.weak].skillHero===h.id){mult*=1.4;weakHit=true} // 弱點技能命中：傷害×1.4，明示在戰鬥訊息
     if(sk.extraMp>0){const mpGain=Math.min(sk.extraMp,h.maxMp-h.mp);h.mp+=mpGain;
      if(mpGain>0)mpNote=`（${sk.name}追加：${h.name}回復 ${mpGain} MP）`}}
    const dmg=Math.max(1,Math.round(h.atk*mult*rnd(88,112)/100));
    const fromPct=Math.max(0,foe.hp)/foe.maxHp*100,foeIdx=B.target;
-   foe.hp-=dmg;sfx(act.action==='skill'?'skill':'attack');B.log=`${h.name} 的${label}！${foe.name} 受到 ${dmg} 傷害！`+mpNote;
+   foe.hp-=dmg;sfx(act.action==='skill'?'skill':'attack');B.log=`${h.name} 的${label}！${foe.name} 受到 ${dmg} 傷害！${weakHit?'（弱點命中！傷害×1.4）':''}`+mpNote;
    if(h.starSword){h.mp=Math.min(h.maxMp,h.mp+2)}
    fx=()=>presentHit({attackerSel:`.heroUnit[data-hero="${act.hero}"]`,targetSel:`.enemy[data-foe="${foeIdx}"]`,
     dmg,color:'#ffd94d',fromPct,barSel:`.enemy[data-foe="${foeIdx}"] .ebar i`});
@@ -1901,19 +2575,36 @@ async function resolveRound(){
 }
 function winBattle(){
  sfx('victory');
- const d=B.depth,boss=B.boss;
- const gold=40+d*20+(boss?60:0);S.gold+=gold;addRunGold(gold);
- const drops=(boss?floorDrops(d,B.foes):B.foes.map(f=>({...f.drop}))).map(base=>rollIngredient(base,d));
- const matDrops=B.foes.map(f=>({key:f.mat,count:boss?3:1}));
+ const d=B.depth,boss=B.boss,mini=B.mini;
+ const gold=40+d*20+(boss?60:mini?10:0);S.gold+=gold;addRunGold(gold);
+ let drops,exclusiveNote='',exIng=null;
+ if(boss||mini){
+  const info=GATE_INFO[B.foes[0].mat];
+  drops=boss?floorDrops(d,B.foes).map(base=>rollIngredient(base,d)):[];
+  if(info.dropEquip){
+   const it=makeGateEquip(info,d);trackRunItem(it);const inBag=addItemToBag(it);
+   exclusiveNote=`\n👑 專屬掉落裝備：「${itemDisplayName(it)}」【${it.rarity}】${statText(it)}，適合${it.forCls.join('、')}（${inBag?'已放進背包':'背包滿，暫放戰利品袋'}，點🎒可換裝）`;
+  }else{
+   const ex=rollIngredient({...info.dropIng},d);exIng=ex;drops.push(ex);
+   exclusiveNote=`\n👑 專屬掉落食材：【${ex.rarity}】${ex.name}（只有守樓梯的牠會掉）`;
+  }
+ }else drops=B.foes.map(f=>({...f.drop})).map(base=>rollIngredient(base,d));
+ const matDrops=B.foes.map(f=>({key:f.mat,count:boss?3:mini?2:1}));
  matDrops.forEach(m=>addMaterial(m.key,m.count));
- if(S.floor&&B.nodeId!=null)S.floor.nodes[B.nodeId].cleared=true;
+ if(S.floor&&B.nodeId!=null&&S.floor.nodes[B.nodeId])S.floor.nodes[B.nodeId].cleared=true;
+ const crackNote=B.nodeId!=null?revealHidden(B.nodeId):'';
  S.ingredients.push(...drops);
  S.maxDepth=Math.max(S.maxDepth,d);
  const expGain=B.foes.reduce((a,f)=>a+(f.exp||7),0);
  const bondNote=gainAffinity(3,'一起冒險');
  const expR=gainExp(expGain); // Boss 給大量經驗，走同一套門檻，不再直接升一級
  S.active=-1;renderParty();drawBattle();
- const msg=(boss?`B${d} 守護者倒下了！獲得 ${gold} G。`:`B${d} 打倒魔物了！獲得 ${gold} G。`)+`\n${expText(expR)}${bondNote?'\n'+bondNote:''}\n掉落食材：${drops.map(x=>`【${x.rarity}】${x.name}`).join('、')}。\n掉落素材：${matDrops.map(m=>`${MATERIALS[m.key].name} ×${m.count}`).join('、')}（進背包素材頁）${pendingNote()}`;
+ const msg=(boss?`B${d} 守護者倒下了！獲得 ${gold} G。`:mini?`B${d} 小Boss倒下了！往下樓梯開了！獲得 ${gold} G。`:`B${d} 打倒魔物了！獲得 ${gold} G。`)
+  +`\n${expText(expR)}${bondNote?'\n'+bondNote:''}`
+  +((drops.filter(x=>x!==exIng).length)?`\n掉落食材：${drops.filter(x=>x!==exIng).map(x=>`【${x.rarity}】${x.name}`).join('、')}。`:'')
+  +exclusiveNote
+  +`\n掉落素材：${matDrops.map(m=>`${MATERIALS[m.key].name} ×${m.count}`).join('、')}（進背包素材頁）${pendingNote()}`
+  +(crackNote?'\n'+crackNote:'');
  if(boss){
   const back=()=>returnFloor(msg+'\n回到探索地圖，往下樓梯就在前面。');
   dialogue('戰鬥勝利！',msg+'\n守護者身後有寶箱！',[
@@ -1921,7 +2612,7 @@ function winBattle(){
    ['🍲 先營火料理回復',()=>cookScene(()=>chestScene(back),'吃飽了，前往寶箱'),true,S.ingredients.length<1],
   ]);
   checkpoint({name:'bossWin',msg});
- }else returnFloor(msg+'\n回到探索地圖，繼續往下樓梯前進。');
+ }else returnFloor(msg+(mini?'\n回到探索地圖，往下樓梯就在前面。':'\n回到探索地圖，繼續往下樓梯前進。'));
 }
 function loseBattle(){
  S.active=-1;
@@ -3675,6 +4366,184 @@ const FR={
 '薇拉把披風披到睡著的夥伴身上，輕聲說：「守護別人原來是這種感覺。梨亞，是妳教我的。」':'Vera pose sa cape sur un compagnon endormi et murmure : « Protéger les autres, c’est donc ça. Liya, c’est toi qui me l’as appris. »',
 '凱恩望著星星，暗影在指尖安靜地跳舞。「黑暗不可怕，可怕的是沒人一起看星星。謝謝妳在。」':'Kain regarde les étoiles, l’ombre danse calmement au bout de ses doigts. « Le noir ne fait pas peur ; ce qui fait peur, c’est de regarder les étoiles seul. Merci d’être là. »',
 '凱恩把一顆發光的小石子放在食堂櫃檯。「夜裡的燈。客人迷路時，就看著它走回來。」':'Kain pose une petite pierre lumineuse sur le comptoir de la cantine. « Une lampe pour la nuit. Si un client se perd, il n’aura qu’à la suivre pour revenir. »',
+// v0.8.0 階段2 地下城豐富：隨機事件 / 陷阱 / 謎題 / 隱藏房間 / 小Boss
+'小Boss':'Mini-boss','隨機事件':'Événement aléatoire','陷阱':'Piège','謎題':'Énigme','隱藏房間':'Salle cachée',
+'迷路商人':'Marchand perdu','受傷冒險者':'Aventurier blessé','受傷的冒險者':'Aventurier blessé','許願泉':'Fontaine à vœux',
+'流浪廚師':'Chef errant','迷路小貓':'Chaton perdu','星塵祭壇':'Autel de poussière d’étoile','發光菇圈':'Cercle de champignons lumineux',
+'箭矢陷阱':'Piège à flèches','毒霧陷阱':'Piège à brume toxique','滾石陷阱':'Piège à rocher','孢子陷阱':'Piège à spores',
+'石碑謎題':'Énigme de la stèle','牆壁出現裂縫':'Une fissure apparaît dans le mur',
+'旁邊露出隱藏房間入口':'à côté, l’entrée d’une salle cachée se révèle',
+'地圖上的🕳節點':'le point 🕳 sur la carte','裡面好像有寶物，去看看吧':'il semble y avoir un trésor, va voir',
+'弱點':'Faiblesse','怕鹽':'craint le sel','怕辣':'craint le piquant','怕甜香':'craint le parfum sucré',
+'怕冰':'craint la glace','怕火':'craint le feu','弱點料理':'Plat de faiblesse','弱點命中':'Faiblesse touchée',
+'傷害×1.4':'dégâts ×1,4','專屬掉落':'Butin exclusif','專屬掉落裝備':'Équipement exclusif','專屬掉落食材':'Ingrédient exclusif',
+'只有守樓梯的牠會掉':'seul le gardien de l’escalier le laisse tomber','只有牠會掉':'seul lui le laisse tomber',
+'守著往下樓梯':'garde l’escalier descendant','守樓梯':'garde l’escalier','打贏才能下樓':'bats-le pour descendre',
+'打倒牠才能下樓':'bats-le pour pouvoir descendre','往下樓梯鎖著':'L’escalier descendant est verrouillé',
+'先打倒守樓梯的':'Bats d’abord le gardien de l’escalier','往下樓梯開了':'L’escalier descendant est ouvert',
+'樓梯仍鎖著':'l’escalier reste verrouillé','樓梯會一直鎖著等妳':'l’escalier restera verrouillé en t’attendant',
+'先撤退回探索':'Retraite vers l’exploration','去營火準備':'prépare-toi au feu de camp',
+'先撤退回營火料理、小休息，或回食堂保留戰利品':'Retraite au feu de camp pour cuisiner ou te reposer, ou rentre à la cantine en gardant le butin',
+'可以先撤退回營火準備，或回食堂保留戰利品':'Tu peux te retirer au feu de camp pour te préparer, ou rentrer à la cantine en gardant le butin',
+'睏睏史萊姆王':'Roi slime somnolent','睏睏史萊姆':'Slime somnolent','紫晶菇王':'Roi champignon améthyste',
+'辣椒大鬼':'Grand diablotin piment','洞窟蟹王':'Roi crabe des cavernes','蜂蜜熊老大':'Chef ours au miel',
+'冰晶狐老大':'Chef renard de glace','史萊姆王果凍':'Gelée du roi slime','紫晶菇傘杖':'Bâton chapeau améthyste',
+'主廚的秘製香料':'Épices secrètes du chef','熾心辣椒王':'Roi piment ardent','蟹王鉗肉':'Chair de pince du roi crabe',
+'石像核心晶鹽':'Sel de cristal du cœur de statue','星光蜂蜜王漿':'Gelée royale au miel étoilé','冰晶狐尾弓':'Arc queue de renard de glace',
+'小Boss專屬掉落：紫晶菇王的菇傘做成的法杖，微微發光。':'Butin exclusif de mini-boss : bâton fait du chapeau du roi champignon améthyste, il brille doucement.',
+'小Boss專屬掉落：冰晶狐尾毛纏成的弓弦，拉弓時有冰晶聲。':'Butin exclusif de mini-boss : corde en poils de queue de renard de glace, elle tinte comme la glace.',
+'守著往下樓梯和寶箱':'garde l’escalier descendant et le coffre',
+'開場讓牠':'au début du combat, il perd','開場':'au début','目前有':'En stock : ','可用（會先用稀有度最低的一份）':'utilisable (la portion de plus basse rareté sera utilisée d’abord)',
+'目前沒有':'Pas en stock : ','可以直接迎戰':'tu peux combattre directement',
+'命中弱點時傷害×1.4':'touche la faiblesse : dégâts ×1,4','目前在隊伍中':'actuellement dans l’équipe','目前不在隊伍中':'pas dans l’équipe actuellement',
+'稀有度依深度擲骰':'rareté tirée selon la profondeur','迎戰':'Combattre','弱點料理迎戰':'Combattre avec le plat de faiblesse',
+'消耗':'consomme','需要':'il faut','打不贏可以先撤退回營火料理、小休息，或回食堂保留戰利品':'Si tu ne peux pas gagner, retraite au feu de camp pour cuisiner ou te reposer, ou rentre à la cantine en gardant le butin',
+'先撤退回探索。營火就在附近，料理或小休息後再來挑戰小Boss。':'Retraite vers l’exploration. Le feu de camp est tout près : cuisine ou repose-toi, puis reviens défier le mini-boss.',
+'小Boss倒下了':'Le mini-boss est tombé','守護者倒下了':'Le Gardien est tombé',
+'已放進背包':'mis dans le sac','背包滿，暫放戰利品袋':'sac plein, gardé dans le sac de butin','點🎒可換裝':'touche 🎒 pour équiper',
+'適合':'pour','速度':'vitesse','攻擊':'Attaque',
+'地下城每層有隨機事件、陷阱或謎題，牆壁裂縫後可能藏著隱藏房間；往下樓梯前有小Boss守著，戰前會提示弱點，打贏才能下樓，也可以先撤退回營火準備！':'Chaque étage du donjon a un événement aléatoire, un piège ou une énigme, et une fissure peut cacher une salle secrète ; un mini-boss garde l’escalier descendant, sa faiblesse est annoncée avant le combat, bats-le pour descendre, ou retire-toi au feu de camp pour te préparer !',
+'探索地圖：點發亮的相鄰節點前進。隨機事件、陷阱或謎題都在路上，營火在小Boss前；戰鬥或採集後留意牆壁裂縫，隱藏房間可能出現。打贏守樓梯的小Boss才能下樓。':'Carte d’exploration : touche un point voisin lumineux. Événement aléatoire, piège ou énigme sur le chemin, feu de camp avant le mini-boss ; après un combat ou une récolte, surveille les fissures, une salle cachée peut apparaître. Bats le mini-boss qui garde l’escalier pour descendre.',
+'這裡的隨機事件已經結束了，繼續探索吧':'Cet événement aléatoire est terminé, continue l’exploration',
+'陷阱已經處理完了，繼續探索吧':'Le piège est déjà désamorcé, continue l’exploration',
+'謎題已經解開了，繼續探索吧':'L’énigme est déjà résolue, continue l’exploration',
+'隱藏房間已經搜刮完了，繼續探索吧':'La salle cachée a déjà été fouillée, continue l’exploration',
+'守樓梯的敵人已經打倒了，往下樓梯開著，繼續前進吧':'Le gardien de l’escalier est battu, l’escalier est ouvert, continue',
+'鎖著':'verrouillé','隨機事件中':'Événement aléatoire en cours','陷阱前':'Devant le piège','謎題前':'Devant l’énigme',
+'小Boss前':'Devant le mini-boss','隱藏房間前':'Devant la salle cachée',
+// 事件通用
+'先離開（事件結束）':'Partir (fin de l’événement)','先離開，繼續探索':'Partir, continuer l’exploration',
+'目前沒有食材':'aucun ingrédient en stock','目前金幣':'Or actuel : ','經驗':'Expérience',
+'治療藥草 +1':'Herbe de soin +1','共':'total : ',
+// 商人
+'哎呀，食堂的大家！我迷路到這層了，賣妳一點補給，價格公道明算帳。':'Oh, la bande de la cantine ! Je me suis perdu à cet étage, je te vends des provisions, prix honnêtes et affichés.',
+'賣食材：我用':'Vente d’ingrédient : je rachète pour','收妳稀有度最低的一份':'ta portion de plus basse rareté',
+'買治療藥草':'Acheter une herbe de soin','買':'Acheter ','賣出':'Vendre ','剩':'reste ',
+'買了治療藥草 +1':'Herbe de soin achetée +1','花了':'coût : ','買了':'Acheté : ','賣出':'Vendu : ','獲得':'obtenu : ',
+'離開商人（事件結束）':'Quitter le marchand (fin de l’événement)',
+'謝謝惠顧，路上小心，小Boss在樓梯前等妳喔！':'Merci pour tes achats, prudence sur la route, le mini-boss t’attend devant l’escalier !',
+'離開商人，繼續探索':'On quitte le marchand, on continue l’exploration',
+// 受傷冒險者
+'嗚……我被魔物追到這裡，肚子好餓。給我一點吃的，我告訴妳這層的秘密：牆壁裂縫後面有沒有隱藏房間，還有守樓梯那傢伙的弱點。':'Aïe… les monstres m’ont poursuivi jusqu’ici, j’ai très faim. Donne-moi à manger et je te dirai les secrets de cet étage : s’il y a une salle cachée derrière une fissure, et la faiblesse du gardien de l’escalier.',
+'給食材：治療藥草 +1、情報（有隱藏房間就直接標出來，沒有就給金幣袋':'Donner un ingrédient : herbe de soin +1 et informations (la salle cachée sera marquée s’il y en a une, sinon une bourse de',
+'給藥草：他自己包紮，謝禮金幣':'Donner une herbe : il se panse lui-même, récompense en or :',
+'給他':'Lui donner ','換情報':'en échange d’informations','換謝禮':'en échange de la récompense',
+'他吃飽了，精神好多了。':'Il a mangé, il va beaucoup mieux.',
+'隱藏房間妳已經找到了，裡面有寶物，記得去拿。':'Tu as déjà trouvé la salle cachée, il y a un trésor dedans, n’oublie pas de le prendre.',
+'這層牆壁很結實，沒有隱藏房間。這個金幣袋給妳':'Les murs de cet étage sont solides, pas de salle cachée. Cette bourse est pour toi :',
+'記得帶對應食材做弱點料理。':'n’oublie pas l’ingrédient correspondant pour le plat de faiblesse.',
+'他包紮好傷口，遞上謝禮金幣':'Il panse sa blessure et te tend la récompense en or :',
+'謝謝妳，食堂的大家都是好人。':'Merci, les gens de la cantine sont vraiment gentils.',
+// 許願泉
+'泉水閃著星光，石碑寫著：「投':'La fontaine brille comme des étoiles, la stèle dit : « Jette',
+'G 許願，結果看運氣。」':'G et fais un vœu, le résultat dépend de la chance. »',
+'機率明示：40% 全隊回復 15 HP・30% 泉水吐出金幣':'Probabilités affichées : 40 % toute l’équipe récupère 15 PV · 30 % la fontaine crache de l’or :',
+'G・20% 全隊回復 10 MP・10% 只有水花，什麼都沒發生。':'G · 20 % toute l’équipe récupère 10 PM · 10 % seulement des éclaboussures, rien ne se passe.',
+'投幣才有':'seulement si tu jettes une pièce','投':'Jeter ','許願':'et faire un vœu','不投幣，離開（事件結束）':'Ne pas jeter de pièce, partir (fin de l’événement)',
+'不投幣，繼續探索':'Pas de pièce, on continue l’exploration',
+'泉水變成溫暖的光，全隊回復 15 HP！':'La fontaine devient une lumière chaude, toute l’équipe récupère 15 PV !',
+'泉水咕嘟咕嘟，吐出金幣':'La fontaine gargouille et crache de l’or :','扣掉投幣，淨賺':'moins la pièce jetée, gain net :',
+'星光落在大家肩上，全隊回復 10 MP！':'La lumière des étoiles tombe sur vos épaules, toute l’équipe récupère 10 PM !',
+'只有水花，什麼都沒發生。泉水好像在偷笑。':'Seulement des éclaboussures, rien ne se passe. La fontaine semble rire en secret.',
+// 流浪廚師
+'喔？地下城食堂的梨亞！我正在收集各地的味道。給我一份食材，我教你一張食譜碎片。':'Oh ? Liya de la cantine du donjon ! Je collecte les saveurs de partout. Donne-moi un ingrédient, je t’apprends un fragment de recette.',
+'食譜碎片目前':'Fragments de recette actuels :','集滿 2 張解鎖「星塵燉鍋」':'2 fragments débloquent le « Ragoût de poussière d’étoile »',
+'已解鎖，碎片改為料理熟練度 +1':'déjà débloqué, le fragment devient maîtrise de cuisine +1',
+'花 40 G 學藝：料理熟練度 +1':'40 G pour apprendre : maîtrise de cuisine +1',
+'換食譜碎片':'en échange d’un fragment de recette','花 40 G 學藝（熟練度 +1':'40 G pour apprendre (maîtrise +1',
+'星塵燉鍋妳已經會了，這張碎片當作心得，料理熟練度 +1。':'Tu connais déjà le ragoût de poussière d’étoile, ce fragment compte comme expérience : maîtrise de cuisine +1.',
+'食譜碎片集滿 2 張，解鎖新食譜：「星塵燉鍋」！（需稀有以上食材 1 份＋任意 1 份，售價更高）':'2 fragments réunis, nouvelle recette débloquée : « Ragoût de poussière d’étoile » ! (1 ingrédient rare ou mieux + 1 au choix, prix plus élevé)',
+'拿到食譜碎片':'Fragment de recette obtenu','再集 1 張就能解鎖「星塵燉鍋」。':'encore 1 fragment pour débloquer le « Ragoût de poussière d’étoile ».',
+'他示範了火候和調味的小訣竅，料理熟練度 +1':'Il montre ses astuces de cuisson et d’assaisonnement, maîtrise de cuisine +1',
+// 小貓
+'一隻小貓坐在路中間，喵喵叫著看著妳的食材籃。':'Un chaton est assis au milieu du chemin, il miaule en regardant ton panier d’ingrédients.',
+'餵牠一份食材：牠會叼來素材 ×2 和治療藥草 +1，夥伴好感 +2。':'Le nourrir avec un ingrédient : il rapportera matériaux ×2 et herbe de soin +1, affinité des compagnons +2.',
+'只摸摸頭：夥伴好感 +3':'Juste le caresser : affinité des compagnons +3',
+'餵牠':'Le nourrir avec ','摸摸頭就好':'Juste le caresser',
+'小貓吃飽了，跑進石縫叼出':'Le chaton rassasié court dans une fissure et rapporte',
+'和治療藥草 +1':'et herbe de soin +1','還蹭了蹭大家的腳。':'et se frotte contre vos pieds.',
+'小貓呼嚕呼嚕地瞇起眼睛，大家都被療癒了。':'Le chaton ronronne les yeux mi-clos, tout le monde est apaisé.',
+// 祭壇
+'小小的祭壇上供著星塵，燭光搖曳。':'De la poussière d’étoile est offerte sur le petit autel, la bougie vacille.',
+'供奉 30 G：全隊回復 22 HP・8 MP（確定生效）。':'Offrir 30 G : toute l’équipe récupère 22 PV · 8 PM (effet garanti).',
+'免費祈禱：50% 全隊回復 12 MP，50% 什麼都沒發生。':'Prier gratuitement : 50 % toute l’équipe récupère 12 PM, 50 % rien ne se passe.',
+'供奉 30 G（全隊 +22 HP・+8 MP':'Offrir 30 G (équipe +22 PV · +8 PM',
+'免費祈禱（50% 全隊 +12 MP）':'Prier gratuitement (50 % équipe +12 PM)',
+'燭光變亮了，全隊回復 22 HP・8 MP。':'La bougie brille plus fort, toute l’équipe récupère 22 PV · 8 PM.',
+'星塵輕輕落下，全隊回復 12 MP。':'La poussière d’étoile tombe doucement, toute l’équipe récupère 12 PM.',
+'燭光搖了搖，什麼都沒發生。心意到了就好。':'La bougie vacille, rien ne se passe. L’intention compte.',
+// 菇圈
+'一圈紫晶菇發著柔光，空氣甜甜的。':'Un cercle de champignons améthyste brille doucement, l’air est sucré.',
+'採集：拿到紫晶菇 1 份（稀有度依深度擲骰）':'Récolter : 1 champignon améthyste (rareté tirée selon la profondeur)',
+'吃一朵發光菇：60% 全隊回復 18 HP，40% 頭暈，全隊 MP -6。':'Manger un champignon lumineux : 60 % toute l’équipe récupère 18 PV, 40 % vertiges, équipe PM -6.',
+'採集紫晶菇':'Récolter le champignon améthyste','吃一朵發光菇（60% 全隊 +18 HP／40% 全隊 MP -6）':'Manger un champignon lumineux (60 % équipe +18 PV / 40 % équipe PM -6)',
+'菇菇甜甜的，全隊回復 18 HP！':'Le champignon est sucré, toute l’équipe récupère 18 PV !',
+'頭好暈……大家看東西都有星星，全隊 MP -6。':'Quelle tête qui tourne… tout le monde voit des étoiles, équipe PM -6.',
+// 陷阱
+'牆上的小孔排成一列，地上有斷箭。':'De petits trous sont alignés dans le mur, des flèches brisées jonchent le sol.',
+'石縫冒著綠色霧氣，聞起來甜甜的。':'Une brume verte sort des fissures, elle sent le sucré.',
+'斜坡上卡著一顆圓石，繩子連著踏板。':'Un rocher rond est coincé sur la pente, une corde le relie à une pédale.',
+'巨大的菇傘垂著，碰一下就會噴孢子。':'Un énorme chapeau de champignon pend, le toucher libérera des spores.',
+'偵查成功！機關看清楚了：硬闖成功率':'Reconnaissance réussie ! Le mécanisme est clair : réussite en forçant',
+'失敗傷害也減半（全隊':'dégâts d’échec réduits de moitié (équipe',
+'偵查時踩到小機關，全隊 -4 HP（HP 至少保留 1）。機關還是沒看清。':'En reconnaissant, tu marches sur un petit mécanisme, équipe -4 PV (au moins 1 PV conservé). Le mécanisme reste flou.',
+'還沒偵查：偵查有 80% 成功看清機關（硬闖成功率 +25%、失敗傷害減半），20% 踩到小機關全隊 -4 HP。':'Pas encore reconnu : 80 % de chance de comprendre le mécanisme (réussite en forçant +25 %, dégâts d’échec réduits de moitié), 20 % de marcher sur un petit mécanisme, équipe -4 PV.',
+'硬闖':'Forcer le passage','成功，拿到金幣':'de réussite, or obtenu :','素材 ×2':'matériaux ×2',
+'失敗全隊':'échec : équipe','不會倒下，HP 至少保留 1':'personne ne tombe, au moins 1 PV conservé','沒有獎勵':'aucune récompense',
+'繞路：安全通過，全隊 MP -2':'Contourner : passage sûr, équipe PM -2',
+'偵查（這一層偵查過了）':'Reconnaître (déjà fait à cet étage)','偵查機關（80% 看清／20% 全隊 -4 HP）':'Reconnaître le mécanisme (80 % compris / 20 % équipe -4 PV)',
+'成功拿':'de réussite pour','繞路（安全，全隊 MP -2）':'Contourner (sûr, équipe PM -2)',
+'硬闖成功！大家閃過機關，拿到金幣':'Passage forcé réussi ! Vous esquivez le mécanisme et obtenez de l’or :',
+'機關觸發了！全隊':'Le mécanisme se déclenche ! Équipe','沒有人倒下':'personne n’est tombé','陷阱也用完了':'le piège est épuisé',
+'大家貼著牆慢慢繞過去，全隊 MP -2，沒有受傷。':'Vous longez le mur lentement, équipe PM -2, sans blessure.',
+// 謎題
+'石碑上刻著問題，答對有獎勵，答錯小懲罰。':'Une question est gravée sur la stèle : bonne réponse, récompense ; mauvaise réponse, petite pénalité.',
+'答對：金幣':'Bonne réponse : or','治療藥草 +1':'herbe de soin +1','答錯：全隊 MP -4':'Mauvaise réponse : équipe PM -4',
+'先不答，離開（謎題結束）':'Ne pas répondre, partir (fin de l’énigme)','先不答謎題，繼續探索':'Pas de réponse pour l’instant, on continue l’exploration',
+'答對了！石碑亮起，掉出金幣':'Bonne réponse ! La stèle brille et laisse tomber de l’or :',
+'答錯了……石碑噴出冷風，全隊 MP -4。':'Mauvaise réponse… la stèle souffle un vent froid, équipe PM -4.',
+'正確答案是':'La bonne réponse est',
+'夜翼莓果派需要哪種主食材？':'Quel ingrédient principal faut-il pour la tarte aux baies aile-de-nuit ?',
+'夜翼莓果派需要夜翼莓果＋任意 1 份食材。':'La tarte aux baies aile-de-nuit demande des baies aile-de-nuit + 1 ingrédient au choix.',
+'哪隻魔物會掉星光蜂蜜？':'Quel monstre laisse tomber du miel étoilé ?',
+'蜂蜜熊掉星光蜂蜜，冰晶狐掉冰晶薄荷。':'L’ours au miel laisse du miel étoilé, le renard de glace de la menthe de glace.',
+'特製餐點加入什麼，客人吃到才會加聲望？':'Que faut-il ajouter à un plat spécial pour que la réputation augmente quand un client le mange ?',
+'特製要加入罕見食材（黃色稀有以上），一般餐點只得金錢。':'Le spécial demande un ingrédient rare (jaune rare ou mieux) ; un plat normal ne rapporte que de l’or.',
+'全滅的時候會失去什麼？':'Que perd-on en cas d’annihilation de l’équipe ?',
+'本趟戰利品':'Le butin de cette expédition','身上已裝備的裝備':'L’équipement porté','等級':'Le niveau',
+'全滅失去本趟戰利品；已裝備的裝備和等級都保留，主動撤退則全部保留。':'L’annihilation fait perdre le butin de cette expédition ; l’équipement porté et le niveau sont conservés, et une retraite volontaire garde tout.',
+'冰晶狐會掉什麼食材？':'Quel ingrédient le renard de glace laisse-t-il tomber ?',
+'冰晶狐掉冰晶薄荷，可以做冰晶薄荷聖代。':'Le renard de glace laisse de la menthe de glace, pour le sundae à la menthe de glace.',
+'營火料理的主要效果是什麼？':'Quel est l’effet principal de la cuisine au feu de camp ?',
+'直接下樓':'Descendre directement','回復 HP/MP 並加攻擊':'Récupérer PV/PM et augmenter l’attaque','賣掉裝備':'Vendre l’équipement',
+'營火料理回復全員 HP/MP，還會加攻擊。':'La cuisine au feu de camp rend PV/PM à tout le monde et augmente l’attaque.',
+'香煎紫晶菇排需要哪種主食材？':'Quel ingrédient principal faut-il pour le steak de champignon améthyste poêlé ?',
+'香煎紫晶菇排需要紫晶菇＋任意 1 份食材。':'Le steak de champignon améthyste poêlé demande du champignon améthyste + 1 ingrédient au choix.',
+'骷髏廚師通常守在哪裡？':'Où le chef squelette monte-t-il habituellement la garde ?',
+'每 3 層的守護者位置':'À la place du Gardien tous les 3 étages','餐廳櫃檯':'Au comptoir du restaurant',
+'每 3 層有守護者守著往下樓梯和寶箱，骷髏廚師是其中之一。':'Tous les 3 étages, un Gardien garde l’escalier descendant et le coffre ; le chef squelette est l’un d’eux.',
+'三合一合成失敗會怎樣？':'Que se passe-t-il si la fusion trois-en-un échoue ?',
+'三件裝備全部消失':'Les trois équipements disparaissent','只扣一點金幣':'On perd juste un peu d’or','變成傳奇裝備':'Cela devient un équipement légendaire',
+'合成失敗三件裝備全部消失，所以成功率要看清楚再賭。':'Si la fusion échoue, les trois équipements disparaissent : regarde bien le taux de réussite avant de parier.',
+'洞窟螃蟹會掉什麼食材？':'Quel ingrédient le crabe des cavernes laisse-t-il tomber ?',
+'洞窟螃蟹掉洞窟蟹肉，可以做洞窟蟹肉燉飯。':'Le crabe des cavernes laisse de la chair de crabe, pour le risotto au crabe des cavernes.',
+'星塵燉鍋需要什麼？':'Que demande le ragoût de poussière d’étoile ?',
+'只要治療藥草':'Juste une herbe de soin','稀有以上食材 1 份＋任意 1 份':'1 ingrédient rare ou mieux + 1 au choix','只要金幣':'Juste de l’or',
+'星塵燉鍋需要稀有以上食材 1 份＋任意 1 份，售價更高。':'Le ragoût de poussière d’étoile demande 1 ingrédient rare ou mieux + 1 au choix, prix plus élevé.',
+'熾心辣椒燉鍋需要哪種主食材？':'Quel ingrédient principal faut-il pour le pot-au-feu au piment ardent ?',
+'熾心辣椒燉鍋需要熾心辣椒＋任意 1 份食材。':'Le pot-au-feu au piment ardent demande du piment ardent + 1 ingrédient au choix.',
+'夜翼莓果派':'Tarte aux baies aile-de-nuit','香煎紫晶菇排':'Steak de champignon améthyste poêlé',
+'冰晶薄荷聖代':'Sundae à la menthe de glace','洞窟蟹肉燉飯':'Risotto au crabe des cavernes',
+// 隱藏房間
+'裂縫後面是一間小小的隱藏房間，裡面有寶物的氣息。':'Derrière la fissure, une petite salle cachée, avec un parfum de trésor.',
+'進去搜刮：可能是寶箱裝備，也可能是稀有食材。':'Fouiller : peut-être un équipement de coffre, peut-être des ingrédients rares.',
+'先不進去也可以，入口會留在地圖上。':'Tu peux aussi ne pas entrer : l’entrée restera sur la carte.',
+'進去搜刮':'Entrer et fouiller','先不進去（入口留在地圖上）':'Ne pas entrer (l’entrée reste sur la carte)',
+'先不進隱藏房間，入口留在地圖上，隨時可以回來。':'Pas d’entrée dans la salle cachée pour l’instant, l’entrée reste sur la carte, reviens quand tu veux.',
+'隱藏房間的寶箱開完了，回到探索地圖繼續前進。':'Coffre de la salle cachée ouvert, retour à la carte d’exploration.',
+'牆角藏著稀有食材！拿到':'Des ingrédients rares sont cachés dans le coin ! Obtenu :',
+'還有金幣':'et aussi de l’or :','帶回食堂做特製吧':'à rapporter à la cantine pour un spécial',
+'收下，繼續探索':'Prendre et continuer l’exploration','探索':'Exploration','技能成長':'compétence en progression','可用':'utilisable : ',
 // 通用
 '第':'Jour ','天':'','。':'. ','！':' !','，':', ','：':' : ','、':', ','・':' · ','「':'« ','」':' »','【':'[','】':']','（':' (','）':')','？':' ?','……':'…',
 };
@@ -3693,11 +4562,11 @@ function walkTranslate(node){
   if(!e.dataset.ariaOrig)e.dataset.ariaOrig=e.getAttribute('aria-label');
   e.setAttribute('aria-label',LANG==='fr'?translateText(e.dataset.ariaOrig):e.dataset.ariaOrig);
  });
- document.title=LANG==='fr'?'Cantine du Donjon v0.7.1':'地下城食堂 v0.7.1';
+ document.title=LANG==='fr'?'Cantine du Donjon v0.8.1':'地下城食堂 v0.8.1';
 }
 let observer=null;
 function setLang(l){
- LANG=l;
+ LANG=l;document.documentElement.lang=l==='fr'?'fr':'zh-Hant';
  const btn=document.getElementById('langBtn');if(btn)btn.textContent=l==='fr'?'中文':'FR';
  if(observer)observer.disconnect();
  walkTranslate(document.getElementById('app'));
@@ -3757,7 +4626,7 @@ function saveChecksum(str){let h=0x811c9dc5;
  for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}
  return h.toString(16)}
 function packSave(view){
- const payload={app:'dc',ver:1,gameVer:'0.7.1',savedAt:Date.now(),view,
+ const payload={app:'dc',ver:1,gameVer:'0.8.1',savedAt:Date.now(),view,
   data:encGraph({S,B,R,MENU,BAG,SYN,itemUid,LANG,muted})};
  const body=JSON.stringify(payload);
  const fingerprint=saveChecksum(JSON.stringify(payload.view)+'|'+JSON.stringify(payload.data));
@@ -3856,6 +4725,9 @@ function applyPayload(payload,fromMainStored){
  (S.pendingLoot||[]).forEach(p=>bump(p.item));bump(S.item);
  S.chestCallback=null;
  ensureCompanionData(); // 舊存檔補上個性/好感欄位，進度不丟
+ if(S.recipeFragments==null)S.recipeFragments=0;
+ if(S.runEventOffset===undefined)S.runEventOffset=null;
+ if(S.runTrapParity==null)S.runTrapParity=0;
  currentView=payload.view;lastSaveBody='';
  // 只有「本來就是主存檔」才標記已寫入；回復備份要真的寫成主存檔，
  // 原主存檔輪替成備份，才能再回復回來（來回回復不卡住）
@@ -3869,7 +4741,7 @@ function applyPayload(payload,fromMainStored){
 function chestCallback(){
  return ()=>{
   if(S.floor){const node=S.floor.nodes[S.floor.current];
-   if(node&&node.type==='chest')node.cleared=true;
+   if(node&&(node.type==='chest'||node.type==='hidden'))node.cleared=true;
    returnFloor('寶箱開完了，回到探索地圖繼續前進。')}
   else depthChoice('寶箱開完了。');
  };
@@ -3891,6 +4763,16 @@ function restoreView(view){
    case 'camp':{const node=S.floor&&S.floor.nodes[view.nodeId];
     if(node)campNode(node,view.msg||'大家圍著營火坐下休息。');
     else if(S.floor){S.floor.locked=false;S.floor.moving=false;drawFloorMap('繼續探索，點相鄰節點前進。')}
+    else depthChoice('繼續探索。');break}
+   case 'event':case 'trap':case 'puzzle':case 'gate':case 'hidden':{
+    const node=S.floor&&S.floor.nodes.find(n=>n.id===view.nodeId);
+    if(node&&!node.cleared){
+     if(view.name==='event')eventScene(node);
+     else if(view.name==='trap')trapScene(node);
+     else if(view.name==='puzzle')puzzleScene(node);
+     else if(view.name==='gate')gateScene(node);
+     else hiddenScene(node);
+    }else if(S.floor){S.floor.locked=false;S.floor.moving=false;drawFloorMap('繼續探索，點相鄰節點前進。')}
     else depthChoice('繼續探索。');break}
    case 'depth':depthChoice(view.msg||'走到往下樓梯了！');break;
    case 'battle':
@@ -3952,6 +4834,7 @@ function viewLabel(view){
  if(!view)return '';
  const base={intro:'開場',tavern:'酒館招募',map:'城鎮地圖',floor:'地下城探索',gather:'採集點旁',
   camp:'營火旁',depth:'往下樓梯前',battle:'戰鬥中',bossWin:'守護者戰勝利',wipe:'全滅回鎮上',
+  event:'隨機事件中',trap:'陷阱前',puzzle:'謎題前',gate:'小Boss前',hidden:'隱藏房間前',
   chest:'寶箱前',chestOpen:'寶箱前',town:'回鎮上',restaurantVisit:'食堂裡',restaurant:'食堂裡',
   shop:'餐廳營業中',closed:'打烊結算',eatDone:'食堂裡'}[view.name];
  if(view.name==='panel')return view.panel==='menuSetup'?'設定今日菜單中':viewLabel(view.under);
@@ -3969,7 +4852,7 @@ function showContinue(payload,backupPayload,note,fromMainStored){
  clearPanelOverlay();
  S.scene='intro';const st=setStage('overworld');
  const ov=el('div','overlay');
- ov.append(el('div','title','地下城食堂'),el('div','subtitle','招募夥伴・深入地下城・開餐館經營'),el('div','subtitle','v0.7.1'));
+ ov.append(el('div','title','地下城食堂'),el('div','subtitle','招募夥伴・深入地下城・開餐館經營'),el('div','subtitle','v0.8.1'));
  st.append(ov);renderParty();
  const buttons=[['▶ 繼續遊戲',()=>restoreView(payload.view)]];
  if(backupPayload)buttons.push(['↩ 回復備份存檔',()=>restoreBackup(backupPayload),true]);
