@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>地下城食堂 / Cantine du Donjon v0.8.1</title>
+<title>地下城食堂 / Cantine du Donjon v0.8.5</title>
 <meta name="description" content="招募夥伴、深入地下城打怪採集食材，回鎮上開食堂賣料理的像素 RPG。Recrutez des compagnons, explorez le donjon, puis servez vos plats à la cantine !">
 <meta name="theme-color" content="#141021">
 <meta property="og:type" content="website">
@@ -842,11 +842,283 @@ button.danger{background:linear-gradient(#e5484d,#a51f26);color:#fff;border-colo
  html[lang="fr"] #app.tavernMode .cand button{min-height:36px}
  html[lang="fr"] #app.tavernMode .tavernSign{font-size:13px}
 }
+
+/* ===== v0.8.2 戰鬥兩排錯開：怪物後排上方、夥伴前排下方 =====
+   根因：怪物/夥伴圖是固定像素尺寸，電腦版舞台高度被頁首、隊伍卡、
+   指令區壓縮後，兩排總高超過舞台，夥伴身體就蓋住怪物與名牌血條。
+   修法：戰鬥舞台（有 .enemies 時）圖尺寸改依舞台高度 cqh 等比縮放，
+   怪物排固定在標題條下方、夥伴排貼舞台底，兩排總高永遠小於舞台，
+   名牌與血條完整露出、可點選目標；手機與電腦寬版同一套規則。 */
+#stage:has(>.enemies) .enemies{top:clamp(44px,13cqh,70px);z-index:3;gap:min(26px,4cqw);padding:0 6px}
+#stage:has(>.enemies) .enemy,#stage:has(>.enemies) .heroUnit{line-height:1}
+#stage:has(>.enemies) .enemy{min-width:0}
+#stage:has(>.enemies) .enemy img{display:block;margin:0 auto;height:min(140px,28cqh,27cqw);width:auto;aspect-ratio:1}
+#stage:has(>.enemies) .enemy.boss img{height:min(200px,35cqh,54cqw)}
+#stage:has(>.enemies) .enemy .ename{font-size:clamp(9.5px,min(3.2cqh,2.9cqw),13px);line-height:1.55;padding:0 6px;max-width:32cqw;white-space:normal;overflow-wrap:anywhere;vertical-align:top}
+#stage:has(>.enemies) .enemy.boss .ename{max-width:92cqw}
+#stage:has(>.enemies) .enemy .ebar{width:min(126px,24cqw);height:8px;margin:2px auto 0}
+#stage:has(>.enemies) .heroes{bottom:clamp(3px,2.5cqh,18px);z-index:4;gap:min(14px,2.5cqw);padding:0 6px}
+#stage:has(>.enemies) .heroes img{display:block;margin:0 auto;height:min(148px,30cqh,27cqw);width:auto;aspect-ratio:79/100}
+#stage:has(>.enemies) .heroUnit .heroName{font-size:clamp(10px,3cqh,12.5px);margin-top:-6px}
+/* 舞台被壓得很矮時（電腦視窗不高＋外殼標題列）再縮一級，
+   標題條、名牌、血條都收緊，兩排照樣不重疊 */
+@container (max-height:300px){
+ #stage:has(>.enemies) .objective{font-size:12.5px;padding:4px 8px;top:6px}
+ #stage:has(>.enemies) .enemies{top:42px}
+ #stage:has(>.enemies) .enemy img{height:min(140px,25cqh,27cqw)}
+ #stage:has(>.enemies) .enemy.boss img{height:min(200px,31cqh,54cqw)}
+ #stage:has(>.enemies) .enemy .ebar{height:7px}
+ #stage:has(>.enemies) .heroes img{height:min(148px,27cqh,27cqw)}
+}
+@container (max-height:210px){
+ #stage:has(>.enemies) .objective{font-size:11.5px;padding:3px 8px;top:5px}
+ #stage:has(>.enemies) .enemies{top:38px}
+ #stage:has(>.enemies) .enemy img{height:min(140px,21cqh,27cqw)}
+ #stage:has(>.enemies) .enemy.boss img{height:min(200px,24cqh,54cqw)}
+ #stage:has(>.enemies) .enemy .ename{font-size:9.5px;line-height:1.4}
+ #stage:has(>.enemies) .enemy .ebar{height:6px;margin-top:1px}
+ #stage:has(>.enemies) .heroes img{height:min(148px,23cqh,27cqw)}
+ #stage:has(>.enemies) .heroUnit .heroName{font-size:9.5px}
+}
+/* ===== v0.8.3 電腦寬版重排：左舞台＋右隊伍/指令欄 =====
+   根因：電腦版沿用手機直欄，舞台被壓成橫條，城鎮地圖固定比例置中
+   只剩中央窄直圖、兩邊大片空白，房子標籤擠在一起，隊伍卡又寬又高。
+   修法（≥900px）：舞台占左邊整高、隊伍卡改右欄直列收斂高度、
+   指令/對話在右欄下方；城鎮地圖全幅 cover 填滿舞台，標籤拉開不重疊。
+   手機版（<900px）完全不動。 */
+@media(min-width:900px){
+ #app{display:grid;grid-template-columns:minmax(0,1fr) clamp(348px,31vw,432px);
+  grid-template-rows:44px minmax(0,1fr) auto;
+  width:min(1600px,98.5vw);max-width:1600px;
+  height:calc(100dvh - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ header{grid-column:1/-1;grid-row:1}
+ #stage{grid-column:1;grid-row:2/4;min-width:0;min-height:0;border-right:2px solid #c9a24b}
+ /* 右欄隊伍卡：直列四張、頭像在左資訊在右，高度收斂不巨大 */
+ #party{grid-column:2;grid-row:2;min-height:0;container-type:size;
+  grid-template-columns:1fr;grid-template-rows:repeat(4,minmax(0,1fr));
+  gap:7px;padding:12px 10px 7px;border-top:none}
+ .slot{display:grid;grid-template-columns:66px minmax(0,1fr);column-gap:10px;
+  align-content:center;padding:7px 12px;border-radius:12px;min-height:0}
+ .slot.empty{display:flex;align-items:center;justify-content:center}
+ .slot .top{grid-column:1;grid-row:1/9;flex-direction:column;gap:2px;
+  align-items:center;justify-content:center;text-align:center}
+ .slot>:not(.top){grid-column:2;min-width:0}
+ .slot img{width:46px;height:58px}
+ .slot .name{font-size:17px}
+ .slot .lv{font-size:12.5px;line-height:1.3}
+ .bar{height:9px;margin-top:4px}.bar.exp{height:6px;margin-top:3px}
+ .nums{font-size:12px;line-height:1.4}
+ .slot .bondRow{font-size:11.5px;line-height:1.4}
+ .turnBadge{top:-10px}
+ /* 右欄指令/對話：長對話在框內捲，整欄也可捲，按鈕永遠到得了 */
+ #bottom{grid-column:2;grid-row:3;min-height:0;max-height:54dvh;overflow-y:auto;
+  touch-action:pan-y;padding:9px 11px 11px;border-top:2px solid #c9a24b}
+ .dialogue{font-size:15.5px;line-height:1.5;min-height:0;padding:10px 12px;
+  max-height:34dvh;overflow-y:auto;touch-action:pan-y}
+ button{font-size:15px;padding:10px 12px}
+ .btnrow{gap:7px}.btnrow button{flex:1 1 46%}
+ .grid2{gap:8px}.grid2 button{font-size:14.5px;padding:10px 6px;line-height:1.35}
+ .battleBar{font-size:13.5px;padding:8px 11px}.battleWho{font-size:15px}
+ .mapctl{grid-template-columns:1fr 150px;gap:8px}
+ .hint,.floorHint{font-size:13.5px}
+ .choiceRow{gap:8px}.choiceBtn{padding:10px 5px}
+ .choiceTitle{font-size:15.5px}.choiceSub{font-size:12px}
+ /* 城鎮地圖：全幅 cover 填滿舞台，不再中央窄條；標籤拉開 */
+ .mapWrap{top:0;bottom:0;left:0;right:0;transform:none;width:auto;aspect-ratio:auto;
+  background-size:cover;background-position:center 42%}
+ .mapPlace{font-size:16px;padding:9px 18px;min-height:44px}
+ #objective.mapObjective{top:10px;width:max-content;max-width:94%;font-size:14px;padding:7px 16px}
+ .leader{width:76px;height:96px}.follower{width:58px;height:73px}
+ /* 酒館：候選卡在高舞台置中，隊伍卡維持右欄收斂版 */
+ #app.tavernMode #stage{display:flex;flex-direction:column;justify-content:center;
+  overflow-y:auto;overflow-x:hidden}
+ #app.tavernMode .tavernSign{position:static;margin:0 auto 12px;flex:0 0 auto;font-size:17px;padding:5px 16px}
+ #app.tavernMode .candidates{margin:0 auto;width:min(980px,calc(100% - 52px));gap:14px;flex:0 0 auto}
+ #app.tavernMode .cand{padding:10px 8px}
+ #app.tavernMode .cand img{width:auto;height:min(132px,17cqh)}
+ #app.tavernMode .cand .cname{font-size:19px}
+ #app.tavernMode .cand .cclass{font-size:13.5px}
+ #app.tavernMode .cand .ctrait{font-size:13px}
+ #app.tavernMode .cand .ctraitRule{font-size:11.5px;line-height:1.4}
+ #app.tavernMode .cand .cbond{font-size:12.5px}
+ #app.tavernMode .cand .cstats{font-size:12.5px;line-height:1.45}
+ #app.tavernMode .cand button{min-height:46px;font-size:15px}
+ #app.tavernMode #party{padding:12px 10px 7px}
+ #app.tavernMode .slot img{width:46px;height:58px}
+ #app.tavernMode .slot .name{font-size:17px}
+ #app.tavernMode .slot .lv{font-size:12.5px}
+ #app.tavernMode .bar{height:9px;margin-top:4px}
+ #app.tavernMode .bar.exp{display:block;height:6px;margin-top:3px}
+ #app.tavernMode .nums{font-size:12px;line-height:1.4}
+ #app.tavernMode .nums.expNums{display:flex}
+ #app.tavernMode .slot .bondRow{font-size:11.5px;line-height:1.4}
+ #bottom.tavernBottom{padding:9px 11px 11px}
+ #bottom.tavernBottom .dialogue{font-size:14.5px;max-height:26dvh}
+ #bottom.tavernBottom .btnrow{grid-template-columns:1fr 1fr}
+ #bottom.tavernBottom .btnrow button{min-height:46px;font-size:14.5px}
+ /* 餐廳桌椅：填滿高舞台 */
+ .shopStrip{width:min(900px,95%);font-size:13.5px;min-height:38px}
+ .shopWrap .tables,.visitTables{width:min(900px,95%);top:54px;bottom:8px;gap:4px 10px}
+ .tableScene .orderBubble{font-size:13px;min-height:34px}
+ .tableScene .orderBubble img{width:28px;height:28px}
+ .tableScene .guestName{font-size:12.5px}
+ #bottom.shopBottom{padding:9px 11px 11px}
+ #bottom.shopBottom .dialogue{font-size:14.5px;line-height:1.45}
+ #bottom.shopBottom .btnrow button{font-size:14.5px}
+ .serveBar{width:min(680px,92%);bottom:12px}
+ /* 地下城節點圖：放寬，節點在高舞台拉開 */
+ .floorMap{width:min(840px,calc(100% - 28px));top:10px;bottom:10px}
+ .objective.floorObjective{top:12px;left:12px;font-size:13.5px;max-width:62%}
+ /* 戰鬥：高舞台兩排拉開、圖放大，仍以 cqh 封頂不重疊（保留 v0.8.2） */
+ #stage:has(>.enemies) .enemies{top:clamp(54px,16cqh,170px)}
+ #stage:has(>.enemies) .enemy img{height:min(300px,30cqh,32cqw)}
+ #stage:has(>.enemies) .enemy.boss img{height:min(340px,36cqh,58cqw)}
+ #stage:has(>.enemies) .enemy .ename{font-size:clamp(11px,min(3.4cqh,3cqw),14.5px)}
+ #stage:has(>.enemies) .enemy .ebar{width:min(170px,26cqw);height:10px}
+ #stage:has(>.enemies) .heroes{bottom:clamp(12px,6cqh,64px)}
+ #stage:has(>.enemies) .heroes img{height:min(320px,32cqh,28cqw)}
+ #stage:has(>.enemies) .heroUnit .heroName{font-size:clamp(11px,3.2cqh,14px)}
+ .objective,#objective{font-size:15px}
+ /* 料理/揭曉：右欄內收好 */
+ .ingTray{top:56px}
+ .ingCard{max-width:126px}.ingCard img{width:78px;height:78px}
+ .ingCard .ingName{font-size:14px}
+ .dishImg{width:112px}
+ .dishCard{gap:10px;padding:9px}
+ .dishCard .itemName{font-size:22px}
+ .dishEffect{font-size:14.5px}
+ .dishBtnRow button{min-height:50px;font-size:16px}
+ .eventEmoji{top:20%}
+ .gateFoe{width:min(240px,40cqh);height:min(240px,40cqh)}
+ .gateWeak{top:calc(16% + min(240px,40cqh) + 8px);font-size:14px;padding:4px 14px}
+ /* 面板（背包/合成/菜單）：放寬，短內容不撐滿高留大片空白 */
+ .panelOverlay{top:44px;padding:14px;align-items:flex-start}
+ .panel{width:min(980px,96%);max-height:100%}
+ .panelTitle{font-size:22px}
+ .bagGrid{grid-template-columns:repeat(4,1fr)}
+ .bagCard img{width:58px;height:58px}
+ .menuGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .furnace{min-height:260px}
+ #saveToast{top:100px;right:calc(clamp(348px,31vw,432px) + 12px)}
+ .title{font-size:54px}.subtitle{font-size:18px}
+ .chestWrap>img{width:280px;height:222px}
+ .itemCard{width:min(380px,92%)}
+}
+/* 右欄被長對話/多按鈕壓矮時，隊伍卡自動收一級，資訊不溢出蓋住鄰卡 */
+@container (max-height:540px){
+ .slot{grid-template-columns:54px minmax(0,1fr);column-gap:8px;padding:5px 10px}
+ .slot img,#app.tavernMode .slot img{width:36px;height:46px}
+ .slot .name,#app.tavernMode .slot .name{font-size:15px}
+ .slot .lv,#app.tavernMode .slot .lv{font-size:11.5px}
+ .bar,#app.tavernMode .bar{height:7px;margin-top:3px}
+ .bar.exp,#app.tavernMode .bar.exp{display:none}
+ .nums.expNums,#app.tavernMode .nums.expNums{display:none}
+ .nums,#app.tavernMode .nums{font-size:11.5px;line-height:1.35}
+ .slot .bondRow,#app.tavernMode .slot .bondRow{font-size:11px;line-height:1.35}
+}
+@container (max-height:430px){
+ .slot{grid-template-columns:46px minmax(0,1fr);padding:4px 9px}
+ .slot img,#app.tavernMode .slot img{width:30px;height:38px}
+ .slot .name,#app.tavernMode .slot .name{font-size:13.5px}
+ .slot .lv,#app.tavernMode .slot .lv{font-size:10.5px}
+ .slot .bondRow,#app.tavernMode .slot .bondRow{font-size:10.5px;line-height:1.3}
+ .nums,#app.tavernMode .nums{font-size:11px;line-height:1.3}
+}
+@container (max-height:370px){
+ .slot .bondRow,#app.tavernMode .slot .bondRow{display:none}
+}
+/* 矮電腦視窗：右欄與候選卡再收，舞台不被壓扁 */
+@media(min-width:900px) and (max-height:760px){
+ #party,#app.tavernMode #party{padding:9px 9px 6px;gap:6px}
+ #bottom{max-height:58dvh}
+ .dialogue{max-height:30dvh}
+ #bottom.tavernBottom .dialogue{max-height:22dvh}
+ #app.tavernMode .cand img{height:min(96px,15cqh)}
+ #app.tavernMode .cand .ctraitRule{font-size:11px}
+ #app.tavernMode .cand .cstats{font-size:12px;line-height:1.4}
+}
+/* 大螢幕：隊伍卡內容跟著放大，不留空殼 */
+@media(min-width:900px) and (min-height:960px){
+ .slot{grid-template-columns:76px minmax(0,1fr);padding:10px 14px;align-content:space-evenly}
+ .slot img,#app.tavernMode .slot img{width:56px;height:70px}
+ .slot .name,#app.tavernMode .slot .name{font-size:19px}
+ .slot .lv,#app.tavernMode .slot .lv{font-size:14px}
+ .bar,#app.tavernMode .bar{height:11px;margin-top:5px}
+ .bar.exp,#app.tavernMode .bar.exp{height:7px}
+ .nums,#app.tavernMode .nums{font-size:13.5px;line-height:1.5}
+ .slot .bondRow,#app.tavernMode .slot .bondRow{font-size:13px;line-height:1.5}
+ .dialogue{font-size:16.5px}
+}
+
+/* ===== v0.8.4 餐廳桌椅與壁爐比例：桌椅放大到一眼看清、壁爐明顯 =====
+   根因：桌椅用格子高度 cqh 定尺寸，電腦寬扁舞台每格高度小，桌子被壓到
+   只剩椅墊、又與木地板同色融在一起；壁爐在背景圖左緣，cover 裁切後
+   縮在左上被資訊條與 1 號桌蓋住。
+   修法：桌/椅/客人改用 min(cqh,cqw) 同時吃格子寬與高，寬扁格子也放大；
+   桌椅圖加深陰影與飽和度跟地板分開；桌號標籤移到桌旁右下角不遮桌面；
+   餐廳背景放大框景讓壁爐占左側約四分之一寬，桌區往右讓出壁爐位置，
+   客人腰部落在桌面後、椅背在客人後，空桌/入座/離開桌子原地不移位。 */
+#stage.diningStage{background-size:auto 118%;background-position:3% 36%}
+.shopWrap .tables,.visitTables{left:auto;right:2px;width:84%;top:30%;bottom:2px;gap:2px 6px;transform:none}
+.tableScene .tableSet{height:min(58cqh,44cqw);width:auto;max-width:104%;bottom:3%;
+ filter:drop-shadow(0 8px 7px #000d) saturate(1.18) brightness(1.07)}
+.tableScene .chairBack{height:min(45cqh,34cqw);width:auto;bottom:calc(3% + min(58cqh,44cqw) - min(37cqh,29cqw));
+ filter:drop-shadow(0 6px 5px #000c) saturate(1.15) brightness(1.05)}
+.tableScene .guestImg{height:min(50cqh,38cqw);width:auto;bottom:calc(3% + min(58cqh,44cqw) - min(28cqh,22cqw))}
+.tableScene .dishOnTable{height:min(25cqh,20cqw);width:auto;bottom:calc(3% + min(27cqh,21cqw))}
+.tableScene .hearts{left:66%;bottom:calc(6% + min(58cqh,44cqw) + min(18cqh,15cqw))}
+.tableScene .guestName{left:auto;right:1px;bottom:1px;transform:none}
+@media(min-width:900px){
+ #stage.diningStage{background-size:134% auto;background-position:2% 42%}
+ .shopWrap .tables,.visitTables{width:min(880px,76%);right:14px;top:34%;bottom:6px;gap:4px 12px;transform:none}
+ .tableScene .guestName{font-size:12.5px;padding:2px 11px}
+}
+
+/* ===== v0.8.5 餐廳背景不拼貼＋桌椅再放大 =====
+   根因：v0.8.4 背景用 background-size:auto 118% / 134% auto 又沒關
+   background-repeat，舞台比例一變（寬扁視窗）背景圖寬度不足就左右
+   重複拼貼，出現兩個壁爐、兩段櫃台。
+   修法：所有場景背景一律 no-repeat（順查城鎮地圖 .mapWrap、合成爐
+   .furnace、地下城/營火/料理舞台 #stage 本來就是 cover，一併鎖死
+   不重複）；餐廳背景改單張 cover 靠左裁切，壁爐固定在左側一座，
+   桌區往右讓出壁爐欄。桌椅改以 min(51cqh,46cqw) 定高（寬扁格子
+   吃高度、方格吃寬度），桌寬約九成格寬；椅背在客人後、客人腰部
+   落在桌面後、料理在桌面中央，桌號標籤移到桌腳下方地板處不遮桌面。
+   舞台很寬扁（比例≥7:4）時四桌改一排，客人與訂單泡泡都有高度，
+   不再擠成兩排小桌。 */
+#stage,.mapWrap,.furnace{background-repeat:no-repeat}
+#stage.diningStage{background-size:cover;background-position:0% 56%}
+.shopWrap .tables,.visitTables{left:auto;right:2px;width:90%;top:50px;bottom:2px;gap:2px 6px;transform:none}
+.tableScene .tableSet{height:min(51cqh,46cqw);width:auto;max-width:96%;bottom:26px}
+.tableScene .chairBack{height:min(57.1cqh,51.5cqw);width:auto;bottom:calc(26px + min(15.3cqh,13.8cqw))}
+.tableScene .guestImg{height:min(55.1cqh,49.7cqw);width:auto;bottom:calc(26px + min(21.4cqh,19.3cqw))}
+.tableScene .dishOnTable{height:min(18.4cqh,16.6cqw);width:auto;bottom:calc(26px + min(24.5cqh,22.1cqw))}
+.tableScene .hearts{left:67%;bottom:calc(28px + min(69.4cqh,62.6cqw))}
+.tableScene .orderBubble{top:auto;bottom:calc(28px + min(76.5cqh,69cqw))}
+.tableScene .guestName{left:50%;right:auto;bottom:1px;transform:translateX(-50%)}
+.tableCard .missTag{top:2px;right:2px}
+@media(min-width:900px){
+ .shopWrap .tables,.visitTables{width:min(1040px,85%);right:8px;top:54px;bottom:4px;gap:4px 12px}
+}
+@container (min-width:700px) and (max-aspect-ratio:5/4){
+ .shopWrap .tables,.visitTables{top:16%}
+}
+@container (max-height:230px){
+ .tableScene .orderBubble{font-size:11px;min-height:26px;padding:2px 5px}
+ .tableScene .orderBubble img{width:20px;height:20px}
+}
+@container (min-aspect-ratio:7/4){
+ .shopWrap .tables,.visitTables{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr;
+  width:86%;right:6px;top:24%;bottom:4px;gap:6px}
+ .tableScene .orderBubble{font-size:11px;min-height:26px;padding:2px 5px}
+ .tableScene .orderBubble img{width:20px;height:20px}
+ .tableScene .guestName{font-size:11px;padding:1px 7px}
+}
 </style>
 </head>
 <body>
 <div id="app">
-<header><span>地下城食堂<small>v0.8.1</small></span><span><button id="muteBtn" aria-label="音效開關">🔊</button><button id="bagBtn" aria-label="背包">🎒 背包</button><button id="langBtn">FR</button><span id="gold">🪙 120 G</span><button id="saveBtn" aria-label="存檔">💾</button></span></header>
+<header><span>地下城食堂<small>v0.8.5</small></span><span><button id="muteBtn" aria-label="音效開關">🔊</button><button id="bagBtn" aria-label="背包">🎒 背包</button><button id="langBtn">FR</button><span id="gold">🪙 120 G</span><button id="saveBtn" aria-label="存檔">💾</button></span></header>
 <main id="stage"></main>
 <section id="party" aria-label="隊伍"></section>
 <section id="bottom"></section>
@@ -1310,7 +1582,7 @@ function renderParty(){
   s.append(hb,mb,eb,n1,n2,n3,bond);p.append(s);
  }
 }
-function setStage(bg){$('app').classList.remove('tavernMode');const st=$('stage');st.replaceChildren();st.style.backgroundImage=`url(${DATA[bg]})`;st.style.backgroundPosition='center';st.style.backgroundSize='cover';return st}
+function setStage(bg){$('app').classList.remove('tavernMode');const st=$('stage');st.replaceChildren();st.classList.remove('diningStage');st.style.removeProperty('background');st.style.backgroundImage=`url(${DATA[bg]})`;st.style.backgroundPosition='';st.style.backgroundSize='';return st}
 function dialogue(speaker,text,buttons){
  const b=$('bottom');b.className='';b.replaceChildren();
  const d=el('div','dialogue');d.append(el('div','speaker',speaker),el('div','',text));b.append(d);
@@ -2855,7 +3127,7 @@ function restaurantVisit(){
  // 有食材或今天已回來：正式二選一；還沒冒險：看菜單/聲望/食譜，不死路
  if(S.returnedToday||S.ingredients.length>0){restaurant();return}
  S.scene='restaurant';
- const st=setStage('restaurant_dining');st.style.backgroundPosition='center 62%';
+ const st=setStage('restaurant_dining');st.classList.add('diningStage');
  const wrap=el('div','shopWrap');st.append(wrap);
  const strip=el('div','shopStrip');
  strip.append(el('span','stripTitle','🍽 地下城食堂'),
@@ -3263,7 +3535,7 @@ function shopToast(text){ // 點了必有回饋：舞台上跳提示，不重繪
  setTimeout(()=>{if(t.parentNode)t.remove()},1500);
 }
 function renderShop(){
- const st=setStage('restaurant_dining');st.style.backgroundPosition='center 62%';
+ const st=setStage('restaurant_dining');st.classList.add('diningStage');
  const wrap=el('div','shopWrap');st.append(wrap);
  // 細資訊條：營業狀態＋收入/聲望/接待/食材壓成一條，詳細菜單點開才看，不擋用餐區
  const strip=el('div','shopStrip');
@@ -4562,7 +4834,7 @@ function walkTranslate(node){
   if(!e.dataset.ariaOrig)e.dataset.ariaOrig=e.getAttribute('aria-label');
   e.setAttribute('aria-label',LANG==='fr'?translateText(e.dataset.ariaOrig):e.dataset.ariaOrig);
  });
- document.title=LANG==='fr'?'Cantine du Donjon v0.8.1':'地下城食堂 v0.8.1';
+ document.title=LANG==='fr'?'Cantine du Donjon v0.8.5':'地下城食堂 v0.8.5';
 }
 let observer=null;
 function setLang(l){
@@ -4626,7 +4898,7 @@ function saveChecksum(str){let h=0x811c9dc5;
  for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}
  return h.toString(16)}
 function packSave(view){
- const payload={app:'dc',ver:1,gameVer:'0.8.1',savedAt:Date.now(),view,
+ const payload={app:'dc',ver:1,gameVer:'0.8.5',savedAt:Date.now(),view,
   data:encGraph({S,B,R,MENU,BAG,SYN,itemUid,LANG,muted})};
  const body=JSON.stringify(payload);
  const fingerprint=saveChecksum(JSON.stringify(payload.view)+'|'+JSON.stringify(payload.data));
@@ -4852,7 +5124,7 @@ function showContinue(payload,backupPayload,note,fromMainStored){
  clearPanelOverlay();
  S.scene='intro';const st=setStage('overworld');
  const ov=el('div','overlay');
- ov.append(el('div','title','地下城食堂'),el('div','subtitle','招募夥伴・深入地下城・開餐館經營'),el('div','subtitle','v0.8.1'));
+ ov.append(el('div','title','地下城食堂'),el('div','subtitle','招募夥伴・深入地下城・開餐館經營'),el('div','subtitle','v0.8.5'));
  st.append(ov);renderParty();
  const buttons=[['▶ 繼續遊戲',()=>restoreView(payload.view)]];
  if(backupPayload)buttons.push(['↩ 回復備份存檔',()=>restoreBackup(backupPayload),true]);
