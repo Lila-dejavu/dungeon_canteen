@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>地下城食堂 / Cantine du Donjon v0.8.5</title>
+<title>地下城食堂 / Cantine du Donjon v0.8.7</title>
 <meta name="description" content="招募夥伴、深入地下城打怪採集食材，回鎮上開食堂賣料理的像素 RPG。Recrutez des compagnons, explorez le donjon, puis servez vos plats à la cantine !">
 <meta name="theme-color" content="#141021">
 <meta property="og:type" content="website">
@@ -1114,11 +1114,47 @@ button.danger{background:linear-gradient(#e5484d,#a51f26);color:#fff;border-colo
  .tableScene .orderBubble img{width:20px;height:20px}
  .tableScene .guestName{font-size:11px;padding:1px 7px}
 }
+/* ===== v0.8.6 城鎮地圖加大＋拿掉方向鍵整塊 =====
+   Lila：城鎮下方方向鍵十字鍵加說明文字「超級沒必要」，中央地圖
+   「應該加大」——地圖小小一塊嵌在背景上，食堂/酒館標籤在中央重疊。
+   根因：地圖盒被 top:56px 說明帶與下方方向鍵塊擠壓，矮視窗時
+   地圖跟著縮小，固定字級的標籤相對變寬就互相重疊。
+   修法：城鎮拿掉方向鍵與冗長說明整塊（#bottom.mapBottom 不顯示，
+   空間全給舞台，點標籤直接進去，點地圖走過去照舊）；地圖改以
+   舞台容器單位等比放大到填滿舞台（寬吃滿或高吃滿，圖不裁切、
+   房子/池塘/洞口都完整），兩側剩餘空間用同一張圖模糊壓暗墊底，
+   不再是小圖嵌在空背景上；標籤貼各自房子正上方，字級與最大寬度
+   跟著地圖寬度縮放（cqw），矮視窗/法文長標籤也不重疊；
+   隊伍小人改以腳底為錨點跟著地圖等比放大。 */
+#stage:has(>.mapWrap)::before{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;
+ background:#100b20a6;backdrop-filter:blur(7px) saturate(.85);-webkit-backdrop-filter:blur(7px) saturate(.85)}
+.mapWrap{top:50%;bottom:auto;left:50%;right:auto;transform:translate(-50%,calc(-50% + 23px));
+ width:min(100cqw,calc(80cqh - 37px));height:auto;aspect-ratio:900/1125;
+ background-size:100% 100%;background-position:center;container-type:size;z-index:1;
+ box-shadow:0 0 0 2px #c9a24b88,0 14px 44px #000c}
+.mapPlace{font-size:clamp(11px,4.4cqw,17px);padding:.42em .85em;min-height:40px;
+ width:max-content; /* 不加的話靠右的酒館標籤 shrink-to-fit 被地圖右緣截斷、擠成方塊 */
+ max-width:47cqw;white-space:normal;line-height:1.25;text-align:center}
+.sprite{transform:translate(-50%,-100%)}
+.mapWrap .leader{width:clamp(46px,14cqw,88px);height:auto;aspect-ratio:62/78}
+.mapWrap .follower{width:clamp(36px,11cqw,68px);height:auto;aspect-ratio:48/60}
+#bottom.mapBottom:empty{display:none} /* 只藏城鎮的空底欄；其他場景填入內容自動顯示，不怕 class 殘留 */
+/* ===== v0.8.7 橫版城鎮地圖：房子完整、標籤貼屋頂、無留空無模糊墊底 =====
+   Lila 電腦版截圖：直版地圖 cover 裁切後食堂/酒館房子被裁掉，
+   標籤指著池塘草地，只剩左下屋頂一角——「你倒是說說看酒館跟餐廳在哪」。
+   修法：新畫一張橫版城鎮圖（assets/town_wide.jpg，左食堂、右酒館、
+   上方中央洞口、池塘小橋小路，房子完整在畫面內），電腦寬版用橫版圖、
+   手機用原直版圖；地圖一律填滿整個舞台（100%×100%，不裁切房子、
+   不留空、不墊模糊底圖），標籤用各自圖的屋頂座標貼在房子正上方，
+   任何視窗比例標籤都跟著房子，不指空地。方向鍵維持拿掉。 */
+#stage:has(>.mapWrap)::before{display:none} /* 拿掉模糊壓暗墊底 */
+.mapWrap{top:0;bottom:0;left:0;right:0;transform:none;width:auto;height:auto;
+ aspect-ratio:auto;background-size:100% 100%;background-position:center;box-shadow:none}
 </style>
 </head>
 <body>
 <div id="app">
-<header><span>地下城食堂<small>v0.8.5</small></span><span><button id="muteBtn" aria-label="音效開關">🔊</button><button id="bagBtn" aria-label="背包">🎒 背包</button><button id="langBtn">FR</button><span id="gold">🪙 120 G</span><button id="saveBtn" aria-label="存檔">💾</button></span></header>
+<header><span>地下城食堂<small>v0.8.7</small></span><span><button id="muteBtn" aria-label="音效開關">🔊</button><button id="bagBtn" aria-label="背包">🎒 背包</button><button id="langBtn">FR</button><span id="gold">🪙 120 G</span><button id="saveBtn" aria-label="存檔">💾</button></span></header>
 <main id="stage"></main>
 <section id="party" aria-label="隊伍"></section>
 <section id="bottom"></section>
@@ -1132,6 +1168,9 @@ button.danger{background:linear-gradient(#e5484d,#a51f26);color:#fff;border-colo
 <script src="assets/data-07.js"></script>
 <script src="assets/data-08.js"></script>
 <script src="assets/data-09.js"></script>
+<script src="assets/data-10.js"></script>
+<script src="assets/data-11.js"></script>
+<script src="assets/data-12.js"></script>
 <script>
 /* ===== v0.7.1 防雙擊/捏合放大（iOS Safari 不理 viewport user-scalable）===== */
 ['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},{passive:false})});
@@ -1398,7 +1437,7 @@ const ITEMS=[
 
 /* ===== src/core.js ===== */
 // ===== 核心模組：狀態 / 隊伍狀態欄 / 對話框 / 開場 =====
-const DATA=window.DATA;;
+const DATA=window.DATA;
 const $=id=>document.getElementById(id);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const rnd=(a,b)=>Math.floor(a+Math.random()*(b-a+1));
@@ -1653,7 +1692,7 @@ function tavern(msg){
 
 /* ===== src/explore.js ===== */
 // ===== 探索模組：地圖 / 洞窟移動與觸發 =====
-function startMap(){clearPanelOverlay();S.scene='map';S.depth=1;S.inDungeon=false;S.pos={x:50,y:86};S.trail=[{x:44,y:90},{x:44,y:90},{x:56,y:90},{x:56,y:90},{x:50,y:94},{x:50,y:94}];renderParty();drawExplore('點房子或走過去：左邊地下城食堂、右邊橡木酒館、往北地下城'+(S.foodBuff>0?`（食堂增益待生效：進地下城全隊攻擊 +${S.foodBuff}）`:''))}
+function startMap(){clearPanelOverlay();S.scene='map';S.depth=1;S.inDungeon=false;S.pos={x:50,y:86};S.trail=[{x:44,y:90},{x:44,y:90},{x:56,y:90},{x:56,y:90},{x:50,y:94},{x:50,y:94}];renderParty();drawExplore('點食堂、酒館或地下城入口標籤直接進去'+(S.foodBuff>0?`（食堂增益待生效：進地下城全隊攻擊 +${S.foodBuff}）`:''))}
 function tryEnterDungeon(){
  if(S.returnedToday){S.pos={x:50,y:34};drawExplore('今天已經回來了，先去食堂結算休息，明天再深入。');return}
  if(S.party.length<4){S.pos={x:50,y:34};drawExplore('先去橡木酒館招募滿 4 人再深入！');return}
@@ -2113,14 +2152,23 @@ function drawExplore(objective){
  const st=setStage(S.scene==='map'?'overworld':floorBg(S.depth));
  let field=st;
  if(S.scene==='map'){
-  // 地圖圖固定比例置中，房子標籤永遠對齊：左食堂（菜園）右酒館（酒桶）上地下城
-  st.style.backgroundImage='none';st.style.background='linear-gradient(#20351c,#141021)';
-  field=el('div','mapWrap');field.style.backgroundImage=`url(${DATA.overworld})`;st.append(field);
+  // v0.8.7 電腦寬版用橫版城鎮圖、手機用直版圖，地圖填滿舞台不裁房子；
+  // 標籤座標依各自圖的屋頂位置，永遠貼在房子正上方，不指池塘空地
+  const wide=window.matchMedia('(min-width:900px)').matches;
+  const townImg=wide?DATA.town_wide:DATA.overworld;
+  st.style.backgroundImage=`url(${townImg})`;st.style.backgroundPosition='center';
+  field=el('div','mapWrap');field.style.backgroundImage=`url(${townImg})`;st.append(field);
   const place=(label,x,y,fn)=>{const b=el('button','mapPlace',label);b.style.left=x+'%';b.style.top=y+'%';
    b.onclick=ev=>{ev.stopPropagation();fn()};field.append(b)};
-  place('🍽 地下城食堂',24,71,restaurantVisit);
-  place('🍺 橡木酒館',76,73,()=>tavern('老闆娘：歡迎光臨橡木酒館！今天有幾位冒險者在找隊伍喔。'));
-  place('⬇ 地下城入口',50,26,tryEnterDungeon); // 標籤在洞口下方小路上，不蓋住洞口本身
+  if(wide){ // 橫版圖：左食堂屋頂 (19.5,64.5)、右酒館屋頂 (77.5,70.5)、洞口下方小路 (50,23.5)
+   place('🍽 地下城食堂',19.5,64.5,restaurantVisit);
+   place('🍺 橡木酒館',77.5,70.5,()=>tavern('老闆娘：歡迎光臨橡木酒館！今天有幾位冒險者在找隊伍喔。'));
+   place('⬇ 地下城入口',50,23.5,tryEnterDungeon);
+  }else{ // 直版圖：左食堂 (20,70)、右酒館 (79,72.5)、洞口下方 (50,27)
+   place('🍽 地下城食堂',20,70,restaurantVisit);
+   place('🍺 橡木酒館',79,72.5,()=>tavern('老闆娘：歡迎光臨橡木酒館！今天有幾位冒險者在找隊伍喔。'));
+   place('⬇ 地下城入口',50,27,tryEnterDungeon);
+  }
  }else{st.style.backgroundPosition='center';addDepthTint(st)}
  const ob=el('div','objective'+(S.scene==='map'?' mapObjective':''),objective);ob.id='objective';st.append(ob);
  // followers then leader
@@ -2128,18 +2176,24 @@ function drawExplore(objective){
  for(let i=S.party.length-1;i>=0;i--){
   const h=S.party[i];const p=positions[Math.min(i*2,positions.length-1)]||S.pos;
   const im=img(h.sprite,i===0?'sprite leader':'sprite follower',h.hue);
-  im.style.left=`calc(${p.x}% - ${i===0?31:24}px)`;im.style.top=`calc(${p.y}% - ${i===0?78:60}px)`;field.append(im);
+  im.style.left=p.x+'%';im.style.top=p.y+'%';field.append(im); // CSS translate(-50%,-100%) 以腳底為錨點，大小跟地圖縮放
  }
  field.onclick=e=>{const r=field.getBoundingClientRect();moveTo((e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100)};
  const b=$('bottom');b.replaceChildren();
+ if(S.scene==='map'){b.className='mapBottom';checkpoint({name:'map',objective});return} // 城鎮不放方向鍵/說明塊，點標籤直接進去，空間全給地圖
+ b.className='';
  const ctl=el('div','mapctl');
- ctl.append(el('div','hint',S.scene==='map'?'點房子直接進去，或點地圖走過去。\n招募滿 4 人後往北深入地下城。':'點地圖移動，或用方向鍵一步步前進。\n石台那邊好像有什麼在動……'));
+ ctl.append(el('div','hint','點地圖移動，或用方向鍵一步步前進。\n石台那邊好像有什麼在動……'));
  const d=el('div','dpad');
  const mk=(label,dx,dy,col,row)=>{const btn=el('button','secondary',label);btn.style.gridColumn=col;btn.style.gridRow=row;btn.onclick=ev=>{ev.stopPropagation();moveTo(S.pos.x+dx,S.pos.y+dy)};return btn};
  d.append(mk('↑',0,-8,2,1),mk('←',-9,0,1,2),mk('↓',0,8,2,2),mk('→',9,0,3,2));
  ctl.append(d);b.append(ctl);
- if(S.scene==='map')checkpoint({name:'map',objective});
 }
+/* v0.8.7 視窗跨過電腦/手機寬度時，城鎮地圖換橫/直版圖並重貼標籤 */
+let townWideNow=window.matchMedia('(min-width:900px)').matches;
+window.addEventListener('resize',()=>{const w=window.matchMedia('(min-width:900px)').matches;
+ if(w!==townWideNow){townWideNow=w;
+  if(typeof S!=='undefined'&&S&&S.scene==='map')drawExplore($('objective')?$('objective').textContent:'')}});
 let moving=false;
 async function moveTo(x,y){
  if(moving||!['map','dungeon'].includes(S.scene))return;
@@ -4354,6 +4408,7 @@ const FR={
 // v0.3.0 地圖房子
 '橡木酒館':'Taverne du Chêne','回地圖走走':'Retour à la carte','回地圖':'Retour à la carte',
 '點房子或走過去：左邊地下城食堂、右邊橡木酒館、往北地下城':'Touche une maison ou marche : cantine à gauche, taverne à droite, donjon au nord',
+'點食堂、酒館或地下城入口標籤直接進去':'Touche l’étiquette de la cantine, de la taverne ou de l’entrée du donjon pour entrer',
 '食堂增益待生效：進地下城全隊攻擊':'Bonus cantine en attente : attaque d’équipe dans le donjon',
 '今天已經回來了，先去食堂結算休息，明天再深入。':'Tu es déjà rentrée aujourd’hui : bilan et repos à la cantine, descente demain.',
 '先去橡木酒館招募滿 4 人再深入！':'Recrute 4 compagnons à la taverne avant de descendre !',
@@ -4834,7 +4889,7 @@ function walkTranslate(node){
   if(!e.dataset.ariaOrig)e.dataset.ariaOrig=e.getAttribute('aria-label');
   e.setAttribute('aria-label',LANG==='fr'?translateText(e.dataset.ariaOrig):e.dataset.ariaOrig);
  });
- document.title=LANG==='fr'?'Cantine du Donjon v0.8.5':'地下城食堂 v0.8.5';
+ document.title=LANG==='fr'?'Cantine du Donjon v0.8.7':'地下城食堂 v0.8.7';
 }
 let observer=null;
 function setLang(l){
@@ -5027,7 +5082,7 @@ function restoreView(view){
    case 'intro':intro(view.i||0);break;
    case 'tavern':tavern(view.msg||'老闆娘：歡迎光臨橡木酒館！今天有幾位冒險者在找隊伍喔。');break;
    case 'map':S.scene='map';renderParty();
-    drawExplore(view.objective||'點房子或走過去：左邊地下城食堂、右邊橡木酒館、往北地下城');break;
+    drawExplore(view.objective||'點食堂、酒館或地下城入口標籤直接進去');break;
    case 'gather':{const node=S.floor&&S.floor.nodes[view.nodeId];
     if(node&&!node.cleared)gatherScene(node);
     else if(S.floor){S.floor.locked=false;S.floor.moving=false;drawFloorMap(view.msg||'繼續探索，點相鄰節點前進。')}
@@ -5124,7 +5179,7 @@ function showContinue(payload,backupPayload,note,fromMainStored){
  clearPanelOverlay();
  S.scene='intro';const st=setStage('overworld');
  const ov=el('div','overlay');
- ov.append(el('div','title','地下城食堂'),el('div','subtitle','招募夥伴・深入地下城・開餐館經營'),el('div','subtitle','v0.8.5'));
+ ov.append(el('div','title','地下城食堂'),el('div','subtitle','招募夥伴・深入地下城・開餐館經營'),el('div','subtitle','v0.8.7'));
  st.append(ov);renderParty();
  const buttons=[['▶ 繼續遊戲',()=>restoreView(payload.view)]];
  if(backupPayload)buttons.push(['↩ 回復備份存檔',()=>restoreBackup(backupPayload),true]);
