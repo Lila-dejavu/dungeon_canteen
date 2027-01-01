@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>地下城食堂 / Cantine du Donjon v0.8.7</title>
+<title>地下城食堂 / Cantine du Donjon v0.9.2</title>
 <meta name="description" content="招募夥伴、深入地下城打怪採集食材，回鎮上開食堂賣料理的像素 RPG。Recrutez des compagnons, explorez le donjon, puis servez vos plats à la cantine !">
 <meta name="theme-color" content="#141021">
 <meta property="og:type" content="website">
@@ -1150,11 +1150,179 @@ button.danger{background:linear-gradient(#e5484d,#a51f26);color:#fff;border-colo
 #stage:has(>.mapWrap)::before{display:none} /* 拿掉模糊壓暗墊底 */
 .mapWrap{top:0;bottom:0;left:0;right:0;transform:none;width:auto;height:auto;
  aspect-ratio:auto;background-size:100% 100%;background-position:center;box-shadow:none}
+
+/* ===== v0.9.0 階段3 餐廳豐富：熟客・裝潢・節日・聲望解鎖新桌包廂 =====
+   裝潢/節日/包廂全用生成像素真圖疊放（去背 webp），不 CSS 拼形；
+   桌數 4→5→6→包廂時格線改 3 欄/4 欄，包廂占兩格寬，桌子不移位原則不變。 */
+.decorLayer{position:absolute;pointer-events:none;image-rendering:pixelated;filter:drop-shadow(0 5px 5px #000a)}
+.decorWall{top:46px;left:1%;width:min(170px,23%);z-index:2}
+.decorLight1{top:36px;left:50%;transform:translateX(-50%);width:min(430px,60%);z-index:3;opacity:.97}
+.decorLight2{top:32px;left:50%;transform:translateX(-50%);width:min(150px,24%);z-index:3}
+.decorFire{left:0;top:21%;bottom:auto;width:min(218px,26%);height:45%;object-fit:fill;z-index:3}
+.decorFire.lv2{top:19%;width:min(240px,28%);height:49%;filter:drop-shadow(0 0 18px #ffb02088) drop-shadow(0 5px 5px #000a) saturate(1.15)}
+.festGarland{top:34px;left:0;width:100%;height:78px;object-fit:cover;object-position:50% 0;z-index:2;opacity:.96}
+.shopWrap.fireUp .tables,.shopWrap.fireUp .visitTables{width:84%}
+@media(min-width:900px){
+ .shopWrap.fireUp .tables,.shopWrap.fireUp .visitTables{width:min(980px,80%)}
+ .decorWall{width:min(210px,20%)}
+ .decorFire{width:min(252px,25%)}.decorFire.lv2{width:min(278px,27%)}
+ .festGarland{height:92px}
+}
+.shopWrap .tables.n5,.shopWrap .tables.n6,.visitTables.n5,.visitTables.n6{grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr}
+.shopWrap .tables.n7,.visitTables.n7{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr}
+.tableCard.privateCard{grid-column:span 2}
+.visitCell.privateCell{grid-column:span 2}
+.tableScene .privateBg{position:absolute;left:50%;bottom:2%;transform:translateX(-50%);height:min(88cqh,88cqw);width:auto;max-width:98%;z-index:0;image-rendering:pixelated;filter:drop-shadow(0 6px 6px #000b);pointer-events:none}
+.tableScene .privateTag{position:absolute;top:1px;left:4px;z-index:8;background:linear-gradient(#ffe28a,#f2b63c);color:#3a2703;border:2px solid #8a6420;border-radius:999px;font-size:11px;font-weight:1000;padding:1px 9px;pointer-events:none}
+.tableScene .orderBubble .favTag{color:#d6336c;font-weight:1000;white-space:nowrap}
+.tableScene .orderBubble .festTag{color:#b35c00;font-weight:1000;white-space:nowrap}
+@container (min-aspect-ratio:7/4){
+ .shopWrap .tables.n5,.shopWrap .tables.n6,.visitTables.n5,.visitTables.n6{grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;top:20%}
+ .shopWrap .tables.n7,.visitTables.n7{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;top:20%}
+}
+.menuCard .festBadge{position:absolute;top:5px;right:5px;z-index:3;background:linear-gradient(#ffb35c,#f27d3c);color:#3a1c03;border:2px solid #fff3d6;border-radius:999px;font-size:11.5px;font-weight:1000;padding:1px 7px;box-shadow:0 0 12px #ffb35c}
+.menuCard .pickBadge{top:auto;bottom:5px}
+.festBanner{background:linear-gradient(#4a2c08,#3a2008);border:2px solid #ffb35c;border-radius:11px;padding:7px 10px;margin:7px 0;font-size:13.5px;font-weight:900;color:#ffe9bb;line-height:1.5;white-space:pre-line}
+.unlockBar{height:10px;background:#120d22;border:1px solid #7d68b8;border-radius:5px;overflow:hidden;margin:4px 0 2px}
+.unlockBar i{display:block;height:100%;background:linear-gradient(90deg,#3ddc68,#ffd94d)}
+.guestGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.guestCard{background:#17112a;border:2px solid #c9a24b;border-radius:12px;padding:7px 8px;display:flex;gap:8px;align-items:flex-start;min-width:0}
+.guestCard.unmet{opacity:.62;border-color:#7d68b8}
+.guestCard img{width:52px;height:66px;object-fit:contain;image-rendering:pixelated;flex:0 0 auto}
+.guestCard.unmet img{filter:brightness(0) opacity(.4)}
+.guestCard .gInfo{min-width:0;flex:1 1 auto}
+.guestCard .gName{font-weight:1000;font-size:14.5px;line-height:1.25}
+.guestCard .gHearts{color:#ff8ac2;font-size:12px;font-weight:1000}
+.guestCard .gSub{font-size:11.5px;font-weight:800;color:#cbbcf5;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}
+.satBar{height:8px;background:#120d22;border:1px solid #7d68b8;border-radius:4px;overflow:hidden;margin:3px 0}
+.satBar i{display:block;height:100%;background:linear-gradient(90deg,#ff8ac2,#ffd94d)}
+.decorPreview{position:relative;height:196px;border:2.5px solid #c9a24b;border-radius:13px;overflow:hidden;margin:7px 0;background-size:cover;background-position:0% 56%}
+.decorPreview .decorWall{top:8px;left:28%;width:20%}
+.decorPreview .decorLight1{top:2px;width:62%}
+.decorPreview .decorLight2{top:0;width:24%}
+.decorPreview .decorFire{top:auto;bottom:0;width:min(240px,26%);height:auto}.decorPreview .decorFire.lv2{top:auto;width:34%;height:auto}
+.decorPreview .festGarland{top:0;height:64px}
+.decorPreview .previewTable{position:absolute;right:4%;bottom:2%;width:min(330px,40%);max-height:94%;object-fit:contain;z-index:4;image-rendering:pixelated;filter:drop-shadow(0 6px 5px #000a);pointer-events:none}
+.decorGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.decorCard{background:#17112a;border:2px solid #c9a24b;border-radius:12px;padding:7px 8px;text-align:center;min-width:0}
+.decorCard img{width:100%;height:104px;object-fit:contain;image-rendering:pixelated;display:block}
+.decorCard .dName{font-weight:1000;font-size:14.5px;line-height:1.3}
+.decorCard .dPips{color:#ffd94d;font-size:13px;letter-spacing:2px}
+.decorCard .dSub{font-size:11.5px;font-weight:800;color:#cbbcf5;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}
+.decorCard button{width:100%;margin-top:6px;padding:8px 4px;font-size:13.5px}
+@media(min-width:900px){
+ .guestGrid{grid-template-columns:repeat(3,1fr)}
+ .decorGrid{grid-template-columns:repeat(4,1fr)}
+ .decorPreview{height:240px}
+ .guestCard img{width:62px;height:80px}
+}
+@media(max-width:380px){.guestGrid,.decorGrid{grid-template-columns:1fr 1fr;gap:6px}.guestCard img{width:44px;height:56px}}
+.tables.n5 .orderBubble,.tables.n6 .orderBubble,.tables.n7 .orderBubble,
+.visitTables.n5 .orderBubble,.visitTables.n6 .orderBubble,.visitTables.n7 .orderBubble{font-size:10.5px;min-height:24px;padding:2px 5px;gap:3px;white-space:nowrap}
+.tables.n5 .orderBubble img,.tables.n6 .orderBubble img,.tables.n7 .orderBubble img{width:17px;height:17px}
+.tables.n7 .orderBubble .dishName,.tables.n6 .orderBubble .dishName{display:none}
+.tables.n7 .orderBubble .favTag,.tables.n7 .orderBubble .festTag{font-size:9.5px}
+.tables.n5 .guestName,.tables.n6 .guestName,.tables.n7 .guestName,
+.visitTables.n5 .guestName,.visitTables.n6 .guestName,.visitTables.n7 .guestName{font-size:10px;padding:1px 6px;max-width:99%;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:900px){
+ .tables.n5 .orderBubble,.tables.n6 .orderBubble,.tables.n7 .orderBubble{font-size:12px}
+ .tables.n7 .orderBubble .dishName,.tables.n6 .orderBubble .dishName{display:inline}
+ .tables.n5 .guestName,.tables.n6 .guestName,.tables.n7 .guestName{font-size:11.5px}
+}
+@media(prefers-reduced-motion:reduce){.tableScene .guestImg.happy,.tableScene .hearts{animation:none}}
+
+/* ===== v0.9.1 裝潢圖層對位＋手機戰鬥舞台加大 =====
+   裝潢根因：底圖本身已有壁爐/掛毯/吊燈，裝潢圖再疊上去就變兩個；
+   且底圖用 cover 裁切、圖層用容器百分比定位，舞台比例一變全部錯位，
+   燈籠串素材下緣還被切掉一半。修法：底圖換成沒有壁爐/掛畫/吊燈的
+   空房間（左牆與中央牆面留空），燈籠串換完整素材、牆飾/壁爐素材
+   清掉邊緣殘片；所有圖層改放進與底圖同比例的 .diningScene 場景盒，
+   座標一律用底圖百分比（掛畫貼中央空牆、燈具掛樑下、壁爐貼左牆
+   落在牆腳、節日拱門框住壁爐），cover 裁切到哪圖層就跟到哪，
+   預覽改 4:3 全圖不裁切，營業實景同一套座標。 */
+.diningScene{position:absolute;z-index:1;left:0;pointer-events:none;
+ top:calc((100cqh - max(75cqw,100cqh))*.56);
+ width:max(100cqw,133.334cqh);height:max(75cqw,100cqh);
+ background-size:100% 100%;background-repeat:no-repeat}
+.diningScene .decorWall{left:45%;top:12%;width:17%;z-index:2}
+.diningScene .decorWall.lv2{left:45.8%;top:10.5%;width:15.5%}
+.diningScene .decorLight1{left:27%;top:0;width:46%;transform:none;z-index:3}
+.diningScene .decorLight2{left:43.25%;top:0;width:13.5%;transform:none;z-index:3}
+.diningScene .decorFire{left:.2%;top:auto;bottom:45.5%;width:20%;height:auto;object-fit:contain;z-index:2}
+.diningScene .decorFire.lv2{left:0;bottom:45%;width:21.5%}
+.diningScene .festGarland{left:.5%;top:1.5%;width:20%;height:auto;object-fit:contain;z-index:2}
+.decorPreview{height:auto;aspect-ratio:4/3;container-type:size;background:none}
+.decorPreview .diningScene{inset:0;width:auto;height:auto;top:0}
+.diningScene .previewTable{position:absolute;right:10%;bottom:3%;width:33%;max-height:none;object-fit:contain;z-index:4;image-rendering:pixelated;filter:drop-shadow(0 6px 5px #000a);pointer-events:none}
+.diningScene .previewTable.base{right:4%;width:40%}
+/* 手機戰鬥：舞台被隊伍卡（經驗列/羈絆列）與指令區壓扁、下方還留
+   一大片空白（app 高度沒扣掉殼的底欄）。修法：app 高度扣底欄、
+   戰鬥時隊伍卡收掉經驗/羈絆列、指令區收緊，省下的高度全給舞台，
+   怪物夥伴依舞台高度放大，兩排錯開、名牌血條完整。電腦版不動。 */
+@media(max-width:899px){
+ #app{height:calc(100dvh - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ body{padding-bottom:0}
+ #bottom{padding-bottom:10px}
+ #app:has(#stage>.enemies) #party{padding:12px 5px 4px}
+ #app:has(#stage>.enemies) .slot{padding:3px 5px}
+ #app:has(#stage>.enemies) .slot img{width:24px;height:30px}
+ #app:has(#stage>.enemies) .slot .name{font-size:13.5px}
+ #app:has(#stage>.enemies) .slot .lv{font-size:9.5px}
+ #app:has(#stage>.enemies) .bar{height:6px;margin-top:2px}
+ #app:has(#stage>.enemies) .bar.exp,#app:has(#stage>.enemies) .nums.expNums,
+ #app:has(#stage>.enemies) .slot .bondRow{display:none}
+ #app:has(#stage>.enemies) .nums{font-size:10px;line-height:1.3}
+ #app:has(#stage>.enemies) #bottom{padding:6px 8px 8px}
+ #app:has(#stage>.enemies) .battleBar{padding:5px 8px;font-size:12.5px;min-height:0}
+ #app:has(#stage>.enemies) .battleWho{font-size:13.5px}
+ #app:has(#stage>.enemies) .grid2{gap:6px;margin-top:6px}
+ #app:has(#stage>.enemies) .grid2 button{padding:7px 4px;font-size:14px;min-height:46px;line-height:1.25}
+ #stage:has(>.enemies) .enemies{top:clamp(42px,13cqh,72px)}
+ #stage:has(>.enemies) .enemy img{height:min(150px,30cqh,32cqw)}
+ #stage:has(>.enemies) .enemy.boss img{height:min(190px,34cqh,52cqw)}
+ #stage:has(>.enemies) .heroes{bottom:clamp(8px,5cqh,32px)}
+ #stage:has(>.enemies) .heroes img{height:min(158px,30cqh,26cqw)}
+}
+
+/* ===== v0.9.2 地下城結算精簡＋拿掉方向鍵＋節點拉開＋舞台加大 =====
+   Lila 截圖：戰鬥結算說明佔半屏、方向鍵佔位、節點上下重疊。
+   根因：結算文字每項一行又擠在方向鍵旁的窄欄裡折行，底部欄撐到
+   半屏，舞台被壓扁後節點垂直間距（舞台高 12%）小於節點直徑。
+   修法：地下城拿掉方向鍵、說明改全寬幾行重點（金幣・經驗・好感
+   合併一行、掉落一行、裂縫一行）；探索時隊伍卡比照戰鬥收掉
+   經驗/羈絆列，省下的高度全給舞台；節點座標交錯拉開（分支左右
+   錯半列、上下間距加大）、節點直徑依舞台高封頂不重疊、標籤
+   貼節點下方不壓下一列，隱藏房間移到地圖邊緣不擠鄰居。 */
+#bottom.floorBottom{padding:7px 10px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.floorHint{background:#17112a;border:1.5px solid #7d68b8;border-radius:10px;
+ padding:7px 11px;font-size:14px;line-height:1.5}
+.floorNode{width:clamp(32px,9.8cqh,46px);height:clamp(32px,9.8cqh,46px);
+ font-size:clamp(14px,4.4cqh,20px)}
+.floorParty{width:clamp(44px,15cqh,68px);height:clamp(36px,12cqh,54px)}
+@media(max-width:899px){
+ #app:has(#stage>.floorMap) #party{padding:12px 5px 4px}
+ #app:has(#stage>.floorMap) .slot{padding:3px 5px}
+ #app:has(#stage>.floorMap) .slot img{width:24px;height:30px}
+ #app:has(#stage>.floorMap) .slot .name{font-size:13.5px}
+ #app:has(#stage>.floorMap) .slot .lv{font-size:9.5px}
+ #app:has(#stage>.floorMap) .bar{height:6px;margin-top:2px}
+ #app:has(#stage>.floorMap) .bar.exp,#app:has(#stage>.floorMap) .nums.expNums,
+ #app:has(#stage>.floorMap) .slot .bondRow{display:none}
+ #app:has(#stage>.floorMap) .nums{font-size:10px;line-height:1.3}
+}
+@media(min-width:900px){
+ .floorMap{width:min(940px,calc(100% - 20px));top:8px;bottom:8px}
+ .floorNode{width:clamp(38px,9.8cqh,58px);height:clamp(38px,9.8cqh,58px);
+  font-size:clamp(16px,4.4cqh,25px)}
+ .floorParty{width:clamp(56px,15cqh,92px);height:clamp(45px,12cqh,74px)}
+ .floorHint{font-size:14.5px}
+ #bottom.floorBottom{padding:9px 11px 11px}
+}
 </style>
 </head>
 <body>
 <div id="app">
-<header><span>地下城食堂<small>v0.8.7</small></span><span><button id="muteBtn" aria-label="音效開關">🔊</button><button id="bagBtn" aria-label="背包">🎒 背包</button><button id="langBtn">FR</button><span id="gold">🪙 120 G</span><button id="saveBtn" aria-label="存檔">💾</button></span></header>
+<header><span>地下城食堂<small>v0.9.2</small></span><span><button id="muteBtn" aria-label="音效開關">🔊</button><button id="bagBtn" aria-label="背包">🎒 背包</button><button id="langBtn">FR</button><span id="gold">🪙 120 G</span><button id="saveBtn" aria-label="存檔">💾</button></span></header>
 <main id="stage"></main>
 <section id="party" aria-label="隊伍"></section>
 <section id="bottom"></section>
@@ -1171,6 +1339,7 @@ button.danger{background:linear-gradient(#e5484d,#a51f26);color:#fff;border-colo
 <script src="assets/data-10.js"></script>
 <script src="assets/data-11.js"></script>
 <script src="assets/data-12.js"></script>
+<script src="assets/data-13.js"></script>
 <script>
 /* ===== v0.7.1 防雙擊/捏合放大（iOS Safari 不理 viewport user-scalable）===== */
 ['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},{passive:false})});
@@ -1273,6 +1442,8 @@ const RECIPES=[
 ];
 const DISH_IMG={};RECIPES.forEach(r=>DISH_IMG[r.name]=r.img);
 DISH_IMG['村莊蔬菜湯']='dish_village';
+DISH_IMG['豐收祭菇莓派']='dish_harvest';
+DISH_IMG['雪祭蜂蜜冰晶聖代']='dish_snow';
 // 用掉的食材決定成品菜色：有主食材就做對應料理（營火/全隊吃掉揭曉用）
 function dishForIngredients(ings){
  if(!ings.length)return '村莊蔬菜湯';
@@ -1448,7 +1619,7 @@ function reset(){
  atContinue=false;
  B=null;R=null;MENU=null;BAG={tab:'equip',detailUid:null,target:0,msg:'',warn:false,returnToChest:false};
  SYN={mode:'fuse',sel:[],enhUid:null,phase:'select',result:null,from:'yard',msg:'',warn:false};
- S={gold:120,exp:0,party:[structuredClone(LEADER)],candidates:[],herbs:3,scene:'intro',pos:{x:50,y:88},trail:[],depth:1,maxDepth:0,inDungeon:false,returnedToday:false,chestGoldTaken:false,ingredients:[],floor:null,day:1,recipes:['果凍紫晶湯','夜翼莓果派','香煎紫晶菇排','熾心辣椒燉鍋','洞窟蟹肉燉飯','星光蜂蜜布丁','冰晶薄荷聖代'],proficiency:0,reputation:3,foodBuff:0,pityIng:0,pityChest:0,item:null,equipped:false,active:-1,backpack:[],materials:{},pendingLoot:[],chestCallback:null,wornGear:{},runLoot:null,todayMenu:null,affinity:{},traits:{},bondSeen:{},pendingBondScenes:[],recipeFragments:0,runEventOffset:null,runTrapParity:0};
+ S={gold:120,exp:0,party:[structuredClone(LEADER)],candidates:[],herbs:3,scene:'intro',pos:{x:50,y:88},trail:[],depth:1,maxDepth:0,inDungeon:false,returnedToday:false,chestGoldTaken:false,ingredients:[],floor:null,day:1,recipes:['果凍紫晶湯','夜翼莓果派','香煎紫晶菇排','熾心辣椒燉鍋','洞窟蟹肉燉飯','星光蜂蜜布丁','冰晶薄荷聖代'],proficiency:0,reputation:3,foodBuff:0,pityIng:0,pityChest:0,item:null,equipped:false,active:-1,backpack:[],materials:{},pendingLoot:[],chestCallback:null,wornGear:{},runLoot:null,todayMenu:null,affinity:{},traits:{},bondSeen:{},pendingBondScenes:[],recipeFragments:0,runEventOffset:null,runTrapParity:0,restaurant:{regulars:{},decor:{table:0,wall:0,light:0,fire:0}}};
  // 後院舊裝備：背包先有 3 件普通裝備 + 史萊姆膠，馬上能試三合一合成
  S.backpack.push(makeItem(0,0),makeItem(0,2),makeItem(0,1));S.materials={slime:2};
  S.candidates=freshCandidates(S.party[0].lv);
@@ -1758,7 +1929,7 @@ function enterDungeon(){
  S.scene='dungeon';S.inDungeon=true;let buffNote='';
  if(S.foodBuff>0){S.party.forEach(h=>h.atk+=S.foodBuff);buffNote=`（食堂增益：全隊攻擊 +${S.foodBuff}）`;S.foodBuff=0}
  S.floor=makeFloor(S.depth);renderParty();
- drawFloorMap(`地下城 B${S.depth} 探索地圖：點發亮的相鄰節點前進。隨機事件、陷阱或謎題都在路上，營火在小Boss前；戰鬥或採集後留意牆壁裂縫，隱藏房間可能出現。打贏守樓梯的小Boss才能下樓。${buffNote}`);
+ drawFloorMap(`⬇ B${S.depth} 探索開始！打贏守樓梯的小Boss才能下樓，留意牆壁裂縫。${buffNote}`);
 }
 function descend(){sfx('descend');S.depth++;enterDungeon()}
 function retreat(){sfx('retreat');S.lastRunLootText=runLootSummaryText();S.runLoot=null;
@@ -1778,7 +1949,7 @@ function nodeMeta(node){
   return EVENT_META[node.eventKind];
  return NODE_META[node.type]||NODE_META.small;
 }
-const FLOOR_POS=[[50,90],[50,78],[25,66],[75,66],[25,53],[75,53],[50,41],[50,28],[50,15]];
+const FLOOR_POS=[[50,93],[50,79],[22,67],[78,63],[22,51],[78,47],[50,35],[50,21],[50,9]]; // v0.9.2 交錯拉開：分支左右錯半列、上下間距加大，節點與標籤不重疊
 function makeFloor(depth){
  const swap=depth%2===0,boss=isBossFloor(depth);
  if(S.runEventOffset==null)S.runEventOffset=rnd(0,6);
@@ -1819,6 +1990,8 @@ function drawFloorMap(msg){
  if(msg!=null)S.floor.msg=msg;
  const F=S.floor,st=setStage(floorBg(F.depth));addDepthTint(st);
  if(F.nodes.length>=9)F.nodes.forEach(n=>{const fp=FLOOR_POS[n.id];if(fp&&n.type!=='hidden'){n.x=fp[0];n.y=fp[1]}}); // 新版 9 節點對齊版面；舊存檔 8 節點保留原座標
+ const hid=F.nodes.find(n=>n.type==='hidden'); // 隱藏房間貼邊緣放，不擠鄰居（舊存檔也跟著新版面走）
+ if(hid&&F.hidden){const hp=hiddenPos(F.nodes[F.hidden.anchorId]);hid.x=hp[0];hid.y=hp[1]}
  const explored=F.nodes.filter(n=>n.visited).length;
  const ob=el('div','objective floorObjective',`⬇ B${F.depth} ${floorTheme(F.depth).name}・探索 ${explored}/${F.nodes.length}`);
  st.append(ob);
@@ -1877,15 +2050,10 @@ function drawFloorMap(msg){
   party.append(im);
  });
  map.append(party);st.append(map);renderParty();
- const b=$('bottom');b.replaceChildren();
- const ctl=el('div','mapctl');
- ctl.append(el('div','floorHint',F.msg+'\n點相鄰節點或用方向鍵移動。'));
- const d=el('div','dpad');
- const mk=(label,dx,dy,col,row)=>{const btn=el('button','secondary',label);
-  btn.style.gridColumn=col;btn.style.gridRow=row;btn.disabled=F.locked||F.moving;
-  btn.onclick=()=>moveDirection(dx,dy);return btn};
- d.append(mk('↑',0,-1,2,1),mk('←',-1,0,1,2),mk('↓',0,1,2,2),mk('→',1,0,3,2));
- ctl.append(d);b.append(ctl);
+ const b=$('bottom');b.replaceChildren();b.className='floorBottom';
+ // v0.9.2 地下城不放方向鍵：點發亮的相鄰節點直接走，說明全寬幾行看完
+ const hint=F.msg.includes('相鄰節點')?F.msg:F.msg+'\n點發亮的相鄰節點前進。';
+ b.append(el('div','floorHint',hint));
  checkpoint({name:'floor',msg:F.msg});
 }
 async function moveToNode(id){
@@ -1893,12 +2061,12 @@ async function moveToNode(id){
  if(!F||F.locked||F.moving||!adjacentIds(F.current).includes(id))return;
  if(F.nodes[id].type==='stairs'&&stairsLocked(F)){
   const gate=gateNodeOf(F);
-  drawFloorMap(`🔒 往下樓梯鎖著：先打倒守樓梯的${gate&&gate.type==='boss'?'守護者':'小Boss'}才能下樓。可以先撤退回營火料理、小休息，或回食堂保留戰利品。`);
+  drawFloorMap(`🔒 樓梯鎖著：先打倒守樓梯的${gate&&gate.type==='boss'?'守護者':'小Boss'}才能下樓。`);
   return;
  }
  F.moving=true;sfx('step');
  const st=$('stage');
- st.querySelectorAll('.floorNode,.dpad button').forEach(x=>x.disabled=true);
+ st.querySelectorAll('.floorNode').forEach(x=>x.disabled=true);
  const party=st.querySelector('.floorParty'),target=F.nodes[id];
  const edge=st.querySelector(`.floorPaths line[data-a="${F.current}"][data-b="${id}"],.floorPaths line[data-a="${id}"][data-b="${F.current}"]`);
  if(edge)edge.classList.add('walking'); // 走的那條線當下變黃，和未走虛線同軌
@@ -1906,17 +2074,6 @@ async function moveToNode(id){
  await sleep(540);
  F.current=id;target.visited=true;F.moving=false;
  triggerNode(id,false);
-}
-function moveDirection(dx,dy){
- const F=S.floor;if(!F||F.locked||F.moving)return;
- const cur=F.nodes[F.current];let best=-1,bestDot=.25;
- for(const id of adjacentIds(F.current)){
-  const n=F.nodes[id],vx=n.x-cur.x,vy=n.y-cur.y,len=Math.hypot(vx,vy)||1;
-  const dot=(vx*dx+vy*dy)/len;
-  if(dot>bestDot){bestDot=dot;best=id}
- }
- if(best<0)drawFloorMap('那個方向沒有路，點發亮的相鄰節點前進。');
- else moveToNode(best);
 }
 function returnFloor(msg){
  if(!S.floor){depthChoice(msg);return}
@@ -2181,13 +2338,8 @@ function drawExplore(objective){
  field.onclick=e=>{const r=field.getBoundingClientRect();moveTo((e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100)};
  const b=$('bottom');b.replaceChildren();
  if(S.scene==='map'){b.className='mapBottom';checkpoint({name:'map',objective});return} // 城鎮不放方向鍵/說明塊，點標籤直接進去，空間全給地圖
- b.className='';
- const ctl=el('div','mapctl');
- ctl.append(el('div','hint','點地圖移動，或用方向鍵一步步前進。\n石台那邊好像有什麼在動……'));
- const d=el('div','dpad');
- const mk=(label,dx,dy,col,row)=>{const btn=el('button','secondary',label);btn.style.gridColumn=col;btn.style.gridRow=row;btn.onclick=ev=>{ev.stopPropagation();moveTo(S.pos.x+dx,S.pos.y+dy)};return btn};
- d.append(mk('↑',0,-8,2,1),mk('←',-9,0,1,2),mk('↓',0,8,2,2),mk('→',9,0,3,2));
- ctl.append(d);b.append(ctl);
+ b.className='floorBottom';
+ b.append(el('div','floorHint','點地圖移動。\n石台那邊好像有什麼在動……'));
 }
 /* v0.8.7 視窗跨過電腦/手機寬度時，城鎮地圖換橫/直版圖並重貼標籤 */
 let townWideNow=window.matchMedia('(min-width:900px)').matches;
@@ -2285,6 +2437,12 @@ function finishNode(node,speaker,text,buttonLabel){
  floorEventDialogue(speaker,text,buttonLabel||'✨ 收下，繼續探索','繼續探索，點相鄰節點前進。');
  $('bottom').classList.add('eventBottom');
 }
+function hiddenPos(anchor){ // 隱藏房間貼地圖邊緣、與錨點錯開半列，不擠鄰居節點
+ if(!anchor)return [88,84];
+ if(anchor.x<40)return [9,Math.min(92,anchor.y+12)];
+ if(anchor.x>60)return [91,Math.min(92,anchor.y+12)];
+ return [88,Math.min(92,anchor.y+5)];
+}
 // 隱藏房間露出：戰鬥/採集清理後（anchor 相符）或受傷冒險者情報（force）
 function revealHidden(anchorId,force){
  const F=S.floor;if(!F||!F.hidden||!F.hidden.exists||F.hidden.revealed)return '';
@@ -2292,12 +2450,12 @@ function revealHidden(anchorId,force){
  F.hidden.revealed=true;
  const anchor=F.nodes[F.hidden.anchorId];
  const id=Math.max(...F.nodes.map(n=>n.id))+1;
- const x=anchor.x<40?10:anchor.x>60?90:88;
- F.nodes.push({id,type:'hidden',x,y:anchor.y,visited:false,cleared:false,
+ const [x,y]=hiddenPos(anchor);
+ F.nodes.push({id,type:'hidden',x,y,visited:false,cleared:false,
   hiddenKind:F.hidden.kind});
  F.edges.push([F.hidden.anchorId,id]);
  sfx('chest',1);
- return `🧱 牆壁出現裂縫！${nodeMeta(anchor).label}旁邊露出隱藏房間入口（地圖上的🕳節點），裡面好像有寶物，去看看吧。`;
+ return `🕳 牆壁裂縫露出隱藏房間，裡面有寶物！`;
 }
 
 // ===== 每層小Boss（守護者層為原 Boss）：弱點＋專屬掉落 =====
@@ -2740,7 +2898,7 @@ function battlePrompt(){
  while(B.turn<B.order.length&&S.party[B.order[B.turn]].hp<=0)B.turn++;
  if(B.turn>=B.order.length){B.healPick=null;resolveRound();return}
  S.active=B.order[B.turn];drawBattle();
- const h=S.party[S.active];const b=$('bottom');b.replaceChildren();
+ const h=S.party[S.active];const b=$('bottom');b.className='';b.replaceChildren();
  const bar=el('div','battleBar');
  const grid=el('div','grid2');
  if(B.healPick){
@@ -2909,10 +3067,10 @@ function winBattle(){
   drops=boss?floorDrops(d,B.foes).map(base=>rollIngredient(base,d)):[];
   if(info.dropEquip){
    const it=makeGateEquip(info,d);trackRunItem(it);const inBag=addItemToBag(it);
-   exclusiveNote=`\n👑 專屬掉落裝備：「${itemDisplayName(it)}」【${it.rarity}】${statText(it)}，適合${it.forCls.join('、')}（${inBag?'已放進背包':'背包滿，暫放戰利品袋'}，點🎒可換裝）`;
+   exclusiveNote=`\n👑 專屬裝備「${itemDisplayName(it)}」【${it.rarity}】${statText(it)}（${inBag?'已進背包':'背包滿，暫放戰利品袋'}）`;
   }else{
    const ex=rollIngredient({...info.dropIng},d);exIng=ex;drops.push(ex);
-   exclusiveNote=`\n👑 專屬掉落食材：【${ex.rarity}】${ex.name}（只有守樓梯的牠會掉）`;
+   exclusiveNote=`｜👑專屬【${ex.rarity}】${ex.name}`;
   }
  }else drops=B.foes.map(f=>({...f.drop})).map(base=>rollIngredient(base,d));
  const matDrops=B.foes.map(f=>({key:f.mat,count:boss?3:mini?2:1}));
@@ -2925,20 +3083,22 @@ function winBattle(){
  const bondNote=gainAffinity(3,'一起冒險');
  const expR=gainExp(expGain); // Boss 給大量經驗，走同一套門檻，不再直接升一級
  S.active=-1;renderParty();drawBattle();
- const msg=(boss?`B${d} 守護者倒下了！獲得 ${gold} G。`:mini?`B${d} 小Boss倒下了！往下樓梯開了！獲得 ${gold} G。`:`B${d} 打倒魔物了！獲得 ${gold} G。`)
-  +`\n${expText(expR)}${bondNote?'\n'+bondNote:''}`
-  +((drops.filter(x=>x!==exIng).length)?`\n掉落食材：${drops.filter(x=>x!==exIng).map(x=>`【${x.rarity}】${x.name}`).join('、')}。`:'')
-  +exclusiveNote
-  +`\n掉落素材：${matDrops.map(m=>`${MATERIALS[m.key].name} ×${m.count}`).join('、')}（進背包素材頁）${pendingNote()}`
+ // v0.9.2 結算精簡：金幣・經驗・好感合併一行，掉落一行，裂縫一行
+ const head=boss?`👑 B${d} 守護者倒下！`:mini?`👑 B${d} 小Boss倒下，樓梯開了！`:`⚔ B${d} 勝利！`;
+ const loot=[drops.filter(x=>x!==exIng).length?`食材 ${drops.filter(x=>x!==exIng).map(x=>`【${x.rarity}】${x.name}`).join('、')}`:'',
+  `素材 ${matDrops.map(m=>`${MATERIALS[m.key].name}×${m.count}`).join('、')}`].filter(Boolean).join('｜');
+ const msg=`${head}+${gold} G・經驗 +${expR.gained}（${S.exp}/${expNeed(S.party[0].lv)}）${bondNote?'・♥好感 +3':''}${expR.leveled?` ✨LEVEL UP Lv.${expR.toLv}！`:''}`
+  +`\n🎒 ${loot}${exIng?exclusiveNote:''}${pendingNote()}`
+  +(exIng?'':exclusiveNote)
   +(crackNote?'\n'+crackNote:'');
  if(boss){
-  const back=()=>returnFloor(msg+'\n回到探索地圖，往下樓梯就在前面。');
-  dialogue('戰鬥勝利！',msg+'\n守護者身後有寶箱！',[
+  const back=()=>returnFloor(msg);
+  dialogue('戰鬥勝利！',msg+'\n🎁 守護者身後有寶箱！',[
    ['✨ 前往寶箱',()=>chestScene(back)],
    ['🍲 先營火料理回復',()=>cookScene(()=>chestScene(back),'吃飽了，前往寶箱'),true,S.ingredients.length<1],
   ]);
   checkpoint({name:'bossWin',msg});
- }else returnFloor(msg+(mini?'\n回到探索地圖，往下樓梯就在前面。':'\n回到探索地圖，繼續往下樓梯前進。'));
+ }else returnFloor(msg);
 }
 function loseBattle(){
  S.active=-1;
@@ -3176,6 +3336,233 @@ function ingredientSummary(){
  const list=[...m.entries()].map(([k,v])=>v>1?`${k}×${v}`:k);
  return list.slice(0,6).join('、')+(list.length>6?`…等 ${list.length} 種`:'');
 }
+
+// ===== v0.9.0 階段3 餐廳豐富：熟客 / 裝潢 / 節日 / 聲望解鎖 =====
+// 熟客：12 位有名字、個性、最愛料理與專屬對話；滿意累積成常客、給小費、帶朋友來。
+// 裝潢：桌椅/牆飾/燈具/壁爐各 2 級，金幣購買、畫面真圖變化、加成明示。
+// 節日：10 天一循環，第 3-4 天豐收祭、第 8-9 天雪祭，限定料理＋限定裝飾。
+// 聲望解鎖：3.5 第5桌、4.0 第6桌、4.5 包廂（付 +50%）；特製才加聲望的規則不變。
+const REGULARS=[
+ {id:'mei',name:'阿梅奶奶',sprite:'guest_granny',hue:0,personality:'溫柔健談・喜歡慢慢吃',fav:'果凍紫晶湯',tipRate:.08,
+  lines:{first:'哎呀，新食堂呀。湯要熱熱的，我慢慢吃喔。',back:'梨亞，我又來了。今天的湯也拜託妳了。',fav:'就是這個味道！跟我年輕時喝的一模一樣。',special:'哎呀，這麼用心，老身都不好意思了。',friend:'我帶鄰居一起來，她說也要嚐嚐妳的手藝。'}},
+ {id:'bazaar',name:'巴札老闆',sprite:'guest_merchant',hue:0,personality:'豪氣大方・小費不手軟',fav:'星塵燉鍋',tipRate:.16,
+  lines:{first:'哈哈，好香！老闆娘，把招牌端上來！',back:'又來啦！這裡的菜，我在商隊裡到處推薦。',fav:'這道就是招牌！多少錢都值得！',special:'特製！好，這份用心我記下了！',friend:'我帶朋友來捧場，今天這頓算我的！'}},
+ {id:'lilian',name:'莉莉安',sprite:'guest_bard',hue:0,personality:'浪漫愛唱歌・喜歡甜的',fav:'夜翼莓果派',tipRate:.10,
+  lines:{first:'我聞到莓果的香氣了……可以點派嗎？',back:'我把妳的食堂寫進新歌裡了喔。',fav:'甜甜的，像初戀的副歌一樣。',special:'這味道值得我唱一整晚！',friend:'我帶朋友來聽我唱歌，順便吃派。'}},
+ {id:'glenn',name:'葛倫鐵匠',sprite:'guest_smith',hue:0,personality:'食量大・講話直爽',fav:'熾心辣椒燉鍋',tipRate:.08,
+  lines:{first:'打了一天鐵，餓扁了。要辣的！',back:'還是這裡的辣鍋對味。',fav:'夠辣！吃完回去敲鐵都有力氣。',special:'這特製，火候比我的爐子還講究。',friend:'帶學徒來見識一下，什麼叫好鍋。'}},
+ {id:'jasmine',name:'小茉藥草師',sprite:'guest_herbalist',hue:0,personality:'安靜細心・喜歡清爽',fav:'冰晶薄荷聖代',tipRate:.09,
+  lines:{first:'打擾了……有清爽一點的料理嗎？',back:'今天採藥回來，還是想吃妳做的。',fav:'薄荷的香氣好乾淨，心都靜下來了。',special:'罕見食材的香氣……妳真的很用心。',friend:'我朋友也喜歡藥草，帶她一起來。'}},
+ {id:'viola',name:'薇奧拉騎士',sprite:'guest_knight',hue:0,personality:'禮貌守時・重視品質',fav:'香煎紫晶菇排',tipRate:.12,
+  lines:{first:'巡邏結束，來用餐。請給我菇排。',back:'準時報到。妳的料理從不讓人失望。',fav:'外脆內嫩，火候精準，值得嘉獎。',special:'這份特製，我會向騎士團推薦。',friend:'帶同僚一起來，她也該嚐嚐。'}},
+ {id:'ju',name:'阿菊奶奶',sprite:'guest_granny',hue:45,personality:'愛聊孫子・喜歡甜的',fav:'星光蜂蜜布丁',tipRate:.08,
+  lines:{first:'我孫子說這裡的布丁好吃，我來試試。',back:'又來吃布丁囉，順便跟妳聊聊天。',fav:'甜而不膩，回去要跟孫子炫耀。',special:'哎呀，這麼貴重的食材給我吃……',friend:'帶老鄰居來，她也愛吃甜。'}},
+ {id:'qian',name:'錢多多先生',sprite:'guest_merchant',hue:-45,personality:'精打細算・愛嚐鮮',fav:'洞窟蟹肉燉飯',tipRate:.11,
+  lines:{first:'聽說蟹肉燉飯不錯，價格合理嗎？',back:'算過了，還是妳這裡最划算。',fav:'蟹肉鮮甜，這錢花得值。',special:'特製的成本我算得出來，妳很捨得。',friend:'帶生意夥伴來，邊吃邊談。'}},
+ {id:'afei',name:'吟遊詩人阿飛',sprite:'guest_bard',hue:70,personality:'隨性愛熱鬧',fav:'熾心辣椒燉鍋',tipRate:.09,
+  lines:{first:'走到哪吃到哪，今天就這裡了！',back:'繞了一圈，還是這裡的鍋最熱鬧。',fav:'辣得我靈感都來了，寫首新歌！',special:'這特製，夠我唱三個村子！',friend:'帶朋友來，人多吃鍋才熱鬧。'}},
+ {id:'stone',name:'石頭大叔',sprite:'guest_smith',hue:-35,personality:'沉默寡言・吃飽最重要',fav:'果凍紫晶湯',tipRate:.07,
+  lines:{first:'……湯，大碗。',back:'……又來了。老樣子。',fav:'……好喝。',special:'……（默默豎起大拇指）',friend:'……帶朋友來。他話多，別介意。'}},
+ {id:'qingye',name:'青葉小姐',sprite:'guest_herbalist',hue:55,personality:'好奇心旺盛',fav:'香煎紫晶菇排',tipRate:.09,
+  lines:{first:'紫晶菇真的會發光嗎？我要吃吃看！',back:'上次的菇排太好吃，我又來研究了。',fav:'口感好奇妙，筆記記下來了！',special:'罕見食材耶！可以告訴我哪裡採的嗎？',friend:'帶朋友來一起研究這道菜。'}},
+ {id:'roland',name:'羅蘭騎士',sprite:'guest_knight',hue:45,personality:'嚴肅但心軟',fav:'星光蜂蜜布丁',tipRate:.12,
+  lines:{first:'……布丁一份。不要告訴別人我愛吃甜。',back:'巡邏路過。……布丁還有嗎？',fav:'（嚴肅地吃完）……再來一份。',special:'這份心意，我以騎士之名感謝。',friend:'帶部下來。她笑我愛吃甜，哼。'}},
+];
+const REG_LEVELS=[{sat:0,name:'新客人'},{sat:20,name:'熟面孔'},{sat:50,name:'常客'},{sat:90,name:'老朋友'}];
+const DECOR=[
+ {key:'table',name:'桌椅',icon:'🪑',imgs:['decor_table1','decor_table2'],
+  names:['橡木圓桌椅','蕾絲桌巾燭台桌'],costs:[300,700],
+  bonus:['滿意 +2・小費 +3%','滿意 +4・小費 +6%']},
+ {key:'wall',name:'牆飾',icon:'🖼',imgs:['decor_wall1','decor_wall2'],
+  names:['田園風景畫與花圈','星夜金框畫與常春藤'],costs:[250,600],
+  bonus:['特製聲望 +10%','特製聲望 +25%']},
+ {key:'light',name:'燈具',icon:'🏮',imgs:['decor_light1','decor_light2'],
+  names:['暖光紙燈籠串','水晶燭光吊燈'],costs:[250,600],
+  bonus:['滿意 +1・小費 +5%','滿意 +2・小費 +10%']},
+ {key:'fire',name:'壁爐',icon:'🔥',imgs:['decor_fire','decor_fire'],
+  names:['石砌壁爐與花環','石砌壁爐・爐火更旺'],costs:[400,900],
+  bonus:['滿意 +3・特製聲望 +5%','滿意 +6・特製聲望 +10%']},
+];
+const FESTIVAL_INFO={
+ harvest:{name:'豐收祭',icon:'🎃',garland:'fest_harvest_garland',
+  desc:'南瓜與麥穗的季節，食堂掛上豐收花環。'},
+ snow:{name:'雪祭',icon:'❄',garland:'fest_snow_garland',
+  desc:'松枝與雪花的季節，食堂掛上雪祭花環。'},
+};
+const FESTIVAL_RECIPES=[
+ {name:'豐收祭菇莓派',img:'dish_harvest',base:95,festival:'harvest',
+  needs:['紫晶菇','夜翼莓果'],desc:'豐收祭限定：需要紫晶菇＋夜翼莓果'},
+ {name:'雪祭蜂蜜冰晶聖代',img:'dish_snow',base:95,festival:'snow',
+  needs:['冰晶薄荷','星光蜂蜜'],desc:'雪祭限定：需要冰晶薄荷＋星光蜂蜜'},
+];
+const TABLE_UNLOCKS=[
+ {rep:3.5,label:'第 5 桌',icon:'🪑'},
+ {rep:4.0,label:'第 6 桌',icon:'🪑'},
+ {rep:4.5,label:'包廂',icon:'🛋'},
+];
+function ensureRestaurantData(){
+ if(!S)return;
+ if(!S.restaurant||typeof S.restaurant!=='object')S.restaurant={regulars:{},decor:{table:0,wall:0,light:0,fire:0}};
+ if(!S.restaurant.regulars)S.restaurant.regulars={};
+ if(!S.restaurant.decor)S.restaurant.decor={table:0,wall:0,light:0,fire:0};
+ DECOR.forEach(d=>{if(S.restaurant.decor[d.key]==null)S.restaurant.decor[d.key]=0});
+}
+function decorLv(key){ensureRestaurantData();return S.restaurant.decor[key]||0}
+function decorBonuses(){
+ const t=decorLv('table'),w=decorLv('wall'),l=decorLv('light'),f=decorLv('fire');
+ return {sat:[0,2,4][t]+[0,1,2][l]+[0,3,6][f],
+  tip:[0,.03,.06][t]+[0,.05,.10][l],
+  rep:[0,.10,.25][w]+[0,.05,.10][f]};
+}
+function decorBonusText(){
+ const b=decorBonuses(),parts=[];
+ if(b.sat)parts.push(`滿意 +${b.sat}`);
+ if(b.tip)parts.push(`小費 +${Math.round(b.tip*100)}%`);
+ if(b.rep)parts.push(`特製聲望 +${Math.round(b.rep*100)}%`);
+ return parts.length?parts.join('・'):'還沒有裝潢加成';
+}
+function festivalOf(day){
+ const d=((Math.max(1,day)-1)%10)+1;
+ if(d===3||d===4)return 'harvest';
+ if(d===8||d===9)return 'snow';
+ return null;
+}
+function festivalRecipe(key){return FESTIVAL_RECIPES.find(r=>r.festival===key)}
+function nextFestival(day){
+ for(let k=1;k<=10;k++){const f=festivalOf(day+k);if(f)return {key:f,inDays:k,day:day+k}}
+ return null;
+}
+function festivalBannerText(){
+ const today=festivalOf(S.day);
+ if(today){
+  const info=FESTIVAL_INFO[today],r=festivalRecipe(today);
+  return `${info.icon} 今天是${info.name}！${info.desc}\n限定料理「${r.name}」${r.base} G 起・${r.desc}。勾上今日菜單，客人會優先點它，滿意額外 +6。`;
+ }
+ const nx=nextFestival(S.day),info=FESTIVAL_INFO[nx.key],r=festivalRecipe(nx.key);
+ return `${info.icon} 下一個節日：${info.name}（第 ${nx.day} 天，還有 ${nx.inDays} 天）。\n限定料理「${r.name}」${r.base} G 起・${r.desc}，先把限定食材記在心裡喔。`;
+}
+function tableCount(){return 4+TABLE_UNLOCKS.filter(u=>S.reputation>=u.rep).length}
+function nextUnlock(){return TABLE_UNLOCKS.find(u=>S.reputation<u.rep)||null}
+function tableLabel(i){return i>=6?'包廂':`${i+1} 號桌`}
+function regularById(id){return REGULARS.find(r=>r.id===id)}
+function regularRecord(id){
+ ensureRestaurantData();
+ if(!S.restaurant.regulars[id])
+  S.restaurant.regulars[id]={visits:0,sat:0,tips:0,lastDish:'',lastSpecial:false,lastDay:0,friends:0};
+ return S.restaurant.regulars[id];
+}
+function regularLevel(rec){
+ let lv=0;REG_LEVELS.forEach((t,i)=>{if(rec.sat>=t.sat)lv=i});return lv;
+}
+function regularHearts(rec){const lv=regularLevel(rec);return '♥'.repeat(lv)+'♡'.repeat(3-lv)}
+// 裝潢與節日真圖疊放層（營業/參觀/裝潢預覽共用）
+// v0.9.1：圖層放進與底圖同比例的場景盒，座標用底圖百分比對位
+// （掛畫貼中央空牆、燈具掛樑下、壁爐貼左牆、節日拱門框壁爐），
+// cover 裁切時圖層跟著底圖走，不再各貼各的。
+function diningSceneEl(wrap){
+ ensureRestaurantData();
+ const scene=el('div','diningScene');
+ scene.style.backgroundImage=`url(${DATA.restaurant_dining})`;
+ const fest=festivalOf(S.day);
+ if(fest)scene.append(img(FESTIVAL_INFO[fest].garland,'decorLayer festGarland'));
+ const w=decorLv('wall');
+ if(w)scene.append(img(DECOR[1].imgs[w-1],'decorLayer decorWall'+(w>=2?' lv2':'')));
+ const l=decorLv('light');
+ if(l)scene.append(img(DECOR[2].imgs[l-1],'decorLayer '+(l===1?'decorLight1':'decorLight2')));
+ const f=decorLv('fire');
+ if(f)scene.append(img('decor_fire','decorLayer decorFire'+(f>=2?' lv2':'')));
+ if(f&&wrap)wrap.classList.add('fireUp');
+ return scene;
+}
+// 熟客名單（客人圖鑑）：遇見過的看得到個性/最愛/滿意/小費/上次吃什麼
+function openGuestBook(back){
+ ensureRestaurantData();
+ const panel=panelShell('♥ 熟客名單');
+ const met=REGULARS.filter(r=>regularRecord(r.id).visits>0);
+ panel.append(el('div','bagCap',
+  `已認識 ${met.length}/${REGULARS.length} 位客人。客人吃得滿意會累積滿意度：20 熟面孔、50 常客、90 老朋友。熟面孔以上會給小費，常客會帶朋友一起來，還會記得上次吃到的特製。`));
+ panel.append(repWrapEl());
+ const grid=el('div','guestGrid');
+ REGULARS.forEach(r=>{
+  const rec=regularRecord(r.id),lv=regularLevel(rec),known=rec.visits>0;
+  const card=el('div','guestCard'+(known?'':' unmet'));
+  const gim=img(r.sprite,'',r.hue);
+  if(!known)gim.style.filter='brightness(0) opacity(.35)';
+  card.append(gim);
+  const info=el('div','gInfo');
+  if(known){
+   info.append(el('div','gName',r.name),
+    el('div','gHearts',`${regularHearts(rec)} ${REG_LEVELS[lv].name}`),
+    el('div','gSub',`${r.personality}\n最愛：${r.fav}\n來訪 ${rec.visits} 次・滿意 ${rec.sat}${lv<3?`（再 ${REG_LEVELS[lv+1].sat-rec.sat} 成${REG_LEVELS[lv+1].name}）`:''}`));
+   const bar=el('div','satBar'),fill=el('i');
+   fill.style.width=Math.min(100,rec.sat/90*100)+'%';bar.append(fill);info.append(bar);
+   info.append(el('div','gSub',
+    `小費累計 ${rec.tips} G${rec.friends?`・帶朋友來過 ${rec.friends} 次`:''}\n上次：${rec.lastDish||'還沒吃過'}${rec.lastSpecial?'✨特製':''}${rec.lastDay?`（第 ${rec.lastDay} 天）`:''}`));
+  }else{
+   info.append(el('div','gName','？？？'),
+    el('div','gSub','還沒遇見\n開店接待客人就會認識'));
+  }
+  card.append(info);grid.append(card);
+ });
+ panel.append(grid);
+ const btns=el('div','panelBtns');
+ const backBtn=el('button','secondary wide','↩ 返回');
+ backBtn.onclick=()=>{if(back)back();else closePanel()};
+ btns.append(backBtn);panel.append(btns);
+ const headClose=panel.querySelector('.panelHead button');
+ if(headClose)headClose.onclick=backBtn.onclick;
+ renderParty();
+ checkpoint(panelView('guestbook'));
+}
+// 裝潢升級：金幣購買，預覽與營業畫面都看得出變化，加成明示
+let decorMsg='';
+function openDecor(back){
+ ensureRestaurantData();
+ const panel=panelShell('🛠 裝潢升級');
+ panel.append(el('div','bagCap',
+  `用金幣升級食堂，客人滿意、小費與特製聲望都會提高（一般餐點只得金錢、特製才加聲望的規則不變）。\n目前金幣 ${S.gold} G・裝潢加成：${decorBonusText()}`));
+ if(decorMsg)panel.append(el('div','bagMsg',decorMsg));
+ const preview=el('div','decorPreview');
+ const scene=diningSceneEl();
+ const tlv=decorLv('table');
+ scene.append(img(tlv?DECOR[0].imgs[tlv-1]:'table_set','previewTable'+(tlv?'':' base')));
+ preview.append(scene);
+ panel.append(preview);
+ const grid=el('div','decorGrid');
+ DECOR.forEach(d=>{
+  const lv=decorLv(d.key),maxed=lv>=2;
+  const card=el('div','decorCard');
+  card.append(img(d.imgs[Math.min(1,lv)]),
+   el('div','dName',`${d.icon} ${d.name}`),
+   el('div','dPips','●'.repeat(lv)+'○'.repeat(2-lv)+` Lv.${lv}`),
+   el('div','dSub',lv?`現在：${d.names[lv-1]}\n加成：${d.bonus[lv-1]}`:'現在：還沒升級'));
+  if(!maxed){
+   card.append(el('div','dSub',`下一級：${d.names[lv]}（圖為下一級）\n加成：${d.bonus[lv]}`));
+   const cost=d.costs[lv],afford=S.gold>=cost;
+   const buy=el('button','',afford?`升級（${cost} G）`:`金幣不足（需要 ${cost} G）`);
+   buy.disabled=!afford;
+   buy.onclick=()=>{
+    if(S.gold<cost)return;
+    S.gold-=cost;S.restaurant.decor[d.key]=lv+1;
+    decorMsg=`✨ ${d.name}升級成「${d.names[lv]}」！加成：${d.bonus[lv]}。回食堂看看新樣子吧。`;
+    sfx('coin');renderParty();openDecor(back);
+   };
+   card.append(buy);
+  }else{
+   card.append(el('div','dSub','已滿級'));
+  }
+  grid.append(card);
+ });
+ panel.append(grid);
+ const btns=el('div','panelBtns');
+ const backBtn=el('button','secondary wide','↩ 返回');
+ backBtn.onclick=()=>{decorMsg='';if(back)back();else closePanel()};
+ btns.append(backBtn);panel.append(btns);
+ const headClose=panel.querySelector('.panelHead button');
+ if(headClose)headClose.onclick=backBtn.onclick;
+ renderParty();
+ checkpoint(panelView('decor'));
+}
 function restaurantVisit(){
  clearPanelOverlay();
  // 有食材或今天已回來：正式二選一；還沒冒險：看菜單/聲望/食譜，不死路
@@ -3183,17 +3570,21 @@ function restaurantVisit(){
  S.scene='restaurant';
  const st=setStage('restaurant_dining');st.classList.add('diningStage');
  const wrap=el('div','shopWrap');st.append(wrap);
+ wrap.append(diningSceneEl(wrap));
  const strip=el('div','shopStrip');
- strip.append(el('span','stripTitle','🍽 地下城食堂'),
-  el('span','stripStats',`聲望 ${repStars()}・料理熟練度 ${S.proficiency}・食材 ${S.ingredients.length} 份`));
+ const fest=festivalOf(S.day);
+ strip.append(el('span','stripTitle','🍽 地下城食堂'+(fest?`・${FESTIVAL_INFO[fest].icon}${FESTIVAL_INFO[fest].name}`:'')),
+  el('span','stripStats',`聲望 ${repStars()}・熟練度 ${S.proficiency}・食材 ${S.ingredients.length} 份・${tableCount()} 桌`));
  const menuBtn=el('button','','📖 菜單');menuBtn.onclick=openMenu;strip.append(menuBtn);
  wrap.append(strip);
- const vt=el('div','visitTables');
- for(let i=0;i<4;i++){const cell=el('div','visitCell');cell.append(makeTableScene(i,null));vt.append(cell)}
+ const vt=el('div','visitTables n'+tableCount());
+ for(let i=0;i<tableCount();i++){const cell=el('div','visitCell'+(i>=6?' privateCell':''));cell.append(makeTableScene(i,null));vt.append(cell)}
  wrap.append(vt);renderParty();
- dialogue('地下城食堂','還沒收集食材，還不能開店。\n先去橡木酒館招募夥伴、深入地下城收集食材，回來就能開店經營囉！',
+ dialogue('地下城食堂','還沒收集食材，還不能開店。\n先去橡木酒館招募夥伴、深入地下城收集食材，回來就能開店經營囉！\n'+festivalBannerText(),
   [['🍺 去橡木酒館招募',()=>tavern('老闆娘：歡迎光臨橡木酒館！今天有幾位冒險者在找隊伍喔。')],
    ['📖 看菜單',openMenu,true],
+   ['♥ 熟客名單',()=>openGuestBook(restaurantVisit),true],
+   ['🛠 裝潢升級',()=>openDecor(restaurantVisit),true],
    ['🔥 後院合成台（失敗裝備消失）',()=>openSynthesis('yard'),true],
    ['🗺 回地圖',()=>startMap(),true]]);
  checkpoint({name:'restaurantVisit'});
@@ -3202,10 +3593,13 @@ function restaurant(){
  clearPanelOverlay();
  S.scene='restaurant';
  cookStage('restaurant','🍽 地下城食堂',S.ingredients,S.ingredients.length);
- const info=`今日食材 ${S.ingredients.length} 份（隔天會壞掉，要今天用掉）：${ingredientSummary()}。\n聲望 ${repStars()} ${S.reputation.toFixed(2)}/5・料理熟練度 ${S.proficiency}・已解鎖食譜 ${S.recipes.length} 道。\n開店先設定今日菜單，客人只點菜單上做得出來的料理，不用怕被點到做不出來的。`;
+ const nx=nextUnlock();
+ const info=`今日食材 ${S.ingredients.length} 份（隔天會壞掉，要今天用掉）：${ingredientSummary()}。\n聲望 ${repStars()} ${S.reputation.toFixed(2)}/5・料理熟練度 ${S.proficiency}・已解鎖食譜 ${S.recipes.length} 道・目前 ${tableCount()} 桌${nx?`（聲望 ${nx.rep.toFixed(1)} 解鎖${nx.label}）`:'（桌子與包廂全解鎖）'}。\n${festivalBannerText()}\n開店先設定今日菜單，客人只點菜單上做得出來的料理，不用怕被點到做不出來的。`;
  sellEatChoice(info,openMenuSetup,eatDish);
  const row=el('div','btnrow');
  const menuBtn=el('button','secondary','📖 看菜單');menuBtn.onclick=openMenu;row.append(menuBtn);
+ const guestBtn=el('button','secondary','♥ 熟客名單');guestBtn.onclick=()=>openGuestBook(restaurant);row.append(guestBtn);
+ const decorBtn=el('button','secondary','🛠 裝潢升級');decorBtn.onclick=()=>openDecor(restaurant);row.append(decorBtn);
  const syn=el('button','secondary',`🔥 後院合成台（背包 ${bagUsed()}/${BAG_CAP}，失敗裝備消失）`);
  syn.onclick=()=>openSynthesis('yard');row.append(syn);$('bottom').append(row);
  checkpoint({name:'restaurant'});
@@ -3257,14 +3651,32 @@ function repWrapEl(){
   :S.reputation>=4
    ?'已達聲望 4.0：客人上限 +1。聲望到 5.0 再 +1（8 位）。特製餐點才會增加聲望。'
    :'聲望到 4.0：客人上限 +1（7 位）；到 5.0：再 +1（8 位）。特製餐點（加罕見食材）才會增加聲望，一般餐點只得金錢。'));
+ const nx=nextUnlock();
+ const unlocked=TABLE_UNLOCKS.filter(u=>S.reputation>=u.rep).map(u=>`${u.icon}${u.label}`);
+ if(nx){
+  const prev=TABLE_UNLOCKS.filter(u=>u.rep<nx.rep).pop();
+  const from=prev?prev.rep:3.0;
+  const pct=Math.max(0,Math.min(100,(S.reputation-from)/(nx.rep-from)*100));
+  wrap.append(el('div','repLine',
+   `桌子解鎖：目前 ${tableCount()} 桌${unlocked.length?`（已解鎖 ${unlocked.join('、')}）`:''}・下一解鎖 ${nx.icon}${nx.label}（聲望 ${nx.rep.toFixed(1)}，還差 ${(nx.rep-S.reputation).toFixed(2)}）${nx.label==='包廂'?'，包廂客人付 +50%':''}`));
+  const ubar=el('div','unlockBar'),ufill=el('i');
+  ufill.style.width=pct+'%';ubar.append(ufill);wrap.append(ubar);
+ }else{
+  wrap.append(el('div','repLine',`桌子解鎖：目前 ${tableCount()} 桌（已解鎖 ${unlocked.join('、')}），包廂客人付 +50%。`));
+ }
  return wrap;
 }
-function menuCandidates(){return [...RECIPES.filter(r=>S.recipes.includes(r.name)),SOUP_RECIPE]}
+function menuCandidates(){
+ const fest=festivalOf(S.day);
+ return [...RECIPES.filter(r=>S.recipes.includes(r.name)),
+  ...(fest?[festivalRecipe(fest)]:[]),SOUP_RECIPE];
+}
 function rareIngredients(){return S.ingredients.filter(i=>i.value>=55).sort((a,b)=>a.value-b.value)}
 function maxServings(recipe,pool){
  if(recipe.soup)return Infinity;
  pool=pool||S.ingredients;
  let n=Math.floor(pool.length/2);
+ if(recipe.needs)recipe.needs.forEach(name=>{n=Math.min(n,pool.filter(x=>x.name===name).length)});
  if(recipe.main)n=Math.min(n,pool.filter(x=>x.name===recipe.main).length);
  if(recipe.needsRare)n=Math.min(n,pool.filter(x=>x.value>=55).length);
  return n;
@@ -3308,6 +3720,11 @@ function renderMenuSetup(){
  const keepScroll=oldPanel?oldPanel.scrollTop:0;
  const panel=panelShell('🍽 設定今日菜單');
  panel.append(repWrapEl());
+ panel.append(el('div','festBanner',festivalBannerText()));
+ const mgmtRow=el('div','btnrow');
+ const gBtn=el('button','secondary','♥ 熟客名單');gBtn.onclick=()=>openGuestBook(renderMenuSetup);
+ const dBtn=el('button','secondary','🛠 裝潢升級');dBtn.onclick=()=>openDecor(renderMenuSetup);
+ mgmtRow.append(gBtn,dBtn);panel.append(mgmtRow);
  const rares=rareIngredients();
  const assignedTo=new Map();
  Object.entries(MENU.specialItems).forEach(([name,items])=>items.forEach(x=>assignedTo.set(x,name)));
@@ -3323,6 +3740,7 @@ function renderMenuSetup(){
   const card=el('div','menuCard'+(makeable?' selectable':' unmakeable')+(picked?' picked':''));
   card.append(img(r.img));
   if(picked)card.append(el('div','pickBadge','✓ 今日菜單'));
+  if(r.festival)card.append(el('div','festBadge',`${FESTIVAL_INFO[r.festival].icon} 節日限定`));
   if(sp>0)card.append(el('div','specialBadge',`✨ 特製 ×${sp}`));
   card.append(el('div','mName',r.name),
    el('div','mSub',r.soup?`${r.base} G\n保底常駐・不需食材`
@@ -3435,11 +3853,15 @@ function confirmMenuAndOpen(){
  MENU=null;clearPanelOverlay();openShop();
 }
 function openShop(){
+ ensureRestaurantData();
  S.scene='shop';
- R={tables:[null,null,null,null],seated:0,served:0,left:0,income:0,expGained:0,
+ const fest=festivalOf(S.day),nx=nextUnlock();
+ R={tables:Array(tableCount()).fill(null),seated:0,served:0,left:0,income:0,expGained:0,tips:0,
   repStart:S.reputation,repGained:0,specialServed:0,rareServed:false,selected:-1,busy:false,
-  guestCap:repGuests(),msg:'開店囉！客人只點今日菜單上的料理，點桌子或訂單泡泡就跳出上菜按鈕。'};
- for(let i=0;i<4;i++)seatGuest(i);
+  friendQueue:[],friendExtra:false,newFaces:0,leveledUp:[],
+  guestCap:repGuests(),
+  msg:`開店囉！${fest?`今天是${FESTIVAL_INFO[fest].name}，限定料理與裝飾登場！`:''}客人只點今日菜單上的料理，點桌子或訂單泡泡就跳出上菜按鈕。${nx?`聲望 ${nx.rep.toFixed(1)} 解鎖${nx.label}。`:''}`};
+ for(let i=0;i<R.tables.length;i++)seatGuest(i);
  renderShop();
 }
 // 已入座客人預留的食材 + 特製專用罕見食材，不給其他客人用掉（保證點了就做得出來）
@@ -3458,6 +3880,15 @@ function pickIngredients(recipe,pool){ // 挑要消耗的食材：優先用價�
  if(recipe.soup)return [];
  if(pool.length<2)return null;
  const sorted=[...pool].sort((a,b)=>a.value-b.value);
+ if(recipe.needs){
+  const picked=[];
+  for(const name of recipe.needs){
+   const it=sorted.find(x=>x.name===name&&!picked.includes(x));
+   if(!it)return null;
+   picked.push(it);
+  }
+  return picked;
+ }
  if(recipe.main){
   const main=sorted.find(x=>x.name===recipe.main);
   if(!main)return null;
@@ -3474,6 +3905,17 @@ function pickSpecial(entry){ // 特製份：指定的罕見食材一定要下鍋
  const item=entry.specialItems[specialReservedCount(entry)];if(!item)return null;
  const pool=reservedPool(item),r=entry.recipe;
  const sorted=[...pool].sort((a,b)=>a.value-b.value);
+ if(r.needs){ // 節日限定：兩種限定食材都要，罕見食材須是其中一種才做得成特製
+  if(!r.needs.includes(item.name))return null;
+  const picked=[item];
+  for(const name of r.needs){
+   if(name===item.name&&picked.length===1&&r.needs.filter(x=>x===name).length===1)continue;
+   const it=sorted.find(x=>x.name===name&&!picked.includes(x));
+   if(!it)return null;
+   picked.push(it);
+  }
+  return picked.length===2?picked:null;
+ }
  if(r.main&&item.name!==r.main){
   const main=sorted.find(x=>x.name===r.main);
   return main?[main,item]:null;
@@ -3489,29 +3931,59 @@ function servingsLeft(entry){ // 今日菜單剩餘份數（扣掉已入座預�
  // 特製份用專用罕見食材，還能再多做
  return n+(pickSpecial(entry)?Math.max(0,entry.specialLeft-specialReservedCount(entry)):0);
 }
+function chooseRegular(i){
+ // 熟客優先回訪：滿意越高、來訪越多越常來；包廂偏好熟面孔以上與豪氣客人
+ const seatedIds=new Set(R.tables.filter(Boolean).map(g=>g.regularId));
+ const pool=REGULARS.filter(r=>!seatedIds.has(r.id));
+ if(!pool.length)return REGULARS[rnd(0,REGULARS.length-1)];
+ const weighted=[];
+ pool.forEach(r=>{
+  const rec=regularRecord(r.id),lv=regularLevel(rec);
+  let w=10+Math.min(30,rec.sat/3)+Math.min(12,rec.visits*2)+(lv>=2?14:0);
+  if(i>=6)w*= (lv>=1||r.tipRate>=.12)?3:.45;
+  for(let k=0;k<Math.max(1,Math.round(w));k++)weighted.push(r);
+ });
+ return weighted[rnd(0,weighted.length-1)];
+}
 function seatGuest(i){
- if(R.seated>=R.guestCap){R.tables[i]=null;return}
+ const friendSeat=R.friendQueue&&R.friendQueue.length>0;
+ if(R.seated>=R.guestCap&&!(friendSeat&&!R.friendExtra)){R.tables[i]=null;return}
  const avail=(S.todayMenu||[]).map(entry=>{
   const canSpecial=entry.specialLeft>specialReservedCount(entry)&&!!pickSpecial(entry);
   const sel=canSpecial?null:pickIngredients(entry.recipe,reservedPool());
   return {entry,canSpecial,sel};
  }).filter(x=>x.canSpecial||x.sel);
- if(!avail.length){R.tables[i]=null;return} // 菜單全售完：後續客人不再進來，不扣分不生氣
+ if(!avail.length){R.tables[i]=null;if(friendSeat)R.friendQueue=[];return} // 菜單全售完：後續客人不再進來，不扣分不生氣
+ let reg,broughtBy='';
+ if(friendSeat){
+  const q=R.friendQueue.shift();
+  reg=regularById(q.id)||chooseRegular(i);broughtBy=q.byName||'';
+  if(R.seated>=R.guestCap)R.friendExtra=true; // 常客帶朋友：今天多接待這一位
+ }else reg=chooseRegular(i);
+ const rec=regularRecord(reg.id);
  const weighted=[];
- avail.forEach(x=>{const w=x.canSpecial?3:(x.entry.recipe.needsRare?2:1);
-  for(let k=0;k<w;k++)weighted.push(x)});
+ avail.forEach(x=>{
+  let w=x.canSpecial?3:(x.entry.recipe.needsRare?2:1);
+  if(x.entry.recipe.name===reg.fav)w*=4; // 最愛料理優先點
+  if(x.entry.recipe.festival)w*=3; // 節日限定大家都想嚐
+  if(x.canSpecial&&rec.lastSpecial)w*=3; // 記得上次的特製，還想再吃
+  for(let k=0;k<Math.max(1,Math.round(w));k++)weighted.push(x);
+ });
  const chosen=weighted[rnd(0,weighted.length-1)];
  const entry=chosen.entry,recipe=entry.recipe;
  const special=chosen.canSpecial;
  const reserved=special?pickSpecial(entry):chosen.sel;
  const specialItem=special?reserved.find(x=>entry.specialItems.includes(x)):null;
- const guest={name:GUEST_NAMES[rnd(0,GUEST_NAMES.length-1)],
-  sprite:GUEST_SPRITES[rnd(0,3)],hue:GUEST_HUES[rnd(0,GUEST_HUES.length-1)],
+ const guest={regularId:reg.id,name:reg.name,sprite:reg.sprite,hue:reg.hue,
+  personality:reg.personality,fav:reg.fav,isFav:recipe.name===reg.fav,
+  levelBefore:regularLevel(rec),visitsBefore:rec.visits,
+  rememberedSpecial:!!rec.lastSpecial,broughtBy,private:i>=6,
   recipe,entry,special,specialItem,reserved,budget:.95+Math.random()*.3};
  const ingValue=reserved.reduce((a,x)=>a+x.value,0);
  const repMult=1+(S.reputation-3)*.08;
  guest.pay=recipe.soup?25
   :Math.max(10,Math.round((recipe.base+ingValue)*guest.budget*repMult/5)*5);
+ if(guest.private)guest.pay=Math.round(guest.pay*1.5/5)*5; // 包廂客人付 +50%
  R.seated++;R.tables[i]=guest;
 }
 function openTodayMenu(){ // 開店中看今日菜單與剩餘份數（重用料理美圖卡）
@@ -3539,12 +4011,17 @@ function openTodayMenu(){ // 開店中看今日菜單與剩餘份數（重用料
 // 上菜後料理出現在桌面中央；空桌也看得出桌椅，等下一位客人
 function makeTableScene(i,g){
  const scene=el('div','tableScene');
- scene.append(img('chair_back','chairBack'));
+ if(i>=6){
+  scene.append(img('private_room','privateBg'));
+  scene.append(el('div','privateTag','🛋 包廂'));
+ }
+ const tlv=decorLv('table');
+ if(!tlv)scene.append(img('chair_back','chairBack'));
  if(g){
   const gim=img(g.sprite,'guestImg'+(g.happy?' happy':'')+(g.leaving?' leaving':''),g.hue);
   scene.append(gim);
  }
- scene.append(img('table_set','tableSet'));
+ scene.append(img(tlv?DECOR[0].imgs[tlv-1]:'table_set','tableSet'));
  if(g&&g.dish){
   scene.append(img(g.recipe.img||'dish_stew','dishOnTable'));
  }
@@ -3553,12 +4030,15 @@ function makeTableScene(i,g){
   const bubble=el('div','orderBubble');
   if(g.happy)bubble.append(el('span','',g.special?'✨ 好滿足！':'😊 好好吃！'),
    el('span','pay',`+${g.paid} G`));
-  else{bubble.append(img(g.recipe.img||'dish_stew'),el('span','',g.recipe.name));
+  else{bubble.append(img(g.recipe.img||'dish_stew'),el('span','dishName',g.recipe.name));
    if(g.special)bubble.append(el('span','spTag','✨特製'));
+   if(g.recipe.festival)bubble.append(el('span','festTag','🎉限定'));
+   else if(g.isFav)bubble.append(el('span','favTag','♥最愛'));
+   else if(g.levelBefore>=2)bubble.append(el('span','favTag','♥常客'));
    bubble.append(el('span','pay',`${g.pay} G`))}
-  scene.append(bubble,el('div','guestName',`${i+1} 號桌・${g.name}`));
+  scene.append(bubble,el('div','guestName',`${tableLabel(i)}・${g.name}`));
  }else{
-  scene.append(el('div','guestName emptyName',`${i+1} 號桌・空桌`));
+  scene.append(el('div','guestName emptyName',`${tableLabel(i)}・空桌`));
  }
  return scene;
 }
@@ -3566,6 +4046,11 @@ function makeTableScene(i,g){
 function openMenu(){
  const panel=panelShell('📖 地下城食堂・菜單');
  panel.append(repWrapEl());
+ panel.append(el('div','festBanner',festivalBannerText()));
+ const mgmtRow=el('div','btnrow');
+ const gBtn=el('button','secondary','♥ 熟客名單');gBtn.onclick=()=>openGuestBook(openMenu);
+ const dBtn=el('button','secondary','🛠 裝潢升級');dBtn.onclick=()=>openDecor(openMenu);
+ mgmtRow.append(gBtn,dBtn);panel.append(mgmtRow);
  panel.append(el('div','bagCap',`料理熟練度 ${S.proficiency}・食材 ${S.ingredients.length} 份：${ingredientSummary()}`));
  const grid=el('div','menuGrid');
  RECIPES.forEach(r=>{
@@ -3579,6 +4064,15 @@ function openMenu(){
  sub.append(img('dish_village'),el('div','mName','村莊蔬菜湯'),
   el('div','mSub','保底常駐 25 G\n不需食材，可上今日菜單'));
  grid.append(sub);
+ FESTIVAL_RECIPES.forEach(r=>{
+  const active=festivalOf(S.day)===r.festival;
+  const card=el('div','menuCard'+(active?' picked':' locked'));
+  card.append(img(r.img));
+  card.append(el('div','festBadge',`${FESTIVAL_INFO[r.festival].icon} 節日限定`));
+  card.append(el('div','mName',r.name),
+   el('div','mSub',`${r.base} G 起\n${r.desc}\n${active?'今天供應中！':r.festival==='harvest'?'第 3-4 天供應（10 天循環）':'第 8-9 天供應（10 天循環）'}`));
+  grid.append(card);
+ });
  panel.append(grid);
  checkpoint(panelView('menu'));
 }
@@ -3591,24 +4085,26 @@ function shopToast(text){ // 點了必有回饋：舞台上跳提示，不重繪
 function renderShop(){
  const st=setStage('restaurant_dining');st.classList.add('diningStage');
  const wrap=el('div','shopWrap');st.append(wrap);
+ wrap.append(diningSceneEl(wrap));
  // 細資訊條：營業狀態＋收入/聲望/接待/食材壓成一條，詳細菜單點開才看，不擋用餐區
  const strip=el('div','shopStrip');
- strip.append(el('span','stripTitle',R.closed?'🌙 打烊了':'🏮 營業中'),
+ const fest=festivalOf(S.day);
+ strip.append(el('span','stripTitle',R.closed?'🌙 打烊了':'🏮 營業中'+(fest?`・${FESTIVAL_INFO[fest].icon}${FESTIVAL_INFO[fest].name}`:'')),
   el('span','stripStats',`收入 ${R.income} G・聲望 ${repStars()}・接待 ${R.served+R.left}/${R.guestCap}・食材 ${S.ingredients.length} 份`));
  const menuBtn=el('button','','📖 今日菜單');menuBtn.onclick=openTodayMenu;strip.append(menuBtn);
  wrap.append(strip);
- // 固定 2x2 格線：客人進出只換客人圖，空桌留在原位置原大小，絕不移位
- const grid=el('div','tables');
+ // 固定格線：客人進出只換客人圖，空桌留在原位置原大小，絕不移位
+ const grid=el('div','tables n'+R.tables.length);
  R.tables.forEach((g,i)=>{
-  const card=el('button','tableCard'+(R.selected===i?' selected':'')+(g?'':' empty'));
-  card.setAttribute('aria-label',`${i+1} 號桌`+(g?`・${g.name}，點了上菜`:'・空桌'));
+  const card=el('button','tableCard'+(i>=6?' privateCard':'')+(R.selected===i?' selected':'')+(g?'':' empty'));
+  card.setAttribute('aria-label',tableLabel(i)+(g?`・${g.name}，點了上菜`:'・空桌'));
   // 永遠可點、永遠有回饋：有客人→彈出上菜按鈕；空桌/用餐中/打烊→音效＋提示，不許按了沒反應
   card.append(makeTableScene(i,g));
   card.onclick=()=>{
    sfx('click');
    if(R.closed){shopToast('🌙 打烊了，明天再開店');return}
    if(R.busy){shopToast('🍽 客人用餐中，稍等一下');return}
-   if(!g){shopToast(`${i+1} 號桌是空桌，等下一位客人`);return}
+   if(!g){shopToast(`${tableLabel(i)}是空桌，等下一位客人`);return}
    if(g.happy){shopToast(`${g.name} 吃得很滿足 ♥`);return}
    R.selected=i;renderShop();
   };
@@ -3620,7 +4116,7 @@ function renderShop(){
   const g=R.tables[R.selected];
   const bar=el('div','serveBar');
   const serve=el('button','serveMain',
-   `🍽 下鍋上菜・${R.selected+1} 號桌「${g.recipe.name}」${g.special?'✨特製':''}（+${g.pay} G）`);
+   `🍽 下鍋上菜・${tableLabel(R.selected)}「${g.recipe.name}」${g.special?'✨特製':''}（+${g.pay} G）`);
   serve.onclick=()=>{sfx('click');serveGuest(R.selected)};
   const cancel=el('button','secondary serveCancel','✕');
   cancel.setAttribute('aria-label','取消選取');
@@ -3637,13 +4133,22 @@ function renderShop(){
   say('營業中',R.msg);
  }else if(R.selected>=0&&R.tables[R.selected]){
   const g=R.tables[R.selected];
-  say(`${R.selected+1} 號桌・${g.name}`,
-   `想吃「${g.recipe.name}」${g.special?`✨特製（罕見食材【${g.specialItem.rarity}】${g.specialItem.name}，吃到聲望上升）`:''}，願付 ${g.pay} G。${g.recipe.soup?'用村莊蔬菜現煮，不消耗食材。':`消耗：${g.reserved.map(x=>`【${x.rarity}】${x.name}`).join('＋')}。`}按上面大按鈕下鍋上菜。`);
+  const reg=regularById(g.regularId);
+  const hello=g.broughtBy?`${g.broughtBy}帶我來的！${reg?reg.lines.first:''}`
+   :g.visitsBefore===0?(reg?reg.lines.first:'')
+   :(reg?reg.lines.back:'');
+  say(`${tableLabel(R.selected)}・${g.name}${g.levelBefore?` ${regularHearts(regularRecord(g.regularId))}${REG_LEVELS[g.levelBefore].name}`:''}`,
+   `「${hello}」\n${g.personality}・最愛「${g.fav}」${g.isFav?'（今天點的就是最愛♥）':''}${g.rememberedSpecial&&g.special?'・記得上次的特製，今天又點了✨':''}\n想吃「${g.recipe.name}」${g.recipe.festival?'🎉節日限定・':''}${g.special?`✨特製（罕見食材【${g.specialItem.rarity}】${g.specialItem.name}，吃到聲望上升）`:''}，願付 ${g.pay} G${g.private?'（包廂 +50%）':''}。${g.recipe.soup?'用村莊蔬菜現煮，不消耗食材。':`消耗：${g.reserved.map(x=>`【${x.rarity}】${x.name}`).join('＋')}。`}按上面大按鈕下鍋上菜。`);
  }else{
   say('營業中',R.msg+(seated?' 點桌子或訂單泡泡就跳出上菜按鈕。':''));
   const row=el('div','btnrow');
   const close=el('button','',seated?`🌙 打烊結算（還有 ${seated} 位客人未上菜，不扣聲望）`:'🌙 打烊結算');
-  close.onclick=()=>{sfx('click');closeShop()};row.append(close);b.append(row);
+  close.onclick=()=>{sfx('click');closeShop()};row.append(close);
+  const gBtn=el('button','secondary','♥ 熟客名單');
+  gBtn.onclick=()=>openGuestBook(renderShop);row.append(gBtn);
+  const dBtn=el('button','secondary','🛠 裝潢升級');
+  dBtn.onclick=()=>openDecor(renderShop);row.append(dBtn);
+  b.append(row);
  }
  if(!R.busy&&!R.closed)checkpoint({name:'shop'});
 }
@@ -3663,10 +4168,36 @@ async function serveGuest(i){ // 上菜接既有下鍋＋料理揭曉演出，�
   g.entry.specialLeft=Math.max(0,g.entry.specialLeft-1);
   g.entry.specialItems=g.entry.specialItems.filter(x=>x!==g.specialItem);
   const before=S.reputation;
-  S.reputation=Math.min(5,S.reputation+(REP_BY_RARITY[g.specialItem.rarity]||0.25));
+  const repBase=(REP_BY_RARITY[g.specialItem.rarity]||0.25)*(1+decorBonuses().rep);
+  S.reputation=Math.min(5,S.reputation+repBase);
   repGain=Math.round((S.reputation-before)*100)/100;R.repGained+=repGain;R.specialServed++;
  }
- S.gold+=g.pay;R.income+=g.pay;R.served++;
+ // 熟客滿意：基本 + 特製/最愛/節日限定/包廂/裝潢加成；熟面孔以上給小費
+ const reg=regularById(g.regularId),rec=regularRecord(g.regularId),bonuses=decorBonuses();
+ const satGain=10+(g.special?8:0)+(g.isFav?8:0)+(g.recipe.festival?6:0)+(g.private?4:0)+bonuses.sat;
+ const lvBefore=regularLevel(rec);
+ rec.visits++;rec.sat+=satGain;rec.lastDish=g.recipe.name;
+ rec.lastSpecial=!!g.special;rec.lastDay=S.day;
+ const lvAfter=regularLevel(rec);
+ const tip=lvAfter>=1?Math.max(1,Math.round(g.pay*((reg?reg.tipRate:.08)+bonuses.tip+(g.special?.03:0)))):0;
+ rec.tips+=tip;R.tips=(R.tips||0)+tip;
+ g.tip=tip;g.satGain=satGain;g.lvAfter=lvAfter;g.leveled=lvAfter>lvBefore;
+ if(g.visitsBefore===0)R.newFaces=(R.newFaces||0)+1;
+ if(g.leveled)(R.leveledUp=R.leveledUp||[]).push(`${g.name} 成為${REG_LEVELS[lvAfter].name}`);
+ // 常客帶朋友：成為常客後，今天會帶一位朋友一起來（多接待一位）
+ g.friendNote='';
+ if(lvAfter>=2&&!g.broughtBy&&!(R.friendQueue||[]).length&&!R.friendBroughtToday){
+  const seatedIds=new Set(R.tables.filter(Boolean).map(x=>x.regularId));
+  const cands=REGULARS.filter(r=>r.id!==g.regularId&&!seatedIds.has(r.id))
+   .sort((a,b)=>regularRecord(a.id).visits-regularRecord(b.id).visits);
+  if(cands.length){
+   const friend=cands[rnd(0,Math.min(2,cands.length-1))];
+   (R.friendQueue=R.friendQueue||[]).push({id:friend.id,byName:g.name});
+   R.friendBroughtToday=true;rec.friends++;
+   g.friendNote=`${reg?reg.lines.friend:''}（${friend.name} 等一下就到！）`;
+  }
+ }
+ S.gold+=g.pay+tip;R.income+=g.pay+tip;R.served++;
  if(!g.recipe.soup)S.proficiency++;
  const expGain=g.recipe.soup?3:6;
  const bondNote=gainAffinity(1,'餐廳幫忙',h=>
@@ -3677,25 +4208,42 @@ async function serveGuest(i){ // 上菜接既有下鍋＋料理揭曉演出，�
  sfx('serve');setTimeout(()=>{sfx('coin');sfx('happy')},180);
  renderParty();
  dishReveal({dish:g.recipe.name,ings:g.reserved,
-  effectText:`${g.name} 的餐點完成！收入 +${g.pay} G${g.special?`・✨特製滿意度上升，聲望 +${repGain}（現在 ${repStars()} ${S.reputation.toFixed(2)}/5）`:'・一般餐點只得金錢'}\n${expText(expR)}${bondNote?'\n'+bondNote:''}`,
+  effectText:`${g.name} 的餐點完成！收入 +${g.pay} G${tip?`＋小費 ${tip} G`:''}${g.special?`・✨特製滿意度上升，聲望 +${repGain}（現在 ${repStars()} ${S.reputation.toFixed(2)}/5）`:'・一般餐點只得金錢'}\n♥ ${g.name} 滿意 +${satGain}（累計 ${rec.sat}・${REG_LEVELS[lvAfter].name}${g.leveled?'，升級了！':''}）${g.isFav?'・吃到最愛♥':''}${g.recipe.festival?'・節日限定🎉':''}${g.friendNote?'\n'+g.friendNote:''}\n${expText(expR)}${bondNote?'\n'+bondNote:''}`,
   buttonLabel:'🍽 上菜！',
   onDone:async()=>{
-   g.dish=true;g.happy=true;g.paid=g.pay;
-   R.msg=g.special
-    ?`${g.name} 吃到特製「${g.recipe.name}」好滿足！付了 ${g.pay} G，聲望 +${repGain}。`
-    :`${g.name} 吃到「${g.recipe.name}」好開心！付了 ${g.pay} G。`;
+   g.dish=true;g.happy=true;g.paid=g.pay+(g.tip||0);
+   const line=reg?(g.special?reg.lines.special:g.isFav?reg.lines.fav:''):'';
+   R.msg=(g.special
+    ?`${g.name} 吃到特製「${g.recipe.name}」好滿足！付了 ${g.pay} G${g.tip?`＋小費 ${g.tip} G`:''}，聲望 +${repGain}。`
+    :`${g.name} 吃到「${g.recipe.name}」好開心！付了 ${g.pay} G${g.tip?`＋小費 ${g.tip} G`:''}。`)
+    +(line?`「${line}」`:'')
+    +(g.leveled?` ♥ ${g.name} 成為${REG_LEVELS[g.lvAfter].name}了！`:'')
+    +(g.friendNote?` ${g.friendNote}`:'');
    renderShop();
    await sleep(1400);
    g.leaving=true;g.happy=false;renderShop();
    await sleep(560);
    R.tables[i]=null; // 客人離開，桌子空著等下一位
-   R.msg=`${g.name} 吃飽離開了，${i+1} 號桌空出來等下一位客人。`;
+   R.msg=`${g.name} 吃飽離開了，${tableLabel(i)}空出來等下一位客人。`;
    renderShop();
    await sleep(600);
-   seatGuest(i);R.busy=false;
-   if(R.tables[i])R.msg=`新客人入座 ${i+1} 號桌了！點桌子就跳出上菜按鈕。`;
-   else if(R.seated>=R.guestCap)R.msg='今天的客人接待完了，打烊結算吧！';
+   // 聲望達標立刻解鎖新桌/包廂，營業中就能入座
+   let unlockNote='';
+   const wantTables=tableCount();
+   if(wantTables>R.tables.length){
+    const newIdx=[];
+    while(R.tables.length<wantTables){newIdx.push(R.tables.length);R.tables.push(null)}
+    unlockNote=`🎉 聲望達標，解鎖${newIdx.map(x=>TABLE_UNLOCKS[x-4].label).join('、')}！`;
+    sfx('levelup');
+    seatGuest(i);
+    newIdx.forEach(x=>seatGuest(x));
+   }else seatGuest(i);
+   R.busy=false;
+   if(R.tables[i]&&R.tables[i].broughtBy)R.msg=`${R.tables[i].broughtBy}帶朋友${R.tables[i].name}來了，入座${tableLabel(i)}！點桌子就跳出上菜按鈕。`;
+   else if(R.tables[i])R.msg=`新客人${R.tables[i].name}入座${tableLabel(i)}了！點桌子就跳出上菜按鈕。`;
+   else if(R.seated>=R.guestCap&&!(R.friendQueue&&R.friendQueue.length))R.msg='今天的客人接待完了，打烊結算吧！';
    else R.msg=R.tables.some(g=>g&&!g.happy)?'今日菜單的食材都預留給入座客人了，繼續上菜吧！':'今日菜單都售完了，後續客人不會再點，打烊結算吧！';
+   if(unlockNote)R.msg=unlockNote+' '+R.msg;
    renderShop();
    if(S.pendingBondScenes&&S.pendingBondScenes.length)showBondScenes(()=>renderShop());
   }});
@@ -3707,9 +4255,10 @@ function closeShop(){
  let unlock='';
  if(!S.recipes.includes('星塵燉鍋')&&(R.rareServed||S.proficiency>=1)){S.recipes.push('星塵燉鍋');unlock='\n✨ 新食譜解鎖：「星塵燉鍋」！（熟練度／稀有食材解鎖）下次售價更高。'}
  const leftover=S.ingredients.length;
- R.tables=[null,null,null,null];R.selected=-1;R.closed=true;renderShop();S.ingredients=[];
+ R.tables=Array(R.tables.length).fill(null);R.selected=-1;R.closed=true;renderShop();S.ingredients=[];
  renderParty();
- const closeText=`今日深入到 B${S.maxDepth||1}，接待 ${R.served} 位客人（✨特製餐點 ${R.specialServed} 份・一般餐點 ${R.served-R.specialServed} 份）${R.left?`，${R.left} 位沒吃到離開（不扣聲望）`:''}。\n今日收入 ${R.income} G，接待客人經驗值 +${R.expGained||0}（經驗 ${S.exp}/${expNeed(S.party[0].lv)}）。\n聲望 ${repStars()} ${S.reputation.toFixed(2)}/5：${R.repGained>0?`今日 +${Math.round(R.repGained*100)/100}，全部來自 ${R.specialServed} 份特製餐點；一般餐點只得金錢。`:'今日沒有增加（一般餐點只得金錢，特製餐點才加聲望）。'}${unlock}${leftover?`\n剩下 ${leftover} 份食材隔天會壞掉，只能丟掉了。`:''}\n明天再去酒館招募夥伴、深入地下城找寶物和食材吧！`;
+ const nxU=nextUnlock(),festToday=festivalOf(S.day);
+ const closeText=`今日深入到 B${S.maxDepth||1}，接待 ${R.served} 位客人（✨特製餐點 ${R.specialServed} 份・一般餐點 ${R.served-R.specialServed} 份）${R.left?`，${R.left} 位沒吃到離開（不扣聲望）`:''}。${festToday?`今天是${FESTIVAL_INFO[festToday].name}，限定料理大受歡迎！`:''}\n今日收入 ${R.income} G${R.tips?`（含小費 ${R.tips} G）`:''}，接待客人經驗值 +${R.expGained||0}（經驗 ${S.exp}/${expNeed(S.party[0].lv)}）。${R.newFaces?`\n新認識 ${R.newFaces} 位客人，熟客名單更新了。`:''}${R.leveledUp&&R.leveledUp.length?`\n♥ ${R.leveledUp.join('、')}！`:''}\n聲望 ${repStars()} ${S.reputation.toFixed(2)}/5：${R.repGained>0?`今日 +${Math.round(R.repGained*100)/100}，全部來自 ${R.specialServed} 份特製餐點；一般餐點只得金錢。`:'今日沒有增加（一般餐點只得金錢，特製餐點才加聲望）。'}目前 ${tableCount()} 桌${nxU?`，聲望 ${nxU.rep.toFixed(1)} 解鎖${nxU.label}（還差 ${(nxU.rep-S.reputation).toFixed(2)}）`:'，桌子與包廂全解鎖'}。${unlock}${leftover?`\n剩下 ${leftover} 份食材隔天會壞掉，只能丟掉了。`:''}\n明天再去酒館招募夥伴、深入地下城找寶物和食材吧！`;
  dialogue('打烊結算',closeText,
   [[`🌅 第 ${S.day+1} 天：回酒館招募夥伴`,nextDay],
    ['🎉 冒險完成！再玩一次',()=>confirmNewGame(),true]]);
@@ -3813,7 +4362,7 @@ function pendingNote(){
  if(!S.pendingLoot.length)return '';
  const names=S.pendingLoot.map(p=>p.kind==='item'?itemDisplayName(p.item)
   :`${MATERIALS[p.key].name} ×${p.count}`).join('、');
- return `\n⚠ 背包滿了！${names} 暫放在戰利品袋，賣掉或分解裝備騰出空間就會自動收進背包，不會消失。`;
+ return `\n⚠ 背包滿！${names} 暫放戰利品袋，騰出空間自動收進，不會消失。`;
 }
 function applyItemStats(hero,it,sign){
  for(const [k,v] of Object.entries(effStats(it))){
@@ -4871,6 +5420,54 @@ const FR={
 '牆角藏著稀有食材！拿到':'Des ingrédients rares sont cachés dans le coin ! Obtenu :',
 '還有金幣':'et aussi de l’or :','帶回食堂做特製吧':'à rapporter à la cantine pour un spécial',
 '收下，繼續探索':'Prendre et continuer l’exploration','探索':'Exploration','技能成長':'compétence en progression','可用':'utilisable : ',
+
+// v0.9.0 階段3 熟客・裝潢・節日・聲望解鎖
+'阿梅奶奶':'Mamie Mei','巴札老闆':'Patron Bazaar','莉莉安':'Lilian','葛倫鐵匠':'Glenn le forgeron','小茉藥草師':'Jasmine l’herboriste','薇奧拉騎士':'Viola la chevalière','阿菊奶奶':'Mamie Ju','錢多多先生':'M. Qian','吟遊詩人阿飛':'Afei le barde','石頭大叔':'Oncle Pierre','青葉小姐':'Mlle Qingye','羅蘭騎士':'Roland le chevalier',
+'溫柔健談・喜歡慢慢吃':'Douce et bavarde, aime manger lentement','豪氣大方・小費不手軟':'Généreux, pourboires royaux','浪漫愛唱歌・喜歡甜的':'Romantique, chante et aime le sucré','食量大・講話直爽':'Gros appétit, franc-parler','安靜細心・喜歡清爽':'Calme et attentive, aime la fraîcheur','禮貌守時・重視品質':'Polie, ponctuelle, exigeante','愛聊孫子・喜歡甜的':'Parle de son petit-fils, aime le sucré','精打細算・愛嚐鮮':'Calculateur, aime les nouveautés','隨性愛熱鬧':'Libre et festif','沉默寡言・吃飽最重要':'Taciturne, l’important est d’être rassasié','好奇心旺盛':'Très curieuse','嚴肅但心軟':'Sérieux mais tendre',
+'哎呀，新食堂呀。湯要熱熱的，我慢慢吃喔。':'Oh, une nouvelle cantine. La soupe bien chaude, je mangerai lentement.','梨亞，我又來了。今天的湯也拜託妳了。':'Liya, me revoilà. La soupe du jour, s’il te plaît.','就是這個味道！跟我年輕時喝的一模一樣。':'C’est ce goût-là ! Exactement comme dans ma jeunesse.','哎呀，這麼用心，老身都不好意思了。':'Oh là, tant de soin, je suis gênée.','我帶鄰居一起來，她說也要嚐嚐妳的手藝。':'J’ai amené ma voisine, elle veut goûter ta cuisine.',
+'哈哈，好香！老闆娘，把招牌端上來！':'Haha, ça sent bon ! Patronne, le plat signature !','又來啦！這裡的菜，我在商隊裡到處推薦。':'Me revoilà ! Je recommande ta cuisine à toutes les caravanes.','這道就是招牌！多少錢都值得！':'Voilà le plat signature ! Il vaut chaque pièce !','特製！好，這份用心我記下了！':'Un spécial ! Bien, je retiens ce soin !','我帶朋友來捧場，今天這頓算我的！':'J’amène un ami, aujourd’hui c’est pour moi !',
+'我聞到莓果的香氣了……可以點派嗎？':'Je sens les baies… je peux commander une tarte ?','我把妳的食堂寫進新歌裡了喔。':'J’ai mis ta cantine dans ma nouvelle chanson.','甜甜的，像初戀的副歌一樣。':'Sucré, comme le refrain d’un premier amour.','這味道值得我唱一整晚！':'Ce goût mérite que je chante toute la nuit !','我帶朋友來聽我唱歌，順便吃派。':'J’amène une amie écouter mes chansons, et manger de la tarte.',
+'打了一天鐵，餓扁了。要辣的！':'Une journée à la forge, je meurs de faim. Du piquant !','還是這裡的辣鍋對味。':'Ta marmite piquante reste la meilleure.','夠辣！吃完回去敲鐵都有力氣。':'Assez piquant ! De quoi forger toute la soirée.','這特製，火候比我的爐子還講究。':'Ce spécial est plus soigné que ma forge.','帶學徒來見識一下，什麼叫好鍋。':'J’amène mon apprenti voir ce qu’est une vraie marmite.',
+'打擾了……有清爽一點的料理嗎？':'Pardon… vous avez un plat frais ?','今天採藥回來，還是想吃妳做的。':'Après la cueillette, j’avais envie de ta cuisine.','薄荷的香氣好乾淨，心都靜下來了。':'La menthe est si pure, mon cœur s’apaise.','罕見食材的香氣……妳真的很用心。':'Le parfum d’ingrédients rares… tu es si soigneuse.','我朋友也喜歡藥草，帶她一起來。':'Mon amie aime aussi les herbes, je l’amène.',
+'巡邏結束，來用餐。請給我菇排。':'Patrouille terminée. Un steak de champignon, s’il vous plaît.','準時報到。妳的料理從不讓人失望。':'À l’heure, comme toujours. Ta cuisine ne déçoit jamais.','外脆內嫩，火候精準，值得嘉獎。':'Croustillant et tendre, cuisson précise, digne d’éloges.','這份特製，我會向騎士團推薦。':'Je recommanderai ce spécial à l’ordre des chevaliers.','帶同僚一起來，她也該嚐嚐。':'J’amène une collègue, elle doit goûter ça.',
+'我孫子說這裡的布丁好吃，我來試試。':'Mon petit-fils dit que le pudding est délicieux, je viens essayer.','又來吃布丁囉，順便跟妳聊聊天。':'Encore un pudding, et un petit brin de causette.','甜而不膩，回去要跟孫子炫耀。':'Sucré sans être lourd, je vais frimer devant mon petit-fils.','哎呀，這麼貴重的食材給我吃……':'Oh là, des ingrédients si précieux pour moi…','帶老鄰居來，她也愛吃甜。':'J’amène ma vieille voisine, elle aime le sucré aussi.',
+'聽說蟹肉燉飯不錯，價格合理嗎？':'On dit que le risotto au crabe est bon, le prix est raisonnable ?','算過了，還是妳這裡最划算。':'J’ai calculé : c’est ici le meilleur rapport.','蟹肉鮮甜，這錢花得值。':'Crabe frais et sucré, argent bien dépensé.','特製的成本我算得出來，妳很捨得。':'Je sais ce que coûte un spécial, tu es généreuse.','帶生意夥伴來，邊吃邊談。':'J’amène un partenaire d’affaires, on parlera en mangeant.',
+'走到哪吃到哪，今天就這裡了！':'Je mange où le vent me mène, aujourd’hui c’est ici !','繞了一圈，還是這裡的鍋最熱鬧。':'Après un grand tour, ta marmite reste la plus joyeuse.','辣得我靈感都來了，寫首新歌！':'Si piquant que l’inspiration vient, une nouvelle chanson !','這特製，夠我唱三個村子！':'Ce spécial vaut trois villages de chansons !','帶朋友來，人多吃鍋才熱鬧。':'J’amène un ami, la marmite est meilleure à plusieurs.',
+'……湯，大碗。':'…Soupe, grand bol.','……又來了。老樣子。':'…Me revoilà. Comme d’habitude.','……好喝。':'…Délicieux.','……（默默豎起大拇指）':'…(pouce levé en silence)','……帶朋友來。他話多，別介意。':'…J’amène un ami. Il parle beaucoup, désolé.',
+'紫晶菇真的會發光嗎？我要吃吃看！':'Le champignon améthyste brille vraiment ? Je veux goûter !','上次的菇排太好吃，我又來研究了。':'Le steak de champignon était si bon, je reviens étudier.','口感好奇妙，筆記記下來了！':'Texture étonnante, je note tout !','罕見食材耶！可以告訴我哪裡採的嗎？':'Des ingrédients rares ! Où les cueille-t-on ?','帶朋友來一起研究這道菜。':'J’amène une amie étudier ce plat avec moi.',
+'……布丁一份。不要告訴別人我愛吃甜。':'…Un pudding. Ne dites à personne que j’aime le sucré.','巡邏路過。……布丁還有嗎？':'Je passais en patrouille. …Il reste du pudding ?','（嚴肅地吃完）……再來一份。':'(finit sérieusement) …Encore un.','這份心意，我以騎士之名感謝。':'Pour ce soin, je vous remercie au nom des chevaliers.','帶部下來。她笑我愛吃甜，哼。':'J’amène ma subordonnée. Elle se moque de mon goût sucré,哼.',
+'熟客名單':'Clients habitués','裝潢升級':'Rénovation','新客人':'Nouveau client','熟面孔':'Visage familier','常客':'Habitué','老朋友':'Vieil ami',
+'已認識':'Clients connus : ','位客人。客人吃得滿意會累積滿意度：20 熟面孔、50 常客、90 老朋友。熟面孔以上會給小費，常客會帶朋友一起來，還會記得上次吃到的特製。':' clients. La satisfaction s’accumule : 20 visage familier, 50 habitué, 90 vieil ami. Dès visage familier, pourboire ; les habitués amènent des amis et se souviennent du spécial.',
+'最愛：':'Plat préféré : ','來訪':'Visites : ','次・滿意':' · satisfaction ','再':'encore ','成':'pour devenir ','小費累計':'Pourboires cumulés : ','帶朋友來過':'amis amenés : ','上次：':'Dernière fois : ','還沒吃過':'pas encore mangé','還沒遇見':'Pas encore rencontré','開店接待客人就會認識':'Ouvre le restaurant pour faire connaissance',
+'桌椅':'Tables et chaises','牆飾':'Décoration murale','燈具':'Luminaires','壁爐':'Cheminée',
+'橡木圓桌椅':'Table ronde en chêne','蕾絲桌巾燭台桌':'Table dentelle et candélabre','田園風景畫與花圈':'Paysage et couronne de fleurs','星夜金框畫與常春藤':'Nuit étoilée cadre doré et lierre','暖光紙燈籠串':'Guirlande de lanternes','水晶燭光吊燈':'Lustre en cristal','石砌壁爐與花環':'Cheminée en pierre et guirlande','石砌壁爐・爐火更旺':'Cheminée en pierre, feu plus vif',
+'滿意 +':'Satisfaction +','小費 +':'Pourboire +','特製聲望 +':'Réputation spéciale +','還沒有裝潢加成':'Aucun bonus de décoration','裝潢加成：':'Bonus de décoration : ',
+'用金幣升級食堂，客人滿意、小費與特製聲望都會提高（一般餐點只得金錢、特製才加聲望的規則不變）。':'Améliore la cantine avec de l’or : satisfaction, pourboires et réputation spéciale augmentent (un plat normal ne rapporte que de l’or, seuls les spéciaux augmentent la réputation).',
+'目前金幣':'Or actuel : ','現在：':'Actuel : ','現在：還沒升級':'Actuel : pas encore amélioré','加成：':'Bonus : ','下一級：':'Niveau suivant : ','（圖為下一級）':'(image du niveau suivant)','升級（':'Améliorer (','金幣不足（需要':'Or insuffisant (il faut ','已滿級':'Niveau max',
+'升級成':'amélioré en ','回食堂看看新樣子吧。':'Retourne voir la cantine rénovée.',
+'豐收祭':'Fête des récoltes','雪祭':'Fête de la neige','豐收祭菇莓派':'Tarte champignon-baies des récoltes','雪祭蜂蜜冰晶聖代':'Sundae miel-glace de la fête de la neige',
+'南瓜與麥穗的季節，食堂掛上豐收花環。':'Saison des citrouilles et du blé, guirlande des récoltes à la cantine.','松枝與雪花的季節，食堂掛上雪祭花環。':'Saison des pins et des flocons, guirlande de neige à la cantine.',
+'豐收祭限定：需要紫晶菇＋夜翼莓果':'Spécial récoltes : champignon améthyste + baies aile-de-nuit','雪祭限定：需要冰晶薄荷＋星光蜂蜜':'Spécial neige : menthe glaciale + miel étoilé',
+'今天是':'Aujourd’hui : ','限定料理':'Plat limité ','勾上今日菜單，客人會優先點它，滿意額外 +6。':'Coche-le au menu du jour, les clients le choisiront en priorité, satisfaction +6.',
+'下一個節日：':'Prochaine fête : ','還有':'dans ','先把限定食材記在心裡喔。':'Retiens bien les ingrédients limités.','節日限定':'Limité fête','今天供應中！':'Servi aujourd’hui !','第 3-4 天供應（10 天循環）':'Servi les jours 3-4 (cycle de 10 jours)','第 8-9 天供應（10 天循環）':'Servi les jours 8-9 (cycle de 10 jours)',
+'第 5 桌':'Table 5','第 6 桌':'Table 6','包廂':'Salon privé','號桌':'Table ','空桌':'libre','桌':'tables',
+'桌子解鎖：目前':'Déblocage : actuellement ','已解鎖':'débloqué : ','下一解鎖':'prochain déblocage : ','還差':'il manque ','包廂客人付 +50%':'le salon privé paie +50 %','桌子與包廂全解鎖':'tables et salon privé tous débloqués','解鎖':'débloque ',
+'聲望達標，解鎖':'Réputation atteinte, débloqué : ',
+'帶我來的！':'m’a amené !','今天點的就是最愛♥':'c’est son plat préféré aujourd’hui ♥','記得上次的特製，今天又點了✨':'se souvient du spécial, encore commandé ✨','想吃':'veut manger ','願付':'paiera ','按上面大按鈕下鍋上菜。':'Touche le gros bouton pour servir.',
+'最愛':'préféré','限定':'limité','新客人':'Nouveau client','入座':'s’installe à ','帶朋友':'amène son ami ','來了，入座':' , installé à ',
+'滿意 +':'Satisfaction +','累計':'total ','升級了！':'niveau supérieur !','吃到最愛♥':'plat préféré ♥','節日限定🎉':'limité fête 🎉','等一下就到！':'arrive bientôt !',
+'成為':'devient ','了！':' !','含小費':'dont pourboires ','新認識':'Nouveaux clients connus : ','位客人，熟客名單更新了。':' clients, liste des habitués mise à jour.',
+'限定料理大受歡迎！':'le plat limité a eu un grand succès !','目前':'Actuellement ',
+'熟客會記得最愛與特製，吃得滿意還會給小費、帶朋友來。':'Les habitués se souviennent de leur plat préféré et des spéciaux ; satisfaits, ils donnent des pourboires et amènent des amis.',
+'熟練度':'maîtrise','食材':'ingrédients','份':'portions',
+// v0.9.2 結算精簡・節點拉開
+'守護者倒下':'Gardien vaincu','小Boss倒下':'Mini-boss vaincu','樓梯開了':'escalier ouvert','勝利':'Victoire',
+'專屬裝備':'Équipement exclusif','專屬':'exclusif ','已進背包':'dans le sac','背包滿':'Sac plein',
+'暫放戰利品袋':'en attente dans le sac de butin','騰出空間自動收進，不會消失':'libère de la place, ce sera rangé automatiquement, rien ne disparaît',
+'牆壁裂縫露出隱藏房間':'Une fissure révèle une salle cachée','裡面有寶物':'un trésor dedans',
+'探索開始':'Exploration commencée','打贏守樓梯的小Boss才能下樓':'bats le mini-boss de l’escalier pour descendre','留意牆壁裂縫':'surveille les fissures',
+'樓梯鎖著':'Escalier verrouillé','先打倒守樓梯的':'bats d’abord le gardien de l’escalier : ','才能下樓':'pour descendre',
+'守護者身後有寶箱':'Un coffre derrière le Gardien','好感':'Affinité',
 // 通用
 '第':'Jour ','天':'','。':'. ','！':' !','，':', ','：':' : ','、':', ','・':' · ','「':'« ','」':' »','【':'[','】':']','（':' (','）':')','？':' ?','……':'…',
 };
@@ -4889,7 +5486,7 @@ function walkTranslate(node){
   if(!e.dataset.ariaOrig)e.dataset.ariaOrig=e.getAttribute('aria-label');
   e.setAttribute('aria-label',LANG==='fr'?translateText(e.dataset.ariaOrig):e.dataset.ariaOrig);
  });
- document.title=LANG==='fr'?'Cantine du Donjon v0.8.7':'地下城食堂 v0.8.7';
+ document.title=LANG==='fr'?'Cantine du Donjon v0.9.2':'地下城食堂 v0.9.2';
 }
 let observer=null;
 function setLang(l){
@@ -4953,7 +5550,7 @@ function saveChecksum(str){let h=0x811c9dc5;
  for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}
  return h.toString(16)}
 function packSave(view){
- const payload={app:'dc',ver:1,gameVer:'0.8.5',savedAt:Date.now(),view,
+ const payload={app:'dc',ver:1,gameVer:'0.9.1',savedAt:Date.now(),view,
   data:encGraph({S,B,R,MENU,BAG,SYN,itemUid,LANG,muted})};
  const body=JSON.stringify(payload);
  const fingerprint=saveChecksum(JSON.stringify(payload.view)+'|'+JSON.stringify(payload.data));
@@ -5052,6 +5649,7 @@ function applyPayload(payload,fromMainStored){
  (S.pendingLoot||[]).forEach(p=>bump(p.item));bump(S.item);
  S.chestCallback=null;
  ensureCompanionData(); // 舊存檔補上個性/好感欄位，進度不丟
+ ensureRestaurantData(); // v0.9.0 舊存檔補上熟客/裝潢欄位
  if(S.recipeFragments==null)S.recipeFragments=0;
  if(S.runEventOffset===undefined)S.runEventOffset=null;
  if(S.runTrapParity==null)S.runTrapParity=0;
@@ -5109,8 +5707,8 @@ function restoreView(view){
     else depthChoice('繼續探索。');break;
    case 'bossWin':{
     S.scene='battle';S.active=-1;drawBattle();
-    const back=()=>returnFloor(view.msg+'\n回到探索地圖，往下樓梯就在前面。');
-    dialogue('戰鬥勝利！',view.msg+'\n守護者身後有寶箱！',[
+    const back=()=>returnFloor(view.msg);
+    dialogue('戰鬥勝利！',view.msg+'\n🎁 守護者身後有寶箱！',[
      ['✨ 前往寶箱',()=>chestScene(back)],
      ['🍲 先營火料理回復',()=>cookScene(()=>chestScene(back),'吃飽了，前往寶箱'),true,S.ingredients.length<1],
     ]);break}
@@ -5145,6 +5743,8 @@ function restoreView(view){
     else if(view.panel==='menuSetup')renderMenuSetup();
     else if(view.panel==='menu')openMenu();
     else if(view.panel==='todayMenu')openTodayMenu();
+    else if(view.panel==='guestbook')openGuestBook();
+    else if(view.panel==='decor')openDecor();
     break;
    case 'floor':default:
     if(S.floor){S.floor.locked=false;S.floor.moving=false;S.scene='dungeon';
@@ -5164,7 +5764,7 @@ function viewLabel(view){
   event:'隨機事件中',trap:'陷阱前',puzzle:'謎題前',gate:'小Boss前',hidden:'隱藏房間前',
   chest:'寶箱前',chestOpen:'寶箱前',town:'回鎮上',restaurantVisit:'食堂裡',restaurant:'食堂裡',
   shop:'餐廳營業中',closed:'打烊結算',eatDone:'食堂裡'}[view.name];
- if(view.name==='panel')return view.panel==='menuSetup'?'設定今日菜單中':viewLabel(view.under);
+ if(view.name==='panel')return view.panel==='menuSetup'?'設定今日菜單中':view.panel==='guestbook'?'熟客名單':view.panel==='decor'?'裝潢升級':viewLabel(view.under);
  return base||'';
 }
 function saveInfoText(payload){
@@ -5179,7 +5779,7 @@ function showContinue(payload,backupPayload,note,fromMainStored){
  clearPanelOverlay();
  S.scene='intro';const st=setStage('overworld');
  const ov=el('div','overlay');
- ov.append(el('div','title','地下城食堂'),el('div','subtitle','招募夥伴・深入地下城・開餐館經營'),el('div','subtitle','v0.8.7'));
+ ov.append(el('div','title','地下城食堂'),el('div','subtitle','招募夥伴・深入地下城・開餐館經營'),el('div','subtitle','v0.9.2'));
  st.append(ov);renderParty();
  const buttons=[['▶ 繼續遊戲',()=>restoreView(payload.view)]];
  if(backupPayload)buttons.push(['↩ 回復備份存檔',()=>restoreBackup(backupPayload),true]);
