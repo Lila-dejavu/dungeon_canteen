@@ -808,6 +808,20 @@ const FR={
 '小Boss戰':'Combat de mini-boss','回食堂':'Retour à la cantine',
 '粗布鎧甲':'Armure de toile','小徽章':'Petit emblème',
 '：空':' : Vide','全部':'Tous','限職業：':'Classes : ','隊伍 ':'Équipe ',' 人':' pers.',
+// v1.4.0 新增系統詞條
+'★ 今日懸賞':'★ Commande','★懸賞':'★ Commande','★ 主廚特餐':'★ Plat signature',
+'★ 開始試作今日特餐（消耗 2 份食材）':'★ Créer le plat signature (2 ingrédients)',
+'請再選 ':'Choisis encore ',' 份食材':' ingrédient(s)','點選加入試作':'Touche pour choisir','✓ 已選取':'✓ Sélectionné',
+'B1 起點':'Départ B1','檢查點 ':'Palier ','上次最深 ':'Dernier étage ',
+'↓ 從 ':'↓ Explorer dès ',' 開始探索':'',
+'3♥起觸發羈絆追擊/援護':'3♥+ : combo / soutien en combat',
+'主廚特調・':'Spécial du chef · ','今日試作限定（':'Création du jour (','）・售價 +40%・聲望 +0.30':') · prix +40 % · réputation +0,30',
+'↻ 重複上回合':'↻ Répéter le tour','⚡ 速刷普攻':'⚡ Attaque auto',
+'⚡ 速刷（Boss戰停用）':'⚡ Auto (Boss)','⚡ 速刷（隊員殘血停用）':'⚡ Auto (PV bas)',
+'★ 主廚招牌試作（每日 1 次）':'★ Essai du plat signature (1 fois/jour)',
+'★ 主廚招牌試作':'★ Essai plat signature','★ 今日招牌已試作':'★ Plat signature prêt',
+'地下城入口・樓層掉落預覽（檢查點 ':'Entrée du donjon · Aperçu des butins (palier ',
+'／最深 ':' / max ','先不進去':'Pas maintenant',
 '存檔✓':'Sauver ✓','存檔':'Sauver','背包':'Sac','圖鑑成就':'Collection','圖鑑':'Collection','成就':'','看':'Voir ','詳情':' détails','集':'Collection','草':'Herbes','辣':'Piment','夜':'Nuit','早':'Matin','甜':'Doux',
 // 通用
 '第':'Jour ','天':'','。':'. ','！':' !','，':', ','：':' : ','、':', ','；':'; ','～':'–','＋':' + ','／':' / ','・':' · ','「':'« ','」':' »','【':'[','】':'] ','（':' (','）':')','？':' ?','……':'…',
@@ -824,11 +838,69 @@ function translateText(t){if(t.trim()==='空')return 'Vide';let out=t;for(const 
   .replace(/portions\s*ingrédients/g,"portions d'ingrédients")
   .replace(/Faiblesse\s*craint/g,'Faiblesse : craint')
   .replace(/\b1 portions\b/g,'1 portion')
+  .replace(/\b1 ingrédients\b/g,'1 ingrédient')
+  .replace(/portions\s*plats/g,'portions, plats')
   .replace(/\s+([.,)])/g,'$1').replace(/([(])\s+/g,'$1').replace(/ {2,}/g,' ').trim()}
+// v1.4.0 結構化雙語模板（新功能＋高頻動態句專用，避免事後字串取代造成混字與單複數錯誤）
+const TPL={
+ dailyOrderBanner:{
+  zh:v=>`★ 今日熟客懸賞：${v.guest}想吃${v.special?'「特製」':''}「${v.dish}」${v.ing?`（主食材：${v.ing}）`:''}｜賞金 +${v.gold} G、聲望 +${v.rep}${v.done?'【✓ 已完成】':''}`,
+  fr:v=>`★ Commande du jour : ${translateText(v.guest)} veut ${v.special?'un Spécial ':''}« ${translateText(v.dish)} »${v.ing?` (ingrédient clé : ${translateText(v.ing)})`:''} | Prime +${v.gold} G, réputation +${v.rep}${v.done?' [✓ Terminé]':''}`
+ },
+ dailyOrderDone:{
+  zh:v=>` ★ 熟客懸賞達成！${v.guest}額外賞金 +${v.gold} G、⭐聲望 +${v.rep}！`,
+  fr:v=>` ★ Commande du jour réussie ! ${translateText(v.guest)} offre +${v.gold} G et ⭐ réputation +${v.rep} !`
+ },
+ floorPreviewTitle:{
+  zh:v=>`地下城入口・樓層掉落預覽（檢查點 B${v.cp}／最深 B${v.last}）`,
+  fr:v=>`Entrée du donjon · Aperçu des butins (palier B${v.cp} / max B${v.last})`
+ },
+ floorDropHint:{
+  zh:v=>`推薦 Lv.${v.lv}｜掉落食材：`,
+  fr:v=>`Niv. conseillé ${v.lv} | Ingrédients : `
+ },
+ battleRepeat:{zh:()=>'↻ 重複上回合',fr:()=>'↻ Répéter le tour'},
+ battleQuick:{zh:()=>'⚡ 速刷普攻',fr:()=>'⚡ Attaque auto'},
+ battleQuickOff:{zh:v=>`⚡ 速刷（${v.reason}）`,fr:v=>`⚡ Auto (${v.reasonFr})`},
+ bondFollowUp:{
+  zh:v=>`♥ 羈絆追擊！${v.ally} 默契補刀，對 ${v.foe} 造成 ${v.dmg} 傷害！`,
+  fr:v=>`♥ Combo d'affinité ! ${translateText(v.ally)} enchaîne sur ${translateText(v.foe)} pour ${v.dmg} dégâts !`
+ },
+ bondRescue:{
+  zh:v=>`♥ 羈絆援護！${v.healer} 立刻照護 ${v.target}，回復 ${v.amt} HP！`,
+  fr:v=>`♥ Soutien d'affinité ! ${translateText(v.healer)} soigne aussitôt ${translateText(v.target)} (+${v.amt} PV) !`
+ },
+ sigBtn:{zh:v=>v.done?'★ 今日招牌已試作':'★ 主廚招牌試作',fr:v=>v.done?'★ Plat signature prêt':'★ Essai plat signature'},
+ sigTitle:{zh:()=>'★ 主廚招牌試作（每日 1 次）',fr:()=>'★ Essai du plat signature (1 fois/jour)'},
+ sigDesc:{
+  zh:()=>'任選 2 份食材研發今日限定「主廚特餐」：售價 +40%、上桌額外聲望 +0.30、立刻獲得料理熟練度 +3。',
+  fr:()=>'Choisis 2 ingrédients pour créer le plat signature du jour : prix +40 %, réputation +0,30 au service, maîtrise culinaire +3 immédiate.'
+ },
+ sigCreated:{
+  zh:v=>`★ 試作成功！「${v.name}」已加入今日限定菜單（售價 ${v.price} G・聲望 +0.30・熟練度 +3）！`,
+  fr:v=>`★ Réussi ! « ${translateText(v.name)} » est ajouté au menu du jour (${v.price} G · réputation +0,30 · maîtrise +3) !`
+ },
+ sigNeedTwo:{zh:()=>'至少需要 2 份食材才能試作主廚特餐。',fr:()=>'Il faut au moins 2 ingrédients pour créer un plat signature.'},
+ sigDoneMsg:{zh:v=>`今日已試作「${v.name}」，明天可以再研發新菜。`,fr:v=>`Plat signature du jour déjà prêt : « ${translateText(v.name)} ». Reviens demain !`},
+};
+function T(key,vars){
+ const entry=TPL[key];if(!entry)return '';
+ const fn=LANG==='fr'?entry.fr:entry.zh;
+ return fn(vars||{});
+}
+function tEl(tag,cls,key,vars){
+ const e=el(tag,cls,T(key,vars));
+ e.dataset.tKey=key;e.dataset.tVars=JSON.stringify(vars||{});
+ return e;
+}
 function walkTranslate(node){
+ document.querySelectorAll('#app [data-t-key]').forEach(e=>{
+  try{e.textContent=T(e.dataset.tKey,JSON.parse(e.dataset.tVars||'{}'))}catch(err){}
+ });
  const w=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);
  const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
  for(const n of nodes){
+  if(n.parentElement&&n.parentElement.closest&&n.parentElement.closest('[data-t-key]'))continue;
   if(!ORIG.has(n))ORIG.set(n,n.nodeValue);
   n.nodeValue=LANG==='fr'?translateText(ORIG.get(n)):ORIG.get(n);
  }

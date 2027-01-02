@@ -232,7 +232,7 @@ function openHeroDetail(hero,opts){
   el('div','hdSub',`Lv.${hero.lv} ${hero.cls}・${def.role}${inParty?'・隊伍中':''}`),
   el('div','hdLine',(tpl&&tpl.line)||''));
  if(pts!=null)info.append(el('div','hdLine',
-  `好感 ${heartsText(hero)} ${pts}/100・今日 +${affinityToday(hero.id)}/12${affinityBonus(hero)?`・攻擊 +${affinityBonus(hero)}`:pts<70?'・70 攻擊+2':''}`));
+  `好感 ${heartsText(hero)} ${pts}/100・今日 +${affinityToday(hero.id)}/12${affinityBonus(hero)?`・攻擊 +${affinityBonus(hero)}`:pts<70?'・70 攻擊+2':''}・3♥起觸發羈絆追擊/援護`));
  if(tr)info.append(el('div','hdLine',`個性「${tr.name}」：${tr.rule}`));
  else if(hero.id!=='liya')info.append(el('div','hdLine','個性：招募後揭曉'));
  box.append(img(hero.sprite,'',hero.hue),info);panel.append(box);

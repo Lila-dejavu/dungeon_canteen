@@ -8,7 +8,7 @@ function startBattle(foesOverride,isBoss,nodeId,opts){
  const mini=!!(opts&&opts.mini);
  const gateFoe=foes[0];
  const weakNote=gateFoe&&gateFoe.weak?`弱點${WEAKNESS[gateFoe.weak].label}（弱點料理可用${gateFoe.dishIng||WEAKNESS[gateFoe.weak].ing}）`:'';
- B={depth:S.depth,boss,mini,nodeId:nodeId!=null?nodeId:null,foes,target:0,turn:0,order:S.party.map((h,i)=>i).sort((a,b)=>S.party[b].spd-S.party[a].spd),actions:[],busy:false,healPick:null,
+ B={depth:S.depth,boss,mini,nodeId:nodeId!=null?nodeId:null,foes,target:0,turn:0,order:S.party.map((h,i)=>i).sort((a,b)=>S.party[b].spd-S.party[a].spd),actions:[],lastRoundActions:null,bondRescueUsed:false,busy:false,healPick:null,
   log:(opts&&opts.weakDish?`弱點料理「${opts.weakDish}」命中！${gateFoe.name} 開場 HP -15%。`:'')
    +(boss?`B${S.depth} 守護者擋住了往下樓梯和寶箱！${weakNote}打倒牠才能下樓！`
      :mini?`B${S.depth} 小Boss「${gateFoe.name}」守著往下樓梯！${weakNote}打倒牠才能下樓！`
@@ -82,6 +82,48 @@ function battlePrompt(){
   const undo=el('button','secondary wide','↩ 重選上一步');
   undo.onclick=()=>{const prev=B.actions.pop();if(prev){const idx=B.order.indexOf(prev.hero);if(idx>=0)B.turn=idx}sfx('click');battlePrompt()};
   grid.append(undo);
+ }else if(B.turn===0){
+  const qRow=el('div','battleQuickRow');
+  if(B.lastRoundActions&&B.lastRoundActions.length){
+   const rep=el('button','secondary',T('battleRepeat'));
+   rep.onclick=()=>{
+    let herbsLeft=S.herbs;
+    const queued=[];
+    for(const idx of B.order){
+     const ally=S.party[idx];if(!ally||ally.hp<=0)continue;
+     const prev=B.lastRoundActions.find(a=>a.hero===idx);
+     if(!prev){queued.push({hero:idx,action:'attack'});continue}
+     if(prev.action==='skill'){
+      const sk=skillOf(ally);
+      if(ally.mp>=sk.mp){
+       if(sk.type==='heal'){
+        const low=S.party.filter(x=>x.hp>0).sort((a,c)=>a.hp/a.maxHp-c.hp/c.maxHp)[0];
+        queued.push({hero:idx,action:'skill',target:S.party.indexOf(low)});
+       }else queued.push({hero:idx,action:'skill'});
+      }else queued.push({hero:idx,action:'attack'});
+     }else if(prev.action==='heal'){
+      if(herbsLeft>0){herbsLeft--;
+       const low=S.party.filter(x=>x.hp>0).sort((a,c)=>a.hp/a.maxHp-c.hp/c.maxHp)[0];
+       queued.push({hero:idx,action:'heal',target:S.party.indexOf(low)});
+      }else queued.push({hero:idx,action:'attack'});
+     }else queued.push({hero:idx,action:prev.action});
+    }
+    B.actions=queued;sfx('click');resolveRound();
+   };
+   qRow.append(rep);
+  }
+  const lowHp=S.party.some(x=>x.hp>0&&x.hp/x.maxHp<0.35);
+  const autoBlocked=B.boss||B.mini||lowHp;
+  const quick=el('button','secondary',autoBlocked
+   ?T('battleQuickOff',{reason:B.boss||B.mini?'Boss戰停用':'隊員殘血停用',reasonFr:B.boss||B.mini?'Boss':'PV bas'})
+   :T('battleQuick'));
+  quick.disabled=autoBlocked;
+  quick.onclick=()=>{
+   B.actions=B.order.filter(idx=>S.party[idx]&&S.party[idx].hp>0).map(idx=>({hero:idx,action:'attack'}));
+   sfx('click');resolveRound();
+  };
+  qRow.append(quick);
+  grid.append(qRow);
  }
  b.append(grid);
  checkpoint({name:'battle'});
@@ -146,6 +188,22 @@ function presentDefend(heroIdx){
 }
 async function resolveRound(){
  B.busy=true;B.healPick=null;S.active=-1;
+ B.lastRoundActions=B.actions.map(a=>({...a}));
+ const bondHearts=h=>h&&h.id!=='liya'?heartsCount((S.affinity&&S.affinity[h.id])||h.affinity||0):0;
+ const tryBondRescue=async(t)=>{
+  if(!t||t.hp<=0||t.hp/t.maxHp>=0.35||B.bondRescueUsed)return;
+  const healer=S.party.find(x=>x!==t&&x.hp>0&&isHealerCls(x.cls)&&bondHearts(x)>=3);
+  if(!healer)return;
+  B.bondRescueUsed=true;
+  const fromPct=t.hp/t.maxHp*100,heroIdx=S.party.indexOf(t);
+  const amt=Math.min(Math.max(12,Math.round(t.maxHp*0.22)),t.maxHp-t.hp);
+  if(amt<=0)return;
+  t.hp+=amt;sfx('heal');
+  B.log=T('bondRescue',{healer:healer.name,target:t.name,amt});
+  drawBattle();$('bottom').replaceChildren(el('div','battleBar solo',B.log));
+  presentHeal(heroIdx,amt,fromPct);
+  await sleep(600);
+ };
  // 速度順序：比最慢隊員快的敵人先手，其餘敵人在隊員行動後攻擊（原型簡化）
  const slowSpd=Math.min(...S.party.filter(h=>h.hp>0).map(h=>h.spd));
  for(const foe of B.foes.filter(f=>f.hp>0&&f.spd>slowSpd)){
@@ -159,6 +217,7 @@ async function resolveRound(){
   presentHit({attackerSel:`.enemy[data-foe="${foeIdx}"]`,targetSel:`.heroUnit[data-hero="${heroIdx}"]`,
    dmg,lungeDown:true,heroIdx,fromPct,barSel:`#party .slot[data-hero="${heroIdx}"] .bar.hp i`});
   await sleep(800);
+  await tryBondRescue(t);
  }
  const b=$('bottom');b.replaceChildren(el('div','battleBar solo','回合進行中……'));
  for(const act of B.actions){
@@ -197,6 +256,26 @@ async function resolveRound(){
   drawBattle();b.replaceChildren(el('div','battleBar solo',B.log));
   if(fx)fx();
   await sleep(800);
+  // v1.4.0 好感 3♥～5♥ 羈絆追擊（隊友普攻/傷害技後機率補刀）
+  if(foe.hp>0&&(act.action==='attack'||(act.action==='skill'&&h.skill.type!=='heal'))){
+   const bonded=S.party.filter((x,xi)=>xi!==act.hero&&x.hp>0&&bondHearts(x)>=3);
+   if(bonded.length){
+    const ally=bonded[rnd(0,bonded.length-1)],ht=bondHearts(ally);
+    const chance=ht>=5?0.45:ht>=4?0.32:0.22;
+    if(Math.random()<chance){
+     const allyIdx=S.party.indexOf(ally),foeIdx=B.target;
+     const rawF=Math.max(1,Math.round((ally.atk+(S.buffAtk||0)+affinityBonus(ally))*0.48));
+     const dmgF=Math.max(1,Math.round(rawF*40/(40+(foe.def||0))));
+     const fromF=Math.max(0,foe.hp)/foe.maxHp*100;
+     foe.hp-=dmgF;sfx('attack');
+     B.log=T('bondFollowUp',{ally:ally.name,foe:foe.name,dmg:dmgF});
+     drawBattle();b.replaceChildren(el('div','battleBar solo',B.log));
+     presentHit({attackerSel:`.heroUnit[data-hero="${allyIdx}"]`,targetSel:`.enemy[data-foe="${foeIdx}"]`,
+      dmg:dmgF,color:'#ff9be1',fromPct:fromF,barSel:`.enemy[data-foe="${foeIdx}"] .ebar i`});
+     await sleep(600);
+    }
+   }
+  }
   if(B.foes.every(f=>f.hp<=0))break;
  }
  if(B.foes.every(f=>f.hp<=0)){winBattle();return}
@@ -212,6 +291,7 @@ async function resolveRound(){
   presentHit({attackerSel:`.enemy[data-foe="${foeIdx}"]`,targetSel:`.heroUnit[data-hero="${heroIdx}"]`,
    dmg,lungeDown:true,heroIdx,fromPct,barSel:`#party .slot[data-hero="${heroIdx}"] .bar.hp i`});
   await sleep(800);
+  await tryBondRescue(t);
  }
  S.party.forEach(h=>h.defending=false);
  if(S.party.every(h=>h.hp<=0)){loseBattle();return}

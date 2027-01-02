@@ -1,4 +1,4 @@
-const APP_VERSION='v1.3.2';
+const APP_VERSION='v1.4.0';
 /* ===== v0.7.1 防雙擊/捏合放大（iOS Safari 不理 viewport user-scalable）===== */
 ['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},{passive:false})});
 document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:false});

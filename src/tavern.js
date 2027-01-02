@@ -25,6 +25,8 @@ function tavern(msg){
  clearPanelOverlay(); // 合成/背包面板若還開著，先關掉，免得蓋住候選夥伴按不到
  S.scene='tavern';const st=setStage('overworld');st.style.backgroundPosition='center 88%';
  st.append(el('div','tavernSign',' 橡木酒館・夥伴招募'));
+ const bo=typeof dailyOrderBannerEl==='function'?dailyOrderBannerEl():null;
+ if(bo)st.append(bo);
  const wrap=el('div','candidates');
  for(let i=0;i<3;i++){
   const c=S.candidates[i];

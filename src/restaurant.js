@@ -414,10 +414,12 @@ function restaurantVisit(){
    ['去橡木酒館招募',()=>tavern('老闆娘：歡迎光臨橡木酒館！今天有幾位冒險者在找隊伍喔。'),true],
    ...(hasFood?[['開店經營（結束今天）',openMenuSetup,true],
                 ['全隊吃掉（結束今天 → 隔天）',confirmEatDish,true]]:[]),
+   [T('sigBtn',{done:!!S.dailySignature}),()=>openSignatureTrial(restaurantVisit),true,S.ingredients.length<2&&!S.dailySignature],
    ['看菜單',openMenu,true],
    ['♥ 熟客名單',()=>openGuestBook(restaurantVisit),true],
    ['裝潢升級',()=>openDecor(restaurantVisit),true],
    ['後院合成台（失敗裝備消失）',()=>openSynthesis('yard'),true]]);
+ const bo=dailyOrderBannerEl();if(bo)$('stage').append(bo);
  $('bottom').classList.add('visitBottom');
  checkpoint({name:'restaurantVisit'});
 }
@@ -433,8 +435,11 @@ function restaurant(){
  const menuBtn=el('button','secondary',' 看菜單');menuBtn.onclick=openMenu;row.append(menuBtn);
  const guestBtn=el('button','secondary','♥ 熟客名單');guestBtn.onclick=()=>openGuestBook(restaurant);row.append(guestBtn);
  const decorBtn=el('button','secondary',' 裝潢升級');decorBtn.onclick=()=>openDecor(restaurant);row.append(decorBtn);
+ const sigBtn=el('button','secondary',T('sigBtn',{done:!!S.dailySignature}));sigBtn.disabled=S.ingredients.length<2&&!S.dailySignature;
+ sigBtn.onclick=()=>openSignatureTrial(restaurant);row.append(sigBtn);
  const syn=el('button','secondary',`合成台 ${bagUsed()}/${BAG_CAP}（失敗消失）`);
  syn.onclick=()=>openSynthesis('yard');row.append(syn);$('bottom').append(row);
+ const bo=dailyOrderBannerEl();if(bo)$('stage').append(bo);
  checkpoint({name:'restaurant'});
 }
 // ===== 全隊吃掉（原有增益路徑）=====
@@ -477,7 +482,81 @@ async function eatDish(){
 let R=null,MENU=null;
 const GUESTS_PER_DAY=6;
 const SOUP_RECIPE={name:'村莊蔬菜湯',img:'dish_village',base:25,soup:true,desc:'保底常駐，不需食材'};
-function dishPriceText(r){return r&&r.soup?15:Math.round((r?r.base:0)*.58)} // v1.2.3 菜單起價與實際付款同步下修
+function ensureDailyOrder(){
+ if(!S)return null;
+ if(S.dailyOrder&&S.dailyOrder.day===S.day)return S.dailyOrder;
+ const unlocked=RECIPES.filter(r=>S.recipes.includes(r.name));
+ const regPool=REGULARS.filter(r=>unlocked.some(u=>u.name===r.fav));
+ const reg=regPool.length?regPool[rnd(0,regPool.length-1)]:REGULARS[rnd(0,REGULARS.length-1)];
+ const rec=unlocked.find(u=>u.name===reg.fav)||unlocked[0]||RECIPES[0];
+ const special=S.day>=2&&(S.maxDepth||S.lastDepth||1)>=2&&Math.random()<0.4;
+ S.dailyOrder={day:S.day,guestId:reg.id,guestName:reg.name,dish:rec.name,mainIng:rec.main||'',
+  special,bonusGold:120+Math.min(180,(S.day-1)*15),bonusRep:0.35,done:false};
+ return S.dailyOrder;
+}
+function dailyOrderVars(){
+ const o=ensureDailyOrder();if(!o)return null;
+ return {guest:o.guestName,dish:o.dish,ing:o.mainIng,special:o.special,gold:o.bonusGold,rep:o.bonusRep.toFixed(2),done:o.done};
+}
+function dailyOrderBannerEl(){
+ const v=dailyOrderVars();if(!v)return null;
+ return tEl('div','bountyBanner'+(v.done?' done':''),'dailyOrderBanner',v);
+}
+function openSignatureTrial(onBack){
+ if(S.dailySignature){
+  const p=panelShell(T('sigTitle'));
+  p.append(tEl('div','bagMsg','sigDoneMsg',{name:S.dailySignature.name}));
+  const back=el('button','secondary wide','返回');back.onclick=()=>{clearPanelOverlay();if(onBack)onBack()};
+  const btns=el('div','panelBtns');btns.append(back);p.append(btns);return;
+ }
+ const picked=[];
+ const render=()=>{
+  const p=panelShell(T('sigTitle'));
+  const headClose=p.querySelector('.panelHead button');
+  if(headClose)headClose.onclick=()=>{clearPanelOverlay();if(onBack)onBack()};
+  p.append(tEl('div','bagMsg','sigDesc'));
+  if(S.ingredients.length<2){
+   p.append(tEl('div','bagMsg warn','sigNeedTwo'));
+   return;
+  }
+  const grid=el('div','bagGrid');
+  S.ingredients.forEach((ing,idx)=>{
+   const sel=picked.includes(idx);
+   const card=el('button','bagCard'+(sel?' selected':''));
+   card.style.borderColor=ing.color||'#c9a24b';
+   const nm=el('div','bName',ing.name);nm.style.color=ing.color||'#fff8e7';
+   card.append(img(ing.icon),nm,el('div','bSub',`【${ing.rarity}】\n${sel?'✓ 已選取':'點選加入試作'}`));
+   card.onclick=()=>{
+    const k=picked.indexOf(idx);
+    if(k>=0)picked.splice(k,1);
+    else if(picked.length<2)picked.push(idx);
+    sfx('click');render();
+   };
+   grid.append(card);
+  });
+  p.append(grid);
+  const btns=el('div','panelBtns');
+  const go=el('button','wide',picked.length===2?'★ 開始試作今日特餐（消耗 2 份食材）':`請再選 ${2-picked.length} 份食材`);
+  go.disabled=picked.length!==2;
+  go.onclick=()=>{
+   const pair=picked.sort((a,b)=>b-a).map(idx=>S.ingredients.splice(idx,1)[0]);
+   const baseName=dishForIngredients(pair);
+   const baseRec=RECIPES.find(r=>r.name===baseName)||RECIPES[0];
+   const valSum=pair.reduce((a,x)=>a+(x.value||20),0);
+   const price=Math.max(45,Math.round((baseRec.base*.78+valSum*.45)*1.4/5)*5);
+   const sigName=`主廚特調・${baseRec.name}`;
+   S.dailySignature={name:sigName,img:baseRec.img,base:baseRec.base,price,signature:true,
+    servingsLeft:1,bonusRep:0.3,desc:`今日試作限定（${pair.map(x=>x.name).join('＋')}）・售價 +40%・聲望 +0.30`};
+   gainProficiency(3);
+   if(MENU){MENU.picked.add(sigName);MENU.msg=T('sigCreated',{name:sigName,price})}
+   sfx('dish');renderParty();clearPanelOverlay();
+   if(onBack)onBack();
+  };
+  btns.append(go);p.append(btns);
+ };
+ render();
+}
+function dishPriceText(r){return r&&r.signature?r.price:r&&r.soup?15:Math.round((r?r.base:0)*.58)} // v1.2.3 菜單起價與實際付款同步下修
 const REP_BY_RARITY={'稀有':0.25,'珍稀':0.5,'傳奇':1};
 function guestCap(){return GUESTS_PER_DAY+(tableCount()-4)+(S.reputation>=4?1:0)+(S.reputation>=5?1:0)} // v1.1.3 客人上限=基礎6+多出桌位+聲望加成，擴建真的多接待
 function repGuests(){return guestCap()}
@@ -512,12 +591,14 @@ function repWrapEl(){
 function menuCandidates(){
  ensureProficiencyUnlocks();
  const fest=festivalOf(S.day);
- return [...RECIPES.filter(r=>S.recipes.includes(r.name)),
+ return [...(S.dailySignature&&S.dailySignature.servingsLeft>0?[S.dailySignature]:[]),
+  ...RECIPES.filter(r=>S.recipes.includes(r.name)),
   ...(fest?[festivalRecipe(fest)]:[]),SOUP_RECIPE];
 }
 function rareIngredients(){return S.ingredients.filter(i=>i.value>=55).sort((a,b)=>a.value-b.value)}
 function maxServings(recipe,pool){
  if(recipe.soup)return Infinity;
+ if(recipe.signature)return recipe.servingsLeft||0;
  pool=pool||S.ingredients;
  let n=Math.floor(pool.length/2);
  if(recipe.needs)recipe.needs.forEach(name=>{n=Math.min(n,pool.filter(x=>x.name===name).length)});
@@ -606,8 +687,11 @@ function renderMenuSetup(){
  Object.entries(ingCount).forEach(([icon,v])=>chips.append(mchip(icon,`×${v.n}`,v.name)));
  const gBtn=el('button','secondary','♥ 熟客');gBtn.onclick=()=>openGuestBook(renderMenuSetup);
  const dBtn=el('button','secondary','裝潢');dBtn.onclick=()=>openDecor(renderMenuSetup);
- const mgmtChip=el('span','menuChip');mgmtChip.append(gBtn,dBtn);chips.append(mgmtChip);
+ const sBtn=el('button','secondary',T('sigBtn',{done:!!S.dailySignature}));sBtn.disabled=S.ingredients.length<2&&!S.dailySignature;
+ sBtn.onclick=()=>openSignatureTrial(renderMenuSetup);
+ const mgmtChip=el('span','menuChip');mgmtChip.append(gBtn,dBtn,sBtn);chips.append(mgmtChip);
  scroll.append(chips);
+ const boEl=dailyOrderBannerEl();if(boEl)scroll.append(boEl);
  const rares=rareIngredients();
  const assignedTo=new Map();
  Object.entries(MENU.specialItems).forEach(([name,items])=>items.forEach(x=>assignedTo.set(x,name)));
@@ -621,13 +705,17 @@ function renderMenuSetup(){
   const card=el('div','menuCard'+(makeable?' selectable':' unmakeable')+(picked?' picked':''));
   card.append(img(r.img));
   if(picked)card.append(el('div','pickBadge','✓ 今日菜單'));
+  const ord=ensureDailyOrder();
+  if(ord&&!ord.done&&r.name===ord.dish)card.append(el('div','bountyBadge','★ 今日懸賞'));
+  if(r.signature)card.append(el('div','specialBadge','★ 主廚特餐'));
   if(r.festival)card.append(el('div','festBadge',`${FESTIVAL_INFO[r.festival].icon} 節日限定`));
   if(sp>0)card.append(el('div','specialBadge',`特製 ×${sp}`));
   card.append(el('div','mName',r.name),
    el('div','mSub',r.soup?`${dishPriceText(r)} G\n保底常駐・不需食材`
+    :r.signature?`${dishPriceText(r)} G・限定 ${serv} 份\n${r.desc}`
     :makeable?`${dishPriceText(r)} G 起・可做約 ${serv} 份\n${r.desc}`
     :`${dishPriceText(r)} G 起\n食材不足，不可上菜單\n${r.desc}`));
-  if(picked&&!r.soup){
+  if(picked&&!r.soup&&!r.signature){
    // 罕見食材區：大圖示逐份點選，整個區不觸發料理卡勾選，手指點偏也不會誤取消
    const zone=el('div','rareZone'+(rares.length?'':' none'));
    zone.onclick=e=>e.stopPropagation();
@@ -781,9 +869,14 @@ function specialReservedCount(entry){
  if(!R)return 0;
  return R.tables.filter(g=>g&&g.entry===entry&&g.special&&!g.happy).length;
 }
+function sigReservedCount(recipe){
+ if(!R||!recipe||!recipe.signature)return 0;
+ return R.tables.filter(g=>g&&g.recipe&&g.recipe.signature&&!g.happy).length;
+}
 function pickIngredients(recipe,pool){ // 挑要消耗的食材：優先用價值低的
  pool=pool||S.ingredients;
  if(recipe.soup)return [];
+ if(recipe.signature)return (recipe.servingsLeft||0)-sigReservedCount(recipe)>0?[]:null;
  if(pool.length<2)return null;
  const sorted=[...pool].sort((a,b)=>a.value-b.value);
  if(recipe.needs){
@@ -831,6 +924,7 @@ function pickSpecial(entry){ // 特製份：指定的罕見食材一定要下鍋
 }
 function servingsLeft(entry){ // 今日菜單剩餘份數（扣掉已入座預留）
  if(entry.recipe.soup)return Infinity;
+ if(entry.recipe.signature)return Math.max(0,(entry.recipe.servingsLeft||0)-sigReservedCount(entry.recipe));
  let pool=reservedPool(),n=0;
  while(true){const sel=pickIngredients(entry.recipe,pool);if(!sel)break;
   pool=pool.filter(x=>!sel.includes(x));n++;if(n>30)break}
@@ -865,11 +959,19 @@ function seatGuest(i){
   const q=R.friendQueue.shift();
   reg=regularById(q.id)||chooseRegular(i);broughtBy=q.byName||'';
   if(R.seated>=R.guestCap)R.friendExtra=true; // 常客帶朋友：今天多接待這一位
- }else reg=chooseRegular(i);
+ }else{
+  const ord=ensureDailyOrder();
+  const seatedIds=new Set(R.tables.filter(Boolean).map(g=>g.regularId));
+  const ordAvail=ord&&!ord.done&&!seatedIds.has(ord.guestId)&&avail.some(x=>x.entry.recipe.name===ord.dish&&(!ord.special||x.canSpecial));
+  reg=ordAvail?(regularById(ord.guestId)||chooseRegular(i)):chooseRegular(i);
+ }
  const rec=regularRecord(reg.id);
+ const ordNow=ensureDailyOrder();
  const weighted=[];
  avail.forEach(x=>{
   let w=x.canSpecial?3:(x.entry.recipe.needsRare?2:1);
+  if(x.entry.recipe.signature)w*=5;
+  if(ordNow&&!ordNow.done&&reg.id===ordNow.guestId&&x.entry.recipe.name===ordNow.dish&&(!ordNow.special||x.canSpecial))w*=8;
   if(x.entry.recipe.name===reg.fav)w*=4; // 最愛料理優先點
   if(x.entry.recipe.festival)w*=3; // 節日限定大家都想嚐
   if(x.canSpecial&&rec.lastSpecial)w*=3; // 記得上次的特製，還想再吃
@@ -887,7 +989,8 @@ function seatGuest(i){
   recipe,entry,special,specialItem,reserved,budget:.95+Math.random()*.3};
  const ingValue=reserved.reduce((a,x)=>a+x.value,0);
  const repMult=(1+(S.reputation-3)*.08)*(1+profPriceBonus()/100); // 聲望＋熟練度售價加成
- guest.pay=recipe.soup?15
+ guest.pay=recipe.signature?recipe.price
+  :recipe.soup?15
   :Math.max(10,Math.round((recipe.base*.58+ingValue*.35)*guest.budget*repMult/5)*5); // v1.2.3 單日收入約 600-800G
  if(guest.private)guest.pay=Math.round(guest.pay*1.5/5)*5; // 包廂客人付 +50%
  R.seated++;R.tables[i]=guest;
@@ -1127,6 +1230,21 @@ async function serveOneAuto(i){
   const repBase=(REP_BY_RARITY[g.specialItem.rarity]||0.25)*(1+decorBonuses().rep);
   S.reputation=Math.min(5,S.reputation+repBase);
   repGain=Math.round((S.reputation-before)*100)/100;R.repGained+=repGain;R.specialServed++;
+ }else if(g.recipe.signature){
+  g.recipe.servingsLeft=Math.max(0,(g.recipe.servingsLeft||1)-1);
+  const before=S.reputation;
+  const repBase=(g.recipe.bonusRep||0.3)*(1+decorBonuses().rep);
+  S.reputation=Math.min(5,S.reputation+repBase);
+  repGain=Math.round((S.reputation-before)*100)/100;R.repGained+=repGain;R.specialServed++;
+ }
+ let bountyNote='';
+ const ord=ensureDailyOrder();
+ if(ord&&!ord.done&&g.recipe.name===ord.dish&&(!ord.special||g.special)){
+  ord.done=true;
+  S.gold+=ord.bonusGold;R.income+=ord.bonusGold;
+  const beforeB=S.reputation;S.reputation=Math.min(5,S.reputation+ord.bonusRep);
+  const repB=Math.round((S.reputation-beforeB)*100)/100;R.repGained+=repB;repGain=Math.round((repGain+repB)*100)/100;
+  bountyNote=T('dailyOrderDone',{guest:ord.guestName,gold:ord.bonusGold,rep:ord.bonusRep.toFixed(2)});
  }
  // 熟客滿意：基本 + 特製/最愛/節日限定/包廂/裝潢加成；熟面孔以上給小費
  const reg=regularById(g.regularId),rec=regularRecord(g.regularId),bonuses=decorBonuses();
@@ -1176,7 +1294,8 @@ async function serveOneAuto(i){
   +`♥滿意 +${satGain}${g.leveled?`，成為${REG_LEVELS[g.lvAfter].name}了！`:''}`
   +(g.friendNote?`${g.friendNote}`:'')
   +(profR?`熟練度 ${profR.total}`:'')
-  +(profR&&profR.note?profR.note:'');
+  +(profR&&profR.note?profR.note:'')
+  +bountyNote;
  renderShop();
  await sleep(1500); // 客人慢慢吃，換下一桌上菜；離席由輪次處理，不連續同一桌
 }
@@ -1246,7 +1365,7 @@ function nextDay(){
  S.day++;S.buffAtk=S.foodBuff||0;S.foodBuff=0; // 昨晚吃掉的增益只在今天生效
  ensureDailyEconomy(); // v1.2.3 刷新/選隊次數、好感上限、訓練每日重置
  S.party=[leader];S.candidates=freshCandidates(leader.lv);
- S.depth=1;S.maxDepth=0;S.inDungeon=false;S.floor=null;S.returnedToday=false;S.chestGoldTaken=false;S.herbs=3;S.ingredients=S.ingredients.filter(i=>i.premium||i.preserved);S.item=null;S.equipped=false;S.active=-1;MENU=null;S.todayMenu=null;
+ S.depth=1;S.maxDepth=0;S.inDungeon=false;S.floor=null;S.returnedToday=false;S.chestGoldTaken=false;S.herbs=3;S.ingredients=S.ingredients.filter(i=>i.premium||i.preserved);S.item=null;S.equipped=false;S.active=-1;MENU=null;S.todayMenu=null;S.dailyOrder=null;S.dailySignature=null;
  renderParty();
  tavern(`第 ${S.day} 天啦！餐館生意不錯嘛。今天想招募哪幾位夥伴？（刷新 ${tavernRefreshCost()} G）${S.buffAtk>0?`\n 昨晚吃飽了：今天全隊攻擊 +${S.buffAtk}（只限今天）`:''}`);
 }

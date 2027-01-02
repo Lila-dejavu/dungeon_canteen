@@ -6,17 +6,40 @@ function tryEnterDungeon(){
  if(S.returnedToday){S.pos={x:50,y:34};drawExplore('今天已經回來了，先去食堂結算休息，明天再深入。');return}
  if(S.party.length<4){S.pos={x:50,y:34};drawExplore('先去橡木酒館招募滿 4 人再深入！');return}
  const cp=S.checkpointDepth||1,last=S.lastDepth||1;
- if(cp<=1&&last<=1){S.depth=1;enterDungeon();return}
- // v1.1.3：進地下城選出發樓層——B1 慢慢刷、每5層檢查點、或上次推到的最深樓層
- const opts=[];
- const addOpt=(d,label)=>{if(!opts.some(o=>o[0]===d))opts.push([d,label])};
- addOpt(1,`↓ 從 B1 開始（${floorTheme(1).name}）`);
- if(cp>1)addOpt(cp,`↓ 從檢查點 B${cp} 開始（${floorTheme(cp).name}・推薦 Lv.${floorStrength(cp).recLv}）`);
- if(last>1)addOpt(last,`↓ 從上次樓層 B${last} 繼續（${floorTheme(last).name}・推薦 Lv.${floorStrength(last).recLv}）`);
- dialogue('地下城入口',
-  `要從哪一層開始？\n上次推到 B${last}，檢查點在 B${cp}（每 5 層一個：B6、B11、B16…）。從深層開始獎勵好，但怪物也強；全滅一樣失去本趟戰利品。${S.buffAtk>0?`\n 今日增益：全隊攻擊 +${S.buffAtk}（只限今天，不疊加）`:''}`,
-  [...opts.map(([d,label])=>[label,()=>{S.depth=d;enterDungeon()}]),
-   ['先不進去',()=>startMap(),true]]);
+ const floors=[1];
+ if(cp>1&&!floors.includes(cp))floors.push(cp);
+ if(last>1&&!floors.includes(last))floors.push(last);
+ const ord=typeof ensureDailyOrder==='function'?ensureDailyOrder():null;
+ const wantIng=ord&&!ord.done?ord.mainIng:'';
+ const panel=panelShell(T('floorPreviewTitle',{cp,last}));
+ const bo=typeof dailyOrderBannerEl==='function'?dailyOrderBannerEl():null;
+ if(bo)panel.append(bo);
+ if(S.buffAtk>0)panel.append(el('div','bagMsg',`今日增益：全隊攻擊 +${S.buffAtk}（只限今天，不疊加）`));
+ const list=el('div','floorPickList');
+ floors.forEach(d=>{
+  const card=el('div','floorPickCard');
+  const fs=floorStrength(d),theme=floorTheme(d);
+  const tag=d===1?'B1 起點':d===cp?`檢查點 B${d}`:`上次最深 B${d}`;
+  const head=el('div','floorPickHead');
+  head.append(el('strong','',`${tag}・${theme.name}`),el('span','floorRec',`推薦 Lv.${fs.recLv} ${fs.stars}`));
+  const drops=el('div','floorDropRow');
+  const seen=new Set();
+  ingredientPool(d).forEach(ing=>{
+   if(seen.has(ing.name))return;seen.add(ing.name);
+   const match=wantIng&&ing.name===wantIng;
+   const chip=el('span','floorDropChip'+(match?' match':''));
+   chip.append(img(ing.icon),el('span','',ing.name+(match?' ★懸賞':'')));
+   drops.append(chip);
+  });
+  const go=el('button','',`↓ 從 B${d} 開始探索`);
+  go.onclick=()=>{clearPanelOverlay();S.depth=d;enterDungeon()};
+  card.append(head,drops,go);list.append(card);
+ });
+ panel.append(list);
+ const btns=el('div','panelBtns');
+ const cancel=el('button','secondary wide','先不進去');
+ cancel.onclick=()=>{clearPanelOverlay();startMap()};
+ btns.append(cancel);panel.append(btns);
 }
 // ===== 本趟戰利品追蹤：全滅＝本趟帶不回任何東西；撤退＝全部保留 =====
 // 出發前原有的金幣/背包物品/已裝備裝備/等級保留；已裝備裝備全滅不掉（只失本趟未裝備戰利品）

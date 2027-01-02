@@ -1964,3 +1964,19 @@ header small{margin-left:5px}
 .tableScene .repPop{top:-4px!important}
 .tableScene .guestHeart{top:16px!important}
 .floorNode .nodeLabel{max-width:92px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ===== v1.4.0 懸賞訂單 / 樓層掉落預覽 / 戰鬥速刷 ===== */
+.bountyBanner{background:linear-gradient(90deg,#4a3210,#2d1f47);border:2px solid #ffd94d;border-radius:10px;padding:6px 10px;color:#fff3c4;font-weight:900;font-size:13px;line-height:1.35;margin:4px 0 8px;box-shadow:0 2px 10px #0006}
+#stage>.bountyBanner{position:absolute;left:8px;right:8px;bottom:6px;top:auto;z-index:12;margin:0;text-align:center}
+.bountyBanner.done{border-color:#7ce395;background:linear-gradient(90deg,#1a4526,#243a2e);color:#c8ffd4}
+.menuCard .bountyBadge{position:absolute;top:30px;right:5px;z-index:3;background:linear-gradient(#ffe28a,#f2993c);color:#3a1d00;border:2px solid #fff3c4;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:1000;box-shadow:0 2px 6px #0008}
+.floorPickList{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.floorPickCard{background:#1d1538;border:2px solid #7d68b8;border-radius:12px;padding:9px 11px;display:flex;flex-direction:column;gap:7px}
+.floorPickHead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;color:#ffe28a;font-size:14.5px}
+.floorRec{font-size:12.5px;color:#cbbcf5;font-weight:800}
+.floorDropRow{display:flex;flex-wrap:wrap;gap:6px}
+.floorDropChip{display:inline-flex;align-items:center;gap:4px;background:#2b2050;border:1.5px solid #6b58a6;border-radius:999px;padding:2px 8px 2px 4px;font-size:12px;font-weight:800;color:#fff8e7}
+.floorDropChip img{width:22px;height:22px;object-fit:contain}
+.floorDropChip.match{border-color:#ffd94d;background:#4a3210;color:#ffe28a;box-shadow:0 0 8px #ffd94d66}
+.battleQuickRow{grid-column:1/-1;display:flex;gap:6px}
+.battleQuickRow button{flex:1 1 0;min-height:38px;font-size:13px;padding:6px 8px}
