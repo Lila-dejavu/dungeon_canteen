@@ -1956,11 +1956,25 @@ header small{margin-left:5px}
 #bottom{display:flex;flex-direction:column;gap:6px}
 #bottom>.dialogue{flex:0 1 auto;max-height:24dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #bottom>.btnrow{flex:0 0 auto;margin-top:0}
+.leaderPanel{display:flex;flex-direction:column;overflow:hidden!important}
+.leaderPanel .panelHead{flex:0 0 auto}
+.leaderScroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:2px}
+.leaderPanel .panelBtns{flex:0 0 auto;border-top:1.5px solid #4b3a7d;padding-top:8px;margin-top:6px;background:transparent}
 .leaderPickPreview{padding:8px 12px;gap:12px}
 .leaderPickPreview img{height:88px}
 .lookGrid{gap:6px}
 .clsGrid{gap:6px}
-.panelBtns{position:sticky;bottom:0;background:linear-gradient(transparent,#1d1730 22%);padding-top:8px;padding-bottom:2px;z-index:4}
+@media(max-width:600px){
+ .leaderPickPreview{padding:6px 10px;gap:9px;margin:4px 0}
+ .leaderPickPreview img{height:64px}
+ .leaderPickName{font-size:16px}
+ .leaderPickStats{font-size:11.5px;line-height:1.4}
+ .lookGrid,.clsGrid{gap:4px}
+ .lookBtn img{height:36px}
+ .clsBtn{font-size:11.5px;padding:5px 2px}
+ .clsBtn small{font-size:9.5px}
+ .leaderPanel .panelBtns{padding-top:6px;margin-top:4px}
+}
 .tableScene .repPop{top:-4px!important}
 .tableScene .guestHeart{top:16px!important}
 .floorNode .nodeLabel{max-width:92px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

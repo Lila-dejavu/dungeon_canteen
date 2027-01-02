@@ -1,4 +1,4 @@
-const APP_VERSION='v1.4.0';
+const APP_VERSION='v1.4.1';
 /* ===== v0.7.1 防雙擊/捏合放大（iOS Safari 不理 viewport user-scalable）===== */
 ['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},{passive:false})});
 document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:false});
@@ -121,6 +121,7 @@ function leaderSelect(mode){
 function renderLeaderSelect(mode){
  const h=S.party[0];
  const panel=panelShell(mode==='new'?'選擇主角外觀與職業':'轉職・換外觀');
+ panel.classList.add('leaderPanel');
  const headClose=panel.querySelector('.panelHead button');
  const confirm=()=>{
   const cost=leaderPickCost(mode);
@@ -137,13 +138,14 @@ function renderLeaderSelect(mode){
   if(mode==='new'){headClose.textContent='用預設出發';headClose.onclick=confirm}
   else headClose.onclick=()=>clearPanelOverlay();
  }
+ const scroll=el('div','leaderScroll');panel.append(scroll);
  const prev=el('div','leaderPickPreview');
  const prevImg=img(leaderPick.look,'');prevImg.id='leaderPickImg';
  const prevInfo=el('div');
  const prevName=el('div','leaderPickName','梨亞');
  const prevStats=el('div','leaderPickStats','');
- prevInfo.append(prevName,prevStats);prev.append(prevImg,prevInfo);panel.append(prev);
- panel.append(el('div','bagSection','外觀（點圖選喜歡的角色圖素）'));
+ prevInfo.append(prevName,prevStats);prev.append(prevImg,prevInfo);scroll.append(prev);
+ scroll.append(el('div','bagSection','外觀（點圖選喜歡的角色圖素）'));
  const lookGrid=el('div','lookGrid');
  LEADER_LOOKS.forEach(l=>{
   const b=el('button','lookBtn'+(leaderPick.look===l.sprite?'':' off'));
@@ -152,8 +154,8 @@ function renderLeaderSelect(mode){
   b.onclick=()=>{leaderPick.look=l.sprite;update()};
   lookGrid.append(b);
  });
- panel.append(lookGrid);
- panel.append(el('div','bagSection','職業（10 種，數值・技能・可裝裝備依職業）'));
+ scroll.append(lookGrid);
+ scroll.append(el('div','bagSection','職業（10 種，數值・技能・可裝裝備依職業）'));
  const clsGrid=el('div','clsGrid');
  Object.keys(CLASS_DEFS).forEach(cls=>{
   const b=el('button','clsBtn'+(leaderPick.cls===cls?'':' off'));
@@ -162,8 +164,8 @@ function renderLeaderSelect(mode){
   b.onclick=()=>{leaderPick.cls=cls;update()};
   clsGrid.append(b);
  });
- panel.append(clsGrid);
- panel.append(el('div','bagMsg',mode==='new'
+ scroll.append(clsGrid);
+ scroll.append(el('div','bagMsg',mode==='new'
   ?'選好按出發，之後在城鎮地圖「轉職・換外觀」也能花金幣再換（外觀 100 G、轉職 200 G）。'
   :`城鎮換裝服務：換外觀 ${LEADER_CHANGE_COST.look} G、轉職 ${LEADER_CHANGE_COST.cls} G（目前 ${S.gold} G）。轉職後不符職業的身上裝備會自動回背包，不會消失；HP/MP 依比例保留。`));
  const btns=el('div','panelBtns');
