@@ -1994,3 +1994,20 @@ header small{margin-left:5px}
 .floorDropChip.match{border-color:#ffd94d;background:#4a3210;color:#ffe28a;box-shadow:0 0 8px #ffd94d66}
 .battleQuickRow{grid-column:1/-1;display:flex;gap:6px}
 .battleQuickRow button{flex:1 1 0;min-height:38px;font-size:13px;padding:6px 8px}
+
+/* ===== 選角／轉職：男女按鈕切換，再選該性別 10 種職業圖素 ===== */
+.leaderPanel .genderToggle{margin:8px 0}
+.leaderPanel .genderToggle button{font-size:16px;padding:9px 4px}
+.leaderPanel .lookGrid{grid-template-columns:repeat(5,1fr);gap:6px}
+.leaderPanel .lookBtn{padding:6px 2px 5px}
+.leaderPanel .lookBtn img{height:60px}
+.leaderPanel .lookBtn span{font-size:12px}
+@media(max-width:600px){
+ .leaderPanel .lookGrid{gap:5px}
+ .leaderPanel .lookBtn img{height:54px}
+ .leaderPanel .lookBtn span{font-size:11px}
+}
+@media(min-width:900px){
+ .leaderPanel .lookBtn img{height:84px}
+ .leaderPanel .lookBtn span{font-size:13px}
+}

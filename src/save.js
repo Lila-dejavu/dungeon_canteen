@@ -156,6 +156,7 @@ function applyPayload(payload,fromMainStored){
  migrateV121(); // v1.2.1 舊等級差額補償（靜默）
  migrateV122(); // v1.2.2 自身防禦補償（靜默，只跑一次）
  migrateV123(); // v1.2.3 經濟欄位＋隱藏房連線修復
+ normalizeLeaderSprite(S.party[0]); // 圖素＝職業：舊存檔圖素/職業不符免費對齊同性別職業圖，職業/等級/金幣不動
  if(S.recipeFragments==null)S.recipeFragments=0;
  if(S.runEventOffset===undefined)S.runEventOffset=null;
  if(S.runTrapParity==null)S.runTrapParity=0;

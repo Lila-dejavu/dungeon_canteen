@@ -634,12 +634,12 @@ function drawExplore(objective){
    place(' 地下城食堂',19.5,64.5,restaurantVisit);
    place(' 橡木酒館',77.5,70.5,()=>tavern('老闆娘：歡迎光臨橡木酒館！今天有幾位冒險者在找隊伍喔。'));
    place('↓ 地下城入口',50,23.5,tryEnterDungeon);
-   place('轉職・換外觀',50,93,()=>leaderSelect('town'));
+   place('轉職',50,93,()=>leaderSelect('town'));
   }else{ // 直版圖：左食堂 (20,70)、右酒館 (79,72.5)、洞口下方 (50,27)
    place(' 地下城食堂',20,70,restaurantVisit);
    place(' 橡木酒館',79,72.5,()=>tavern('老闆娘：歡迎光臨橡木酒館！今天有幾位冒險者在找隊伍喔。'));
    place('↓ 地下城入口',50,27,tryEnterDungeon);
-   place('轉職・換外觀',50,94,()=>leaderSelect('town'));
+   place('轉職',50,94,()=>leaderSelect('town'));
   }
  }else{st.style.backgroundPosition='center';addDepthTint(st)}
  const ob=el('div','objective'+(S.scene==='map'?' mapObjective':''),objective);ob.id='objective';st.append(ob);
