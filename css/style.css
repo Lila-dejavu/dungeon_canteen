@@ -1,0 +1,1966 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+html,body{margin:0;height:100%;touch-action:manipulation;-webkit-text-size-adjust:100%;overscroll-behavior:none;background:#141021;color:#fff8e7;font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+#app{max-width:430px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;background:#1d1730;overflow:hidden}
+header{height:36px;flex:0 0 36px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 10px;background:#241b3d;border-bottom:2px solid #c9a24b;font-weight:800;font-size:15px}
+#gold{color:#ffd94d;background:#3a2c12;border:1px solid #c9a24b;border-radius:999px;padding:2px 10px;font-size:14px;white-space:nowrap}
+header>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+header>span:last-child{white-space:nowrap;flex:0 0 auto}
+#party{flex:0 0 106px;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:5px;background:#19122b}
+.slot{background:linear-gradient(#34265c,#241a42);border:2px solid #7d68b8;border-radius:9px;padding:3px 5px;min-width:0;position:relative}
+.slot.active{border-color:#ffd94d;box-shadow:0 0 0 2px #7a5b00,0 0 12px #ffd94d88}
+.slot.empty{opacity:.55;display:flex;align-items:center;justify-content:center;font-size:22px;color:#b9a8e8}
+.slot .top{display:flex;gap:4px;align-items:center}
+.slot img{width:28px;height:34px;object-fit:contain;image-rendering:pixelated}
+.slot .name{font-weight:900;font-size:14px;line-height:1.05;white-space:nowrap}
+.slot .lv{font-size:10px;letter-spacing:-.4px;white-space:nowrap;color:#ffe28a;font-weight:800}
+.bar{height:8px;background:#120d22;border:1px solid #000;border-radius:4px;overflow:hidden;margin-top:2px}
+.bar i{display:block;height:100%;transition:width .35s}
+.hp i{background:linear-gradient(90deg,#39d353,#9be15d)} .mp i{background:linear-gradient(90deg,#2f7bff,#62d6ff)}
+.nums{display:flex;justify-content:space-between;font-size:9px;white-space:nowrap;font-weight:800;line-height:1.25}
+#stage{flex:1;min-height:0;position:relative;background-size:cover;background-position:center;overflow:hidden;image-rendering:pixelated}
+#objective,.objective{position:absolute;top:8px;left:8px;right:8px;background:#120d22cc;border:1.5px solid #c9a24b;border-radius:9px;padding:6px 9px;font-size:13px;font-weight:800;text-align:center;z-index:5}
+.sprite{position:absolute;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 5px 3px #0009);transition:left .28s,top .28s;pointer-events:none}
+.leader{width:62px;height:78px;z-index:4}.follower{width:48px;height:60px;z-index:3}
+.marker{position:absolute;transform:translate(-50%,-100%);background:#120d22d9;border:1.5px solid #ffd94d;color:#ffe28a;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:900;z-index:4;animation:bob 1s infinite alternate}
+@keyframes bob{from{margin-top:0}to{margin-top:-6px}}
+#bottom{flex:0 0 auto;min-height:178px;background:#241b3d;border-top:2px solid #c9a24b;padding:9px 10px calc(9px + env(safe-area-inset-bottom))}
+.dialogue{white-space:pre-line;background:#fff8e7;color:#2b2118;border:3px solid #8a6420;border-radius:11px;padding:9px 11px;min-height:76px;font-size:16px;line-height:1.45}
+.speaker{font-weight:900;color:#7a4a00;margin-bottom:2px}
+.btnrow{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
+button{font:inherit;font-weight:900;border:2px solid #8a6420;border-radius:10px;background:linear-gradient(#ffe28a,#f2b63c);color:#3a2703;padding:10px 13px;font-size:15px;cursor:pointer;box-shadow:0 3px 0 #8a6420}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #8a6420}
+button.secondary{background:linear-gradient(#4b3a7d,#33265c);color:#fff8e7;border-color:#9b84d8;box-shadow:0 3px 0 #1c1436}
+button:disabled{opacity:.45;cursor:default;transform:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+.log{font-size:14px;line-height:1.4;min-height:40px;background:#17112a;border:1.5px solid #7d68b8;border-radius:9px;padding:7px 9px}
+.prompt{font-weight:900;font-size:16px;margin-bottom:6px}
+.dpad{display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(2,42px);gap:4px;justify-content:center}
+.dpad button{padding:0;font-size:19px}
+.mapctl{display:grid;grid-template-columns:1fr 142px;gap:9px;align-items:center}
+.hint{white-space:pre-line;font-size:13px;line-height:1.45;color:#e8ddff}
+.candidates{position:absolute;left:7px;right:7px;top:52px;display:grid;align-items:start;grid-template-columns:repeat(3,1fr);gap:7px;z-index:6}
+.cand{height:fit-content;background:#17112ae8;border:2px solid #c9a24b;border-radius:11px;padding:7px 5px;text-align:center}
+.cand img{width:58px;height:70px;object-fit:contain;image-rendering:pixelated}
+.cand .cname{font-weight:900;font-size:16px}.cand .cclass{color:#ffe28a;font-size:12px;font-weight:800}
+.cand .cstats{white-space:pre-line;font-size:11px;line-height:1.45;margin:4px 0}
+.cand button{padding:7px 8px;font-size:13px;width:100%}
+.seat{white-space:pre-line;background:#17112a99;border:2px dashed #7d68b8;border-radius:11px;display:flex;align-items:center;justify-content:center;min-height:170px;color:#cbbcf5;font-weight:800;padding:8px;text-align:center}
+.tavernSign{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#3a2410e6;border:2px solid #c9a24b;border-radius:10px;padding:5px 14px;font-weight:900;font-size:17px;z-index:5;white-space:nowrap}
+.enemies{position:absolute;left:0;right:0;top:15%;display:flex;justify-content:center;gap:6px;align-items:flex-end;z-index:3}
+.enemy{text-align:center;cursor:pointer;position:relative}
+.enemy img{width:92px;height:92px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 6px 4px #000a)}
+.enemy.boss img{width:148px;height:148px}
+.enemy.target img{filter:drop-shadow(0 0 9px #ffd94d) drop-shadow(0 6px 4px #000a)}
+.enemy .ename{font-weight:900;text-shadow:0 2px 3px #000;font-size:12px;white-space:nowrap}
+.enemy .ebar{width:92px;height:9px;margin:3px auto;background:#120d22;border:1px solid #fff;border-radius:5px;overflow:hidden}
+.enemy .ebar i{display:block;height:100%;background:#e5484d;transition:width .3s}
+.enemy.dead{opacity:.18;filter:grayscale(1)}
+.heroes{position:absolute;left:0;right:0;bottom:4%;display:flex;justify-content:center;gap:2px;align-items:flex-end;z-index:3}
+.heroes img{width:76px;height:96px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 6px 4px #000a)}
+.heroes img.current{animation:hop .45s infinite alternate}
+@keyframes hop{from{transform:translateY(0)}to{transform:translateY(-8px)}}
+.shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
+.float{position:absolute;z-index:9;font-weight:1000;font-size:24px;color:#ffd94d;text-shadow:0 2px 0 #000,0 0 8px #000;animation:floatUp .9s forwards;pointer-events:none}
+@keyframes floatUp{to{transform:translateY(-46px);opacity:0}}
+.overlay{position:absolute;inset:0;background:#120d2288;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:8;padding:18px;text-align:center}
+.title{font-size:34px;font-weight:1000;letter-spacing:2px;text-shadow:0 3px 0 #7a4a00,0 6px 14px #000;color:#ffe28a}
+.subtitle{font-weight:800;text-shadow:0 2px 5px #000;margin-top:6px}
+.chestWrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:6;padding:14px}
+.chestWrap>img{width:190px;height:150px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 8px 8px #000c)}
+.itemCard{width:min(330px,92%);background:#17112af2;border:3px solid #fff;border-radius:14px;padding:11px;text-align:center}
+.itemCard img{width:86px;height:86px;object-fit:contain;image-rendering:pixelated}
+.rarity{font-weight:1000;font-size:14px;letter-spacing:2px}
+.itemName{font-weight:1000;font-size:23px;margin:2px 0}
+.itemStats{font-size:15px;line-height:1.55;font-weight:800}
+.legend{font-size:11px;font-weight:900;margin-top:7px;line-height:1.6}
+/* ===== 料理演出（cooking.js）===== */
+.ingTray{position:absolute;left:7px;right:7px;top:50px;display:flex;gap:7px;justify-content:center;align-items:flex-start;z-index:6;transition:opacity .26s,transform .26s}
+.ingTray.trayGone{opacity:0;transform:translateY(-10px);pointer-events:none}
+.ingCard{flex:1 1 0;min-width:0;max-width:82px;background:#17112ae8;border:2px solid #c9a24b;border-radius:11px;padding:5px 3px 6px;text-align:center;position:relative;transition:opacity .4s,transform .4s}
+.ingCard img{display:block;margin:0 auto;width:48px;height:48px;object-fit:contain;image-rendering:pixelated}
+.ingCard .ingName{font-weight:900;font-size:13px;line-height:1.15;overflow-wrap:anywhere}
+.ingCard .ingRarity{font-size:11px;font-weight:900}
+.ingCard.keep{opacity:.55}.ingCard.used{opacity:.25;transform:scale(.88)}
+.ingKeep{position:absolute;top:-9px;right:-4px;background:#4b3a7d;border:1.5px solid #9b84d8;color:#fff;border-radius:999px;font-size:10px;font-weight:900;padding:1px 7px}
+.ingEmpty{background:#17112acc;border:2px dashed #7d68b8;border-radius:11px;padding:10px 16px;text-align:center;font-weight:800;white-space:pre-line}
+.cookHero{position:absolute;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 6px 4px #000a);z-index:4;pointer-events:none;animation:cookBob 1.6s ease-in-out infinite alternate}
+@keyframes cookBob{from{transform:translateY(0)}to{transform:translateY(-5px)}}
+.steamLayer{position:absolute;inset:0;z-index:5;pointer-events:none}
+.steamPuff{position:absolute;top:52%;color:#ffffffb3;font-size:25px;font-weight:900;text-shadow:0 0 9px #fff;opacity:0;animation:steamRise 2.7s ease-out infinite}
+.steamLayer.burst .steamPuff{animation-duration:1.15s;font-size:40px;color:#fff}
+@keyframes steamRise{0%{transform:translateY(0) scale(.7);opacity:0}25%{opacity:.85}100%{transform:translateY(-130px) translateX(10px) scale(1.35);opacity:0}}
+.flyIng{position:absolute;width:52px;height:52px;object-fit:contain;image-rendering:pixelated;z-index:8;pointer-events:none;border:2px solid #fff;border-radius:10px;background:#17112acc;transition:transform .62s cubic-bezier(.45,-.25,.6,1),opacity .62s ease-in}
+.splash{position:absolute;z-index:8;font-size:19px;font-weight:1000;text-shadow:0 0 7px currentColor;pointer-events:none;animation:splashOut .9s ease-out forwards}
+@keyframes splashOut{to{transform:translate(var(--dx),var(--dy)) scale(.4);opacity:0}}
+.dishOverlay{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:#120d2255;padding:14px}
+.dishCard{width:min(300px,88%);max-height:100%;background:#17112af5;border:3px solid #fff;border-radius:16px;padding:8px 12px 11px;text-align:center;animation:dishPop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes dishPop{from{transform:scale(.55) translateY(34px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.dishDone{font-weight:1000;font-size:17px;color:#ffe28a}
+.dishImg{width:min(198px,26dvh);aspect-ratio:1;height:auto;object-fit:cover;border-radius:13px;image-rendering:pixelated;margin:5px 0 3px}
+.choiceRow{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px}
+.choiceBtn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:11px 6px;line-height:1.3}
+.choiceBtn.eat{background:linear-gradient(#8fe3a8,#3fae62);border-color:#1e6b38;color:#0d3319;box-shadow:0 3px 0 #1e6b38}
+.choiceTitle{font-size:17px;font-weight:1000}
+.choiceSub{font-size:12.5px;font-weight:800;white-space:pre-line;opacity:.88}
+/* ===== v0.3.0 深入地下城 + 餐廳經營 ===== */
+.depthTint{position:absolute;inset:0;background:#2a0a4a;pointer-events:none;z-index:1}
+.mapWrap{position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);aspect-ratio:900/1125;background-size:cover;background-position:center;overflow:hidden}
+.mapPlace{position:absolute;transform:translate(-50%,-100%);z-index:6;background:#120d22e6;border:2px solid #ffd94d;color:#ffe9bb;border-radius:999px;padding:6px 10px;font-size:12.5px;font-weight:1000;min-height:38px;white-space:nowrap;box-shadow:0 4px 10px #000b}
+.mapPlace:active{transform:translate(-50%,-100%) translateY(2px)}
+.mgmtInfo{position:absolute;top:46px;left:7px;right:7px;z-index:6;background:#17112ae0;border:1.5px solid #c9a24b;border-radius:10px;padding:5px 9px;font-size:11.5px;line-height:1.45;font-weight:800;color:#fff3d6;white-space:pre-line}
+.tables{position:absolute;left:8px;right:8px;top:118px;z-index:5;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tableCard{font:inherit;color:#fff8e7;background:linear-gradient(#5a3a1e,#3d2712);border:2.5px solid #c9a24b;border-radius:13px;padding:6px 6px 5px;text-align:center;cursor:pointer;position:relative;box-shadow:0 5px 10px #000a}
+.tableCard.selected{border-color:#ffd94d;box-shadow:0 0 0 2px #7a5b00,0 0 14px #ffd94d99}
+.tableCard.empty{opacity:.75;cursor:default;display:flex;align-items:center;justify-content:center;min-height:118px;color:#e8d9b0;font-weight:900;border-style:dashed}
+.orderBubble{background:#fff8e7;color:#2b2118;border-radius:10px;padding:3px 6px;font-size:12px;font-weight:900;line-height:1.3;display:flex;align-items:center;gap:5px;justify-content:center;min-height:34px}
+.orderBubble img{width:26px;height:26px;object-fit:cover;border-radius:6px;image-rendering:pixelated;flex:0 0 auto}
+.orderBubble .pay{color:#8a5a00;white-space:nowrap}
+.guestImg{width:52px;height:64px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 4px 3px #000a);margin-top:2px}
+.guestName{font-size:12px;font-weight:900;color:#ffe9bb;line-height:1.2}
+.missTag{position:absolute;top:-9px;right:-3px;background:#8c2b2b;border:1.5px solid #ffb3b3;color:#fff;border-radius:999px;font-size:10px;font-weight:900;padding:1px 7px;z-index:2}
+.partnerRow{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;justify-content:center;gap:14px;align-items:flex-end;pointer-events:none}
+.partnerRow img{width:42px;height:54px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 4px 3px #000a)}
+.partnerRow .who{font-size:9.5px;font-weight:900;color:#fff;text-shadow:0 1px 3px #000;text-align:center;line-height:1.1}
+.mgmtBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.shopWrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:8px;gap:7px;z-index:5}
+.shopWrap .tavernSign{position:static;transform:none;flex:0 0 auto}
+.shopWrap .mgmtInfo{position:static;width:100%;flex:0 0 auto}
+.shopWrap .tables{position:static;left:auto;right:auto;top:auto;transform:none;width:100%;flex:0 0 auto}
+.shopWrap .partnerRow{position:static;margin-top:auto;flex:0 0 auto}
+.mgmtBtns button{padding:9px 6px;font-size:14px}
+@media(max-height:700px){.tables{top:112px}.tableCard.empty{min-height:104px}.guestImg{width:44px;height:54px}.partnerRow img{width:36px;height:46px}}
+@media(max-height:700px){#party{flex-basis:86px}.slot img{width:29px;height:32px}#bottom{min-height:164px}.cand img{width:60px;height:72px}.seat{min-height:180px}.heroes img{width:64px;height:82px}.enemy img{width:88px;height:88px}.enemy.boss img{width:124px;height:124px}}
+
+/* ===== v0.2.2 版面：角色卡移到舞台下方（拇指區），戰鬥時與動作按鈕組成指令區 ===== */
+body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+#party{flex:0 0 auto;border-top:2px solid #c9a24b;padding:14px 5px 5px}
+.slot .lv{white-space:normal;line-height:1.15}
+.enemies{gap:16px}.enemy .ename{font-size:10px;letter-spacing:-.2px}
+.slot .lv{font-size:10px}
+.slot.active{transform:translateY(-3px);background:linear-gradient(#4a357e,#2e2054)}
+.turnBadge{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:#ffd94d;color:#3a2703;border:1.5px solid #8a6420;border-radius:999px;font-size:10px;font-weight:1000;padding:0 7px;line-height:16px;white-space:nowrap;z-index:2}
+#bottom{min-height:0;padding-top:7px}
+.dialogue{min-height:62px}
+button{min-height:44px}
+.battleBar{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;background:#17112a;border:1.5px solid #7d68b8;border-radius:9px;padding:6px 9px;font-size:13px;line-height:1.35;min-height:34px}
+.battleWho{font-weight:1000;font-size:14.5px;color:#ffe28a}
+.battleLog{color:#e8ddff;min-width:0;flex:1 1 150px}
+.battleBar.solo{font-weight:800;color:#fff8e7;align-items:center}
+.grid2{margin-top:7px}
+.grid2 button{padding:9px 6px;font-size:14.5px}
+@media(max-width:380px){
+ .slot{padding:3px 4px}.slot img{width:23px;height:29px}
+ .slot .name{font-size:13px}.slot .lv{font-size:9px}
+ .nums{font-size:8.5px}.battleWho{font-size:13.5px}.battleBar{font-size:12px}
+ .grid2 button{font-size:13.5px}
+}
+@media(max-height:700px){
+ #party{padding-top:13px}.slot img{width:24px;height:30px}
+ .dialogue{min-height:54px;font-size:15px}
+}
+/* ===== 電腦網頁：置中放寬，舞台/角色卡/指令區比例協調 ===== */
+@media(min-width:900px){
+ body{background:radial-gradient(1100px 700px at 50% 30%,#2b2050,#141021)}
+ #app{max-width:920px;width:min(920px,96vw);height:100dvh;box-shadow:0 0 0 2px #c9a24b55,0 18px 60px #000c}
+ header{flex-basis:44px;height:44px;font-size:17px;padding:0 16px}
+ #party{gap:9px;padding:16px 12px 9px}
+ .slot{padding:7px 10px;border-radius:12px}
+ .slot img{width:44px;height:56px}
+ .slot .name{font-size:17px}.slot .lv{font-size:12px}
+ .bar{height:10px;margin-top:4px}.nums{font-size:11.5px}
+ .turnBadge{font-size:11.5px;line-height:19px;top:-12px}
+ #bottom{padding:10px 14px calc(12px + env(safe-area-inset-bottom))}
+ .dialogue{font-size:17px;min-height:70px;padding:12px 15px}
+ button{font-size:16px;padding:11px 18px}
+ .battleBar{font-size:14.5px;padding:8px 12px}.battleWho{font-size:16px}
+ .grid2{gap:10px}.grid2 button{font-size:16px;padding:12px 8px}
+ .heroes img{width:104px;height:132px}
+ .enemy img{width:126px;height:126px}.enemy.boss img{width:196px;height:196px}
+ .enemy .ebar{width:126px}.enemy .ename{font-size:13px}
+ .enemies{gap:26px;top:13%}
+ .candidates{left:60px;right:60px;top:64px;gap:16px}
+ .cand img{width:86px;height:104px}.cand .cname{font-size:19px}.cand .cstats{font-size:13px}
+ .leader{width:84px;height:106px}.follower{width:64px;height:80px}
+ .ingCard{max-width:112px}.ingCard img{width:70px;height:70px}
+ .cookHero{scale:1.35}
+ .title{font-size:46px}.subtitle{font-size:18px}
+ .objective,#objective{font-size:15px;left:14px;right:14px}
+ .hint{font-size:14.5px}.mapctl{grid-template-columns:1fr 170px}
+ .dpad{grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,48px)}
+ .chestWrap>img{width:250px;height:198px}
+ .dishImg{width:min(240px,30dvh)}
+ .mgmtInfo{left:14px;right:14px;top:54px;font-size:13.5px;padding:7px 13px}
+ .tables{left:50%;right:auto;transform:translateX(-50%);width:min(760px,92%);top:132px;gap:14px}
+ .tableCard{padding:8px 10px 6px}.tableCard.empty{min-height:128px}
+ .orderBubble{font-size:14.5px;min-height:42px}.orderBubble img{width:34px;height:34px}
+ .guestImg{width:56px;height:70px}.guestName{font-size:14px}
+ .partnerRow{gap:26px}.partnerRow img{width:58px;height:74px}.partnerRow .who{font-size:11px}
+ .mgmtBtns button{font-size:15.5px;padding:11px 8px}
+ .mapPlace{font-size:15px;padding:8px 16px}
+}
+/* ===== v0.4.0 餐廳桌椅：客人坐在椅子上、桌子在身前（生成像素圖疊放）===== */
+.shopWrap{height:100%;padding:6px 8px 4px;gap:5px}
+.shopWrap .tavernSign{font-size:15px;padding:3px 12px}
+.shopWrap .mgmtInfo{font-size:11px;line-height:1.4;padding:4px 8px}
+.shopWrap .tables{flex:1 1 auto;min-height:0;grid-template-rows:1fr 1fr;gap:2px 8px}
+.tableCard{background:none;border:none;border-radius:14px;padding:0;box-shadow:none;min-height:0;height:100%;overflow:visible;container-type:size;display:flex;align-items:center;justify-content:center}
+.tableCard.empty{opacity:1;border:none;min-height:0;display:block}
+.tableCard.selected{box-shadow:inset 0 0 0 2.5px #ffd94d,0 0 16px #ffd94d77;background:#ffd94d14}
+.tableCard:disabled{opacity:1;cursor:default;transform:none;box-shadow:none}
+.tableCard.selected:disabled{box-shadow:inset 0 0 0 2.5px #ffd94d,0 0 16px #ffd94d77}
+.tableScene{position:relative;width:min(100cqw,100cqh);height:min(100cqh,100cqw);flex:0 0 auto}
+.visitCell{container-type:size;display:flex;align-items:center;justify-content:center;min-height:0}
+.tableScene .chairBack{position:absolute;left:50%;bottom:29%;width:33%;transform:translateX(-50%);z-index:1;image-rendering:pixelated;filter:drop-shadow(0 4px 3px #0009);pointer-events:none}
+.tableScene .guestImg{position:absolute;left:50%;bottom:47%;width:33%;height:auto;margin:0;transform:translateX(-50%);z-index:2;pointer-events:none}
+.tableScene .guestImg.happy{animation:guestHappy .38s ease-in-out infinite alternate}
+@keyframes guestHappy{from{transform:translateX(-50%) translateY(0)}to{transform:translateX(-50%) translateY(-6px)}}
+.tableScene .guestImg.leaving{opacity:0;transform:translateX(-18%) translateY(-4px);transition:opacity .5s,transform .5s}
+.tableScene .tableSet{position:absolute;left:50%;bottom:7%;width:90%;transform:translateX(-50%);z-index:3;image-rendering:pixelated;filter:drop-shadow(0 6px 5px #000a);pointer-events:none}
+.tableScene .dishOnTable{position:absolute;left:50%;bottom:25%;width:24%;aspect-ratio:1;object-fit:cover;border-radius:50%;border:2px solid #ffe9bb;transform:translateX(-50%);z-index:4;image-rendering:pixelated;box-shadow:0 3px 7px #000b;pointer-events:none;animation:dishTablePop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes dishTablePop{from{transform:translateX(-50%) scale(.55) translateY(20px);opacity:0}to{transform:translateX(-50%) scale(1) translateY(0);opacity:1}}
+.tableScene .hearts{position:absolute;left:50%;bottom:74%;transform:translateX(-50%);z-index:6;color:#ff9ecb;font-size:17px;font-weight:1000;text-shadow:0 2px 3px #000;pointer-events:none;animation:heartFloat 1s ease-out infinite alternate}
+@keyframes heartFloat{from{transform:translateX(-50%) translateY(0)}to{transform:translateX(-50%) translateY(-7px)}}
+.tableScene .orderBubble{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:7;width:max-content;max-width:98%;min-height:30px;padding:2px 7px;font-size:11.5px;box-shadow:0 3px 7px #0009;pointer-events:none}
+.tableScene .orderBubble::after{content:"";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);border:6px solid transparent;border-top-color:#fff8e7;border-bottom:none}
+.tableScene .orderBubble img{width:22px;height:22px}
+.tableScene .guestName{position:absolute;left:50%;bottom:0;transform:translateX(-50%);z-index:7;background:#120d22d9;border:1.5px solid #c9a24b;border-radius:999px;padding:1px 9px;font-size:11px;white-space:nowrap;pointer-events:none}
+.tableScene .guestName.emptyName{color:#d8c9a3;border-color:#8a7a55}
+.tableCard .missTag{top:26px;right:2px;z-index:8}
+.shopWrap .partnerRow{gap:16px;background:#120d2299;border:1.5px solid #c9a24b66;border-radius:11px;padding:2px 10px 1px}
+.shopWrap .partnerRow img{width:34px;height:44px}
+.visitTables{position:absolute;left:8px;right:8px;top:112px;bottom:64px;z-index:4;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2px 8px}
+@media(max-height:700px){
+ .shopWrap .mgmtInfo{font-size:10.5px}
+ .shopWrap .partnerRow img{width:28px;height:36px}
+ .tableScene .orderBubble{font-size:10.5px;min-height:26px}
+ .tableScene .guestName{font-size:10px}
+}
+/* ===== v0.4.0 地下城探索地圖：節點/路徑/隊伍小人 ===== */
+.floorMap{position:absolute;inset:0;z-index:3;container-type:size}
+.floorPaths{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+.floorPaths line{stroke:#e8ddff55;stroke-width:1.1;stroke-dasharray:2.2 1.8;stroke-linecap:round}
+.floorPaths line.walked{stroke:#ffd94d;stroke-width:1.5;stroke-dasharray:none}
+.floorPaths line.next{stroke:#ffe28a;stroke-width:1.6;stroke-dasharray:2.6 1.4}
+.floorNode{position:absolute;z-index:4;transform:translate(-50%,-50%);width:clamp(34px,13cqh,54px);height:clamp(34px,13cqh,54px);min-height:0;border-radius:50%;padding:0;background:radial-gradient(circle at 35% 30%,#4b3a7d,#241a42);border:2.5px solid #9b84d8;color:#fff8e7;font-size:clamp(15px,5.2cqh,22px);line-height:1;box-shadow:0 5px 10px #000b}
+.floorNode .nodeLabel{position:absolute;left:50%;top:calc(100% + 2px);transform:translateX(-50%);background:#120d22d9;border:1px solid #c9a24b88;border-radius:999px;padding:0 7px;font-size:clamp(9px,2.6cqh,10.5px);font-weight:900;white-space:nowrap;line-height:1.55;color:#ffe9bb}
+.floorNode.adjacent{border-color:#ffd94d;cursor:pointer;animation:nodePulse .8s ease-in-out infinite alternate}
+@keyframes nodePulse{from{box-shadow:0 0 0 2px #7a5b00,0 5px 10px #000b}to{box-shadow:0 0 0 5px #ffd94d66,0 0 18px #ffd94daa}}
+.floorNode.cleared{opacity:.62;border-color:#7d68b8}
+.floorNode.current{border-color:#fff;box-shadow:0 0 0 3px #ffd94d,0 0 18px #ffd94daa}
+.floorNode.stairsNode{border-color:#ffd94d;background:radial-gradient(circle at 35% 30%,#7a5b1e,#3a2c12)}
+.floorNode:disabled{cursor:default}
+.floorNode:active{transform:translate(-50%,calc(-50% + 2px))}
+.floorParty img{pointer-events:none}
+.floorParty{position:absolute;z-index:6;width:clamp(58px,22cqh,92px);height:clamp(47px,17.5cqh,74px);transform:translate(-50%,-88%);transition:left .48s ease-in-out,top .48s ease-in-out;pointer-events:none}
+.floorParty img{position:absolute;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 4px 3px #000a)}
+.floorParty .fpLeader{left:50%;bottom:0;width:50%;height:81%;transform:translateX(-50%);z-index:3}
+.floorParty .fpMate{bottom:21%;width:37%;height:60%;z-index:2}
+.floorParty .fpMate.m1{left:2%}.floorParty .fpMate.m2{right:2%}.floorParty .fpMate.m3{left:50%;bottom:40%;width:33%;height:53%;transform:translateX(-50%);z-index:1}
+@container (max-height:330px){.floorNode .nodeLabel{display:none}}
+.floorHint{white-space:pre-line;font-size:13.5px;line-height:1.45;color:#e8ddff;font-weight:800}
+@media(min-width:900px){
+ .shopWrap{padding:8px 18px 6px}
+ #party{padding:13px 12px 7px}.slot img{width:38px;height:48px}
+ .dialogue{font-size:16px;min-height:56px;padding:10px 14px}
+ .shopWrap .tavernSign{font-size:16px;padding:3px 14px}
+ .shopWrap .mgmtInfo{font-size:12.5px;line-height:1.35;padding:4px 10px;white-space:normal}
+ .shopWrap .tables{width:min(640px,86%);margin:0 auto}
+ .tableScene .orderBubble{font-size:13.5px;min-height:34px;padding:3px 9px;max-width:155%;white-space:nowrap;top:-4px}
+ .tableScene .orderBubble img{width:26px;height:26px}
+ .tableScene .guestName{font-size:12.5px;padding:2px 11px}
+ .shopWrap .partnerRow img{width:36px;height:47px}
+ .visitTables{left:50%;right:auto;transform:translateX(-50%);width:min(640px,86%);top:120px}
+ .floorNode{width:clamp(40px,13cqh,66px);height:clamp(40px,13cqh,66px);font-size:clamp(17px,5.2cqh,27px)}
+ .floorNode .nodeLabel{font-size:clamp(10px,2.6cqh,12.5px)}
+ .floorParty{width:clamp(70px,22cqh,118px);height:clamp(56px,17.5cqh,94px)}
+ .floorHint{font-size:15px}
+}
+/* ===== v0.5.0 背包 + 合成（刺激版：失敗裝備消失）===== */
+#app{position:relative}
+header{gap:2px;padding:0 4px;font-size:12px}
+header button{padding:1px 4px;font-size:11px;min-height:26px}
+header small{font-size:10px}
+#gold{padding:1px 4px;font-size:11px}
+header{gap:4px;padding:0 7px;font-size:12.5px}header small{font-size:10.5px}#langBtn{padding:2px 7px!important;font-size:12.5px!important}
+#bagBtn{padding:2px 8px;font-size:13px;min-height:30px;white-space:nowrap}
+#gold{font-size:12.5px;padding:2px 8px}
+.slot .equipTag{font-size:9px;color:#ffd94d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52%}
+.panelOverlay{position:absolute;left:0;right:0;bottom:0;top:36px;z-index:60;background:#120d22e8;display:flex;align-items:stretch;justify-content:center;padding:8px}
+.panel{width:min(560px,100%);max-height:100%;overflow-y:auto;background:linear-gradient(#2b2050,#1d1730);border:2.5px solid #c9a24b;border-radius:16px;padding:10px 11px calc(12px + env(safe-area-inset-bottom));box-shadow:0 14px 44px #000c}
+.panelHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.panelTitle{font-size:19px;font-weight:1000;color:#ffe28a}
+.panelHead button{padding:5px 12px;font-size:14px;min-height:38px}
+.bagCap{font-size:13px;font-weight:900;color:#e8ddff;margin:5px 0 2px}
+.capBar{height:9px;background:#120d22;border:1px solid #7d68b8;border-radius:5px;overflow:hidden;margin:3px 0 7px}
+.capBar i{display:block;height:100%;background:linear-gradient(90deg,#f2b63c,#ffd94d)}
+.bagMsg{background:#3a2c12;border:1.5px solid #ffd94d;color:#ffe9bb;border-radius:10px;padding:7px 9px;font-size:13.5px;font-weight:800;line-height:1.45;margin:7px 0;white-space:pre-line}
+.bagMsg.warn{background:#4a1414;border-color:#ff8a8a;color:#ffd9d9}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:7px 0}
+.tabs.two{grid-template-columns:1fr 1fr}
+.tabs button{padding:8px 4px;font-size:14.5px}
+.tabs button.off{background:linear-gradient(#4b3a7d,#33265c);color:#fff8e7;border-color:#9b84d8;box-shadow:0 3px 0 #1c1436}
+.bagGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.bagCard{font:inherit;color:#fff8e7;background:#17112a;border:2.5px solid #7d68b8;border-radius:12px;padding:7px 4px 6px;text-align:center;cursor:pointer;min-height:104px;box-shadow:none}
+.bagCard img{width:46px;height:46px;object-fit:contain;image-rendering:pixelated}
+.bagCard .bName{font-weight:1000;font-size:13.5px;line-height:1.2;overflow-wrap:anywhere}
+.bagCard .bSub{font-size:11px;font-weight:800;color:#cbbcf5;line-height:1.35;white-space:pre-line}
+.bagCard.selected{outline:3px solid #ffd94d;outline-offset:1px;background:#3a2c12}
+.bagCard.dim{opacity:.38}
+.bagCard:disabled{opacity:.38;cursor:default;transform:none}
+.bagEmpty{grid-column:1/-1;text-align:center;color:#cbbcf5;font-weight:800;padding:22px 8px;line-height:1.6;white-space:pre-line}
+.bagSection{font-weight:1000;color:#ffe28a;margin:9px 0 5px;font-size:14.5px}
+.heroChips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0}
+.heroChips button{padding:6px 2px;font-size:12.5px;line-height:1.3}
+.heroChips button.off{background:linear-gradient(#4b3a7d,#33265c);color:#fff8e7;border-color:#9b84d8;box-shadow:0 3px 0 #1c1436}
+.detailCard{background:#17112a;border:3px solid #fff;border-radius:14px;padding:10px;text-align:center;margin:7px 0}
+.detailCard img{width:78px;height:78px;object-fit:contain;image-rendering:pixelated}
+.diffTable{margin:7px auto 2px;font-size:14.5px;font-weight:900;line-height:1.65}
+.diffUp{color:#3ddc68}.diffDown{color:#ff8a8a}.diffSame{color:#b9a8e8}
+.panelBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+.panelBtns button{padding:10px 6px;font-size:14.5px}
+.panelBtns .wide{grid-column:1/-1}
+button.danger{background:linear-gradient(#e5484d,#a51f26);color:#fff;border-color:#ffb3b3;box-shadow:0 3px 0 #5c0d12}
+.rateTable{background:#17112a;border:1.5px solid #7d68b8;border-radius:11px;padding:8px 11px;font-size:13.5px;font-weight:800;line-height:1.65;color:#e8ddff;white-space:pre-line}
+.furnace{position:relative;border-radius:14px;overflow:hidden;border:2.5px solid #c9a24b;margin:8px 0;min-height:190px;background-size:cover;background-position:center 42%}
+.furnaceShade{position:absolute;inset:0;background:linear-gradient(#120d2244,#120d22aa)}
+.furnaceItems{position:relative;z-index:2;display:flex;justify-content:center;gap:10px;padding:34px 8px 8px}
+.furnaceItems .bagCard{width:96px;min-height:96px;background:#17112ad9}
+.furnaceLabel{position:relative;z-index:2;text-align:center;font-weight:1000;font-size:17px;color:#ffe28a;text-shadow:0 2px 6px #000;padding:0 8px 14px;white-space:pre-line;line-height:1.45}
+.furnace.burning .furnaceItems .bagCard{animation:fuseShake .16s infinite alternate}
+.furnace.burning{animation:furnaceGlow .5s infinite alternate}
+@keyframes fuseShake{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-7px) rotate(2deg)}}
+@keyframes furnaceGlow{from{box-shadow:inset 0 0 24px #ff8a3c88}to{box-shadow:inset 0 0 64px #ffb020dd}}
+.furnace.failed .furnaceItems .bagCard{filter:grayscale(1);opacity:.35;transform:rotate(-7deg) scale(.88)}
+.furnace.success .furnaceItems .bagCard{box-shadow:0 0 26px #ffd94d}
+.sparks{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.sparks span{position:absolute;color:#ffd94d;font-weight:1000;animation:sparkUp 1s ease-out infinite}
+@keyframes sparkUp{0%{transform:translateY(30px);opacity:0}30%{opacity:1}100%{transform:translateY(-90px);opacity:0}}
+@media(max-width:380px){.bagGrid{gap:5px}.bagCard{min-height:96px}.bagCard img{width:40px;height:40px}.bagCard .bName{font-size:12.5px}header{font-size:13px}#bagBtn{font-size:12px;padding:2px 6px}#gold{font-size:11.5px;padding:2px 6px}}
+@media(min-width:900px){.panelOverlay{top:44px}.panel{width:min(760px,94%)}.bagGrid{grid-template-columns:repeat(4,1fr)}.panelTitle{font-size:22px}.bagCard img{width:56px;height:56px}.furnace{min-height:240px}}
+/* ===== v0.5.8 單體治癒選目標：可選隊友綠框＋預估回復徽章，倒下者明示不可復活 ===== */
+.heroUnit.healTarget{cursor:pointer}
+.heroUnit.healTarget img{filter:drop-shadow(0 0 10px #3ddc68) drop-shadow(0 6px 4px #000a);animation:healPickPulse .7s ease-in-out infinite alternate}
+.heroUnit.healDead{cursor:not-allowed}
+.heroUnit.healDead img{filter:grayscale(1)}
+@keyframes healPickPulse{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+.healBadge{position:absolute;top:-16px;left:50%;transform:translateX(-50%);z-index:8;white-space:nowrap;
+ background:#14532d;color:#b6ffc9;border:2px solid #3ddc68;border-radius:999px;padding:1px 9px;
+ font-size:13px;font-weight:1000;line-height:1.45;box-shadow:0 3px 8px #000b;pointer-events:none}
+.healBadge.dead{background:#4a1414;color:#ffc9c9;border-color:#e5484d;font-size:11px}
+.slot.healTarget{cursor:pointer;border-color:#3ddc68;box-shadow:0 0 0 2px #14532d,0 0 14px #3ddc68aa}
+.slot.healDead{opacity:.55;cursor:not-allowed}
+.slot .healBadge{top:-11px;font-size:11px;padding:0 7px;line-height:16px;border-width:1.5px}
+.slot .healBadge.dead{font-size:10px}
+@media(prefers-reduced-motion:reduce){.furnace.burning .furnaceItems .bagCard,.furnace.burning,.sparks span{animation:none}}
+/* ===== v0.5.1 經驗值：全隊共享經驗池、角色卡經驗條、升級演出 ===== */
+.bar.exp{height:5px;margin-top:3px}
+.bar.exp i{background:linear-gradient(90deg,#b06ee8,#ffd94d)}
+.nums.expNums{color:#e3c8ff}
+.levelUpFx{position:absolute;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;pointer-events:none;background:radial-gradient(circle at 50% 46%,#ffd94d55,#ffd94d00 62%);animation:levelFlash 1.9s ease-out forwards;text-align:center;padding:16px}
+.levelUpFx .luTitle{font-size:40px;font-weight:1000;letter-spacing:1px;color:#ffd94d;text-shadow:0 3px 0 #7a4a00,0 0 26px #ffd94d,0 6px 16px #000;animation:luPop .55s cubic-bezier(.2,1.7,.4,1)}
+.levelUpFx .luSub{font-size:19px;font-weight:1000;color:#fff8e7;text-shadow:0 2px 6px #000}
+.levelUpFx .luHeal{font-size:14.5px;font-weight:900;color:#ffe9bb;text-shadow:0 2px 5px #000}
+.levelUpFx .luSparks{color:#ffe28a;font-size:20px;font-weight:1000;text-shadow:0 0 12px #ffd94d;animation:luPop .7s cubic-bezier(.2,1.7,.4,1)}
+@keyframes luPop{from{transform:scale(.45);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes levelFlash{0%{opacity:0}12%{opacity:1}78%{opacity:1}100%{opacity:0}}
+@media(min-width:900px){.bar.exp{height:7px}.levelUpFx .luTitle{font-size:56px}.levelUpFx .luSub{font-size:24px}}
+@media(prefers-reduced-motion:reduce){.levelUpFx,.levelUpFx .luTitle,.levelUpFx .luSparks{animation:none}}
+/* ===== v0.5.1 餐廳版面重排：細資訊條＋固定 2x2 桌椅格線（空桌原地不移位）＋料理美圖 ===== */
+.shopWrap{position:relative;height:100%;padding:0;gap:0}
+.shopStrip{position:absolute;top:6px;left:6px;right:6px;z-index:8;display:flex;align-items:center;gap:7px;background:#120d22d9;border:1.5px solid #c9a24b;border-radius:999px;padding:3px 6px 3px 12px;font-size:12px;font-weight:900;color:#ffe9bb;min-height:34px}
+.shopStrip .stripTitle{white-space:nowrap;color:#ffd94d}
+.shopStrip .stripStats{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff3d6}
+.shopStrip button{flex:0 0 auto;min-height:28px;padding:2px 10px;font-size:12.5px;border-radius:999px}
+.shopWrap .tables,.visitTables{position:absolute;top:46px;bottom:4px;left:4px;right:4px;transform:none;width:auto;margin:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2px 4px;z-index:4}
+.tableCard{height:100%;min-height:0}
+.tableScene{width:100%;height:100%}
+.tableScene .chairBack{bottom:24%;width:52%}
+.tableScene .guestImg{bottom:40%;width:47%}
+.tableScene .tableSet{bottom:2%;width:106%}
+.tableScene .dishOnTable{bottom:19%;width:36%;border-radius:14px;object-fit:cover}
+.tableScene .hearts{bottom:82%}
+.tableScene .orderBubble{top:1px;max-width:100%;font-size:11.5px;min-height:30px;text-align:center}
+.tableScene .orderBubble img{width:26px;height:26px;border-radius:7px;object-fit:cover}
+.tableScene .guestName{bottom:1px}
+.tableCard .missTag{top:34px}
+#bottom.shopBottom{padding-top:6px}
+#bottom.shopBottom .dialogue{min-height:0;font-size:14px;line-height:1.35;padding:7px 10px}
+#bottom.shopBottom .speaker{margin-bottom:0}
+#bottom.shopBottom .btnrow{margin-top:6px}
+#bottom.shopBottom button{min-height:40px;padding:7px 12px;font-size:14px}
+#bottom.shopBottom .mgmtBtns{margin-top:6px;gap:6px}
+#bottom.shopBottom .mgmtBtns button{font-size:13.5px;padding:7px 4px}
+.menuGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.menuCard{background:#17112a;border:2px solid #c9a24b;border-radius:12px;padding:6px 5px;text-align:center}
+.menuCard img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px;image-rendering:pixelated;display:block}
+.menuCard .mName{font-weight:1000;font-size:13.5px;line-height:1.25;margin-top:4px}
+.menuCard .mSub{font-size:11px;font-weight:800;color:#cbbcf5;line-height:1.4;white-space:pre-line}
+.menuCard.locked{opacity:.55}.menuCard.locked img{filter:grayscale(.7) brightness(.75)}
+@media(max-width:380px){.shopStrip{font-size:11px;padding-left:9px}.tableScene .orderBubble{font-size:10.5px}.menuCard .mName{font-size:12.5px}}
+/* ===== v0.5.1 路徑不變形：探索圖固定比例置中，舞台高度變化只等比縮放，路徑/節點形狀不變 ===== */
+#stage{container-type:size}
+.floorMap{inset:auto;top:50%;left:50%;transform:translate(-50%,-50%);width:min(100cqw,86cqh);aspect-ratio:43/50;height:auto}
+.floorParty{transition:left .52s ease-in-out,top .52s ease-in-out}
+.sceneHero{position:absolute;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 6px 4px #000a);z-index:4;pointer-events:none}
+.sceneHero.gathering{animation:gatherBob .7s ease-in-out infinite alternate}
+@keyframes gatherBob{from{transform:translateY(0) rotate(0deg)}to{transform:translateY(7px) rotate(-4deg)}}
+.gatherReveal{position:absolute;left:50%;top:16%;transform:translateX(-50%);z-index:8;display:flex;gap:10px}
+.gatherReveal .ingCard{max-width:104px;animation:dishPop .45s cubic-bezier(.2,1.6,.4,1)}
+#bottom.shopBottom{height:168px;flex:0 0 168px;overflow:hidden}
+#muteBtn{padding:2px 7px;font-size:13px;min-height:30px}
+@media(prefers-reduced-motion:reduce){.sceneHero.gathering{animation:none}.floorParty{transition:none}}
+.floorPaths line{stroke:#fff3d6cc;stroke-width:1.4;filter:drop-shadow(0 1px 2px #000)}
+.floorPaths line.walked{stroke:#ffd94d;stroke-width:1.9}
+.floorPaths line.next{stroke:#ffe28a;stroke-width:2}
+@media(max-width:480px){header small{display:none}header{font-size:13px}#muteBtn{padding:2px 5px}}
+/* v0.5.3 矮螢幕：酒館候選卡縮小，招募按鈕不被舞台裁掉/隊伍卡蓋住 */
+.cand{cursor:pointer}#app.tavernMode .cand img{display:block;margin:0 auto;width:54px;height:70px}
+@media(max-width:899px) and (max-height:660px){#app.tavernMode .cand img{width:40px;height:52px}}
+@media(max-width:899px){html[lang="fr"] #app.tavernMode .cand img{width:44px;height:57px}}
+@media(max-width:899px) and (max-height:740px){
+ .candidates{top:44px}
+ .cand{padding:5px 4px}
+ .cand img{width:44px;height:52px}
+ .cand .cname{font-size:14px}
+ .cand .cstats{font-size:10px;line-height:1.3;margin:2px 0}
+ .cand button{min-height:38px;padding:5px 6px}
+ .seat{min-height:150px}
+}
+/* ===== 鮮明像素方向：飽和對比清楚、像素顆粒明確、輪廓銳利（原創美術，只學呈現）===== */
+#stage{filter:saturate(1.22) contrast(1.06) brightness(1.03)}
+.float{font-size:30px;-webkit-text-stroke:1.5px #1a0f2e;paint-order:stroke fill;text-shadow:0 3px 0 #000,0 0 12px #000c;animation:floatUp .95s forwards}
+.campGlow{position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(circle at 50% 72%,#ffb02055,#ff8a3c22 42%,transparent 68%);mix-blend-mode:screen}
+.tableScene .guestImg{width:43%;bottom:39%}
+.mapPlace{font-size:13.5px;padding:7px 12px}
+@media(min-width:900px){
+ .shopStrip{left:50%;right:auto;transform:translateX(-50%);width:min(840px,94%);font-size:13.5px;min-height:38px}
+ .shopWrap .tables,.visitTables{left:50%;right:auto;transform:translateX(-50%);width:min(840px,94%);top:52px}
+ .tableScene .orderBubble{font-size:13.5px;min-height:36px}.tableScene .orderBubble img{width:32px;height:32px}
+ .tableScene .guestName{font-size:12.5px}
+ .menuGrid{grid-template-columns:repeat(4,1fr)}
+ #bottom.shopBottom .dialogue{font-size:15px}
+ #bottom.shopBottom{height:158px;flex-basis:158px}
+}
+
+/* ===== v0.5.3 今日菜單勾選（重用料理美圖卡）＋特製份數＋聲望條 ===== */
+.panelTitle{padding-left:4px}
+.menuGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.menuCard{position:relative;min-width:0}
+.menuCard .mSub{overflow-wrap:anywhere}
+@media(min-width:900px){.menuGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.menuCard.selectable{cursor:pointer}
+.menuCard.picked{outline:3px solid #ffd94d;outline-offset:1px;background:#3a2c12;box-shadow:0 0 16px #ffd94d66}
+.menuCard.unmakeable{opacity:.5}.menuCard.unmakeable img{filter:grayscale(.75) brightness(.8)}
+.menuCard .pickBadge{position:absolute;top:5px;right:5px;z-index:2;background:#ffd94d;color:#3a2703;border:2px solid #8a6420;border-radius:999px;font-size:12px;font-weight:1000;padding:1px 8px}
+.menuCard .soldBadge{position:absolute;top:5px;left:5px;z-index:2;background:#4a1414;color:#ffd9d9;border:2px solid #ff8a8a;border-radius:999px;font-size:12px;font-weight:1000;padding:1px 8px}
+.menuCard .specialBadge{position:absolute;top:5px;left:5px;z-index:2;background:linear-gradient(#ffe28a,#f2b63c);color:#3a2703;border:2px solid #fff3d6;border-radius:999px;font-size:11.5px;font-weight:1000;padding:1px 7px;box-shadow:0 0 12px #ffd94d}
+.specialRow{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:5px}
+.specialRow button{min-height:30px;min-width:30px;padding:2px 8px;font-size:15px;border-radius:8px}
+.specialRow .spCount{font-size:12px;font-weight:1000;color:#ffe28a;white-space:nowrap}
+.menuFoot{position:sticky;bottom:-12px;background:#1d1730f2;padding:9px 0 calc(4px + env(safe-area-inset-bottom));margin-top:10px;border-top:2px solid #c9a24b}
+.menuFoot .panelBtns{margin-top:0}
+.repWrap{background:#17112a;border:1.5px solid #c9a24b;border-radius:11px;padding:7px 10px;margin:7px 0}
+.repWrap .repLine{font-size:13px;font-weight:900;color:#ffe9bb;line-height:1.5;white-space:pre-line}
+.repBar{height:10px;background:#120d22;border:1px solid #7d68b8;border-radius:5px;overflow:hidden;margin:4px 0 2px}
+.repBar i{display:block;height:100%;background:linear-gradient(90deg,#ff8ac2,#ffd94d)}
+.cand .cgear{font-size:11px;font-weight:1000;color:#ffd94d;line-height:1.3}
+.tableScene .orderBubble .spTag{color:#b8860b;font-weight:1000}
+
+/* v0.5.4 隨時記憶：已儲存指示＋存檔選單 */
+#app{position:relative}
+#saveToast{position:absolute;top:44px;right:10px;z-index:80;background:#173d22e8;color:#b8ffc9;border:1.5px solid #3ddc68;border-radius:999px;padding:3px 11px;font-size:13px;font-weight:1000;opacity:0;pointer-events:none;transition:opacity .25s}
+#saveToast.show{opacity:1}
+.saveInfo{white-space:pre-line;line-height:1.6;font-weight:800;color:#ffe9bb;background:#17112a;border:1.5px solid #c9a24b;border-radius:11px;padding:9px 11px;margin:7px 0}
+
+/* v0.5.5 說明文字不擋洞口/建築/節點：城鎮地圖上方留專屬說明帶，地圖下移，洞口完整露出；
+   說明條改半透明細條且永遠不吃點擊（洞口、房子標籤、節點都點得到） */
+.objective,#objective,.tavernSign{pointer-events:none}
+.mapWrap{top:56px}
+#objective.mapObjective{top:5px;left:6px;right:6px;background:#120d22b3;border-width:1px;border-radius:12px;padding:5px 9px;font-size:12px;line-height:1.35}
+.objective.floorObjective{top:6px;left:6px;right:auto;max-width:54%;background:#120d22b3;border-width:1px;border-radius:999px;padding:3px 9px;font-size:11.5px;line-height:1.3;text-align:left}
+@media(max-height:700px){
+ .mapWrap{top:50px}
+ #objective.mapObjective{font-size:11.5px;padding:4px 8px}
+}
+@media(min-width:900px){
+ .mapWrap{top:60px}
+ #objective.mapObjective{top:7px;left:50%;right:auto;transform:translateX(-50%);width:min(640px,94%);font-size:13.5px;padding:6px 14px}
+ .objective.floorObjective{top:10px;left:12px;font-size:13px;padding:4px 12px}
+}
+/* ===== v0.5.6 走路不歪：探索圖直接貼齊舞台內框（上下左右固定留白），
+   路徑線/節點/隊伍共用同一個座標盒，端點精確對齊節點中心；
+   不再用容器單位推算高度，底節點不會被舞台下緣裁掉 ===== */
+.floorMap{top:6px;bottom:6px;left:50%;right:auto;transform:translateX(-50%);
+ width:min(560px,calc(100% - 12px));height:auto;aspect-ratio:auto}
+.floorPaths line{stroke-width:3px;stroke-dasharray:7 6;vector-effect:non-scaling-stroke}
+.floorPaths line.walked,.floorPaths line.walking{stroke:#ffd94d;stroke-width:5px;stroke-dasharray:none;
+ filter:drop-shadow(0 0 4px #ffd94d) drop-shadow(0 1px 2px #000)}
+.floorPaths line.next{stroke-width:4px;stroke-dasharray:8 5}
+.floorNode .nodeLabel.labelAbove{top:auto;bottom:calc(100% + 2px)}
+/* 隊伍以節點中心為錨點置中站好（腳落在節點圈內），移動沿直線滑到下一節點中心 */
+.floorParty{transform:translate(-50%,-68%);transition:left .5s linear,top .5s linear}
+.floorParty::after{content:"";position:absolute;left:50%;bottom:-5px;width:72%;height:13px;
+ transform:translateX(-50%);border-radius:50%;z-index:0;
+ background:radial-gradient(ellipse at center,#000c 0%,#0007 55%,transparent 72%)}
+.floorParty.walking .fpLeader,.floorParty.walking .fpMate.m3{animation:walkBobC .17s ease-in-out infinite alternate}
+.floorParty.walking .fpMate.m1,.floorParty.walking .fpMate.m2{animation:walkBob .17s ease-in-out infinite alternate}
+@keyframes walkBob{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+@keyframes walkBobC{from{transform:translateX(-50%) translateY(0)}to{transform:translateX(-50%) translateY(-4px)}}
+/* 角色卡：MP 行與裝備小字分開，裝備名太長乾淨截斷，不再重疊 */
+.nums{gap:4px}
+.nums>span:first-child{flex:0 0 auto}
+.slot .equipTag{flex:1 1 auto;min-width:0;max-width:none;text-align:right;
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* ===== v0.5.6 營火真的看得見：火焰在畫面中央偏下，暖光暈＋火星圍著火，
+   夥伴站兩側不擋火；營火按鈕排兩欄，舞台不被壓扁 ===== */
+.campGlow{background:radial-gradient(circle at 50% 64%,#ffb02088,#ff8a3c3d 38%,transparent 66%);
+ animation:campFlicker 1.1s ease-in-out infinite alternate}
+@keyframes campFlicker{from{opacity:.75;transform:scale(.985)}to{opacity:1;transform:scale(1.02)}}
+.campEmber{position:absolute;z-index:3;width:5px;height:5px;border-radius:50%;pointer-events:none;
+ background:#ffd94d;box-shadow:0 0 7px 2px #ffb020cc;opacity:0;animation:emberRise 2.2s ease-out infinite}
+@keyframes emberRise{0%{transform:translateY(0) translateX(0) scale(1);opacity:0}
+ 18%{opacity:1}100%{transform:translateY(-84px) translateX(12px) scale(.35);opacity:0}}
+#bottom.campBottom .btnrow{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#bottom.campBottom .btnrow button{font-size:13.5px;padding:8px 6px;min-height:42px;line-height:1.3}
+#bottom.campBottom .btnrow button:last-child{grid-column:1/-1}
+/* ===== v0.5.6 戰鬥受擊一眼看出：被打的人閃紅抖動＋紅圈＋爆擊符號，
+   傷害數字跳在目標頭上，攻擊者往目標衝，角色卡同步閃紅，血條動畫扣減 ===== */
+.heroes{gap:8px}
+.heroUnit{position:relative;text-align:center}
+.heroUnit .heroName{position:relative;z-index:2;display:inline-block;margin-top:-7px;
+ background:#120d22c9;border:1.5px solid #7d68b8;border-radius:999px;padding:0 8px;
+ font-size:11px;font-weight:1000;line-height:1.5;color:#fff8e7;white-space:nowrap}
+.enemy .ename{display:inline-block;background:#120d22b3;border-radius:999px;padding:0 8px;line-height:1.6}
+.hitFx{animation:hitFlash .58s ease-out;z-index:7!important}
+@keyframes hitFlash{
+ 0%{transform:translateX(0) scale(1.07);filter:brightness(2.4) sepia(1) hue-rotate(-48deg) saturate(5) drop-shadow(0 0 14px #ff2b2b)}
+ 22%{transform:translateX(-9px) rotate(-2.5deg);filter:brightness(1.7) sepia(.8) hue-rotate(-45deg) saturate(4) drop-shadow(0 0 12px #ff2b2b)}
+ 45%{transform:translateX(8px) rotate(2deg);filter:brightness(2) sepia(1) hue-rotate(-48deg) saturate(5) drop-shadow(0 0 14px #ff2b2b)}
+ 70%{transform:translateX(-5px);filter:brightness(1.25) sepia(.4) hue-rotate(-30deg) saturate(2.4)}
+ 100%{transform:translateX(0) scale(1);filter:none}}
+.hitRing{position:absolute;inset:-7px;border:4px solid #ff3b30;border-radius:50%;z-index:6;pointer-events:none;
+ box-shadow:0 0 18px #ff3b30,inset 0 0 14px #ff3b3088;animation:hitRingPop .58s ease-out forwards}
+@keyframes hitRingPop{0%{transform:scale(.72);opacity:1}100%{transform:scale(1.22);opacity:0}}
+.hitBurst{position:absolute;left:50%;top:-16px;transform:translateX(-50%);z-index:8;pointer-events:none;
+ font-size:34px;line-height:1;filter:drop-shadow(0 2px 4px #000);animation:burstPop .58s ease-out forwards}
+@keyframes burstPop{0%{transform:translateX(-50%) scale(.5) rotate(-14deg);opacity:1}
+ 45%{transform:translateX(-50%) scale(1.25) rotate(8deg);opacity:1}
+ 100%{transform:translateX(-50%) scale(1.05) translateY(-8px);opacity:0}}
+.lungeUp{animation:lungeUp .5s ease-out;z-index:7!important}
+.lungeDown{animation:lungeDown .5s ease-out;z-index:7!important}
+@keyframes lungeUp{0%{transform:translate(0,0)}38%{transform:translate(var(--lx,0px),-30px) scale(1.07)}100%{transform:translate(0,0)}}
+@keyframes lungeDown{0%{transform:translate(0,0)}38%{transform:translate(var(--lx,0px),26px) scale(1.07)}100%{transform:translate(0,0)}}
+.healFx{animation:healGlow .7s ease-out;z-index:7!important}
+@keyframes healGlow{0%{filter:brightness(1.9) sepia(.6) hue-rotate(55deg) saturate(3) drop-shadow(0 0 16px #3ddc68)}
+ 100%{filter:none}}
+.defendFx{animation:defendGlow .6s ease-out}
+@keyframes defendGlow{0%{filter:brightness(1.6) drop-shadow(0 0 16px #62d6ff)}100%{filter:none}}
+.float.atTarget{transform:translate(-50%,-100%);animation:floatTarget .95s ease-out forwards;
+ font-size:34px;-webkit-text-stroke:1.8px #1a0f2e;white-space:nowrap;z-index:12}
+@keyframes floatTarget{0%{transform:translate(-50%,-100%) scale(.6);opacity:0}
+ 18%{transform:translate(-50%,-118%) scale(1.22);opacity:1}
+ 100%{transform:translate(-50%,-215%) scale(1);opacity:0}}
+.slot.hitCard{animation:cardHit .62s ease-out;border-color:#ff3b30!important}
+@keyframes cardHit{0%{background:linear-gradient(#8c1f1f,#5c1212);transform:translateX(-4px);box-shadow:0 0 0 3px #ff3b30,0 0 18px #ff3b30}
+ 35%{transform:translateX(4px)}65%{transform:translateX(-3px)}
+ 100%{background:linear-gradient(#34265c,#241a42);transform:none;box-shadow:none}}
+.slot.healCard{animation:cardHeal .7s ease-out;border-color:#3ddc68!important}
+@keyframes cardHeal{0%{background:linear-gradient(#1e6b38,#123d20);box-shadow:0 0 0 3px #3ddc68,0 0 16px #3ddc68}
+ 100%{background:linear-gradient(#34265c,#241a42);box-shadow:none}}
+.bar.hp i{transition:width .55s ease-out}
+.enemy .ebar i{transition:width .55s ease-out}
+@media(min-width:900px){.heroUnit .heroName{font-size:12.5px}.float.atTarget{font-size:42px}.hitBurst{font-size:42px}}
+/* ===== v0.5.7 移動時格子不離開線：全域 button:disabled{transform:none} 會拿掉節點的
+   translate(-50%,-50%) 置中，移動一開始節點全被 disabled 就往右下跳半個圓、離開路徑線；
+   按壓態的 +2px 也一併拿掉。節點在任何狀態（一般/disabled/按壓）都精確以座標為圓心，
+   與 SVG 線段端點共用同一座標，移動期間只有隊伍小人沿線滑，格子絕對固定不位移不縮放 ===== */
+.floorNode,.floorNode:disabled,.floorNode:active{transform:translate(-50%,-50%)}
+.floorNode:disabled{opacity:1}
+.floorNode.cleared:disabled{opacity:.62}
+@media(prefers-reduced-motion:reduce){
+ .floorParty{transition:none}.floorParty.walking img,.campGlow,.campEmber{animation:none}
+ .hitFx,.lungeUp,.lungeDown,.healFx,.defendFx,.slot.hitCard,.slot.healCard{animation-duration:.01s}
+ .heroUnit.healTarget img{animation:none}
+}
+/* ===== v0.5.9 餐廳上菜不被底部欄蓋住＋罕見食材好選 =====
+   根因：#app 用 100dvh，手機底部 Muse 分頁列蓋住畫面下緣，
+   底部操作區（說明＋上菜按鈕）有一截在分頁列後面，點桌子看起來沒反應。
+   修法：app 高度先扣掉底部欄高度，所有畫面的按鈕都回到可見範圍；
+   營業中點桌子/訂單泡泡直接在舞台下方彈出大顆上菜按鈕，每次點擊都有回饋 */
+#app{height:calc(100dvh - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#bottom.shopBottom{height:auto;flex:0 0 auto;overflow:visible;padding:6px 8px 7px}
+#bottom.shopBottom .dialogue{font-size:13.5px;line-height:1.4;padding:6px 10px}
+#bottom.shopBottom .speaker{display:inline;margin-right:6px}
+#bottom.shopBottom .dialogue>div:last-child{display:inline}
+#bottom.shopBottom .btnrow{margin-top:6px}
+#bottom.shopBottom .btnrow button{flex:1 1 auto;min-height:46px;font-size:15px}
+.serveBar{position:absolute;left:6px;right:6px;bottom:6px;z-index:12;display:flex;gap:7px;
+ animation:serveBarPop .28s cubic-bezier(.2,1.5,.4,1)}
+@keyframes serveBarPop{from{transform:translateY(26px);opacity:0}to{transform:translateY(0);opacity:1}}
+.serveBar .serveMain{flex:1 1 auto;min-height:56px;font-size:16.5px;line-height:1.25;padding:7px 10px;
+ border-width:3px;box-shadow:0 4px 0 #8a6420,0 8px 20px #000c}
+.serveBar .serveCancel{flex:0 0 56px;min-height:56px;font-size:19px;padding:0;
+ box-shadow:0 4px 0 #1c1436,0 8px 20px #000c}
+.shopToast.bigToast{bottom:auto;top:64px;font-size:16.5px;padding:10px 18px;white-space:normal;text-align:center;max-width:92%;z-index:30}
+.shopToast{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);z-index:13;
+ background:#120d22e8;border:2px solid #ffd94d;color:#ffe9bb;border-radius:999px;
+ padding:6px 15px;font-size:14px;font-weight:1000;white-space:nowrap;pointer-events:none;
+ box-shadow:0 6px 18px #000b;animation:serveBarPop .22s ease-out}
+.tableCard{transition:transform .12s}
+.tableCard:active{transform:scale(.975)}
+.tableCard.selected{animation:tablePick .45s ease-out}
+@keyframes tablePick{0%{box-shadow:inset 0 0 0 4px #ffd94d,0 0 26px #ffd94d}
+ 100%{box-shadow:inset 0 0 0 2.5px #ffd94d,0 0 16px #ffd94d77}}
+/* 訂單泡泡縮小、客人縮小下移：泡泡不再蓋住客人頭臉 */
+.tableScene .orderBubble{font-size:11px;min-height:26px;padding:2px 6px;gap:4px}
+.tableScene .orderBubble img{width:20px;height:20px;border-radius:5px}
+/* 客人/椅背/桌子改用格子高度定尺寸：電腦寬格子裡不再過大被裁、被桌子淹沒 */
+.tableScene .guestImg{width:auto;height:48cqh;bottom:33%}
+.tableScene .chairBack{width:auto;height:38cqh;bottom:20%}
+.tableScene .tableSet{width:auto;height:46cqh;max-width:112%;bottom:2%}
+.tableScene .dishOnTable{width:auto;height:26cqh;bottom:17%}
+.tableScene .hearts{bottom:78%}
+/* 設定今日菜單：料理卡放大成 2 欄，罕見食材區大圖示好點 */
+.menuGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.menuCard{padding:7px 6px 8px}
+.menuCard img{aspect-ratio:4/3}
+.menuCard .mName{font-size:15px}
+.menuCard .mSub{font-size:12px}
+.rareZone{margin-top:7px;background:linear-gradient(#3a2c12,#2a1f0d);
+ border:2px dashed #ffd94d;border-radius:11px;padding:6px 5px 7px;cursor:default}
+.rareZone.none{border-color:#7d68b8;background:#17112a}
+.rareTitle{font-size:13px;font-weight:1000;color:#ffe28a;line-height:1.35;white-space:pre-line}
+.rareZone.none .rareTitle{color:#cbbcf5;font-weight:800}
+.rareIcons{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}
+.rareChip{position:relative;width:56px;min-height:62px;padding:3px 2px 2px;border-radius:11px;
+ display:flex;flex-direction:column;align-items:center;gap:0;line-height:1.15;
+ background:#17112a;color:#fff8e7;border:2.5px solid #7d68b8;box-shadow:0 3px 0 #1c1436}
+.rareChip img{width:32px;height:32px;object-fit:contain;image-rendering:pixelated;pointer-events:none}
+.rareChip .chipName{font-size:10.5px;font-weight:1000;pointer-events:none}
+.rareChip .chipRarity{font-size:9.5px;font-weight:1000;pointer-events:none}
+.rareChip.assigned{border-color:#ffd94d;background:#4a3808;box-shadow:0 0 0 2px #7a5b00,0 0 14px #ffd94d88}
+.rareChip.elsewhere{opacity:.42}
+.rareChip .chipBadge{position:absolute;top:-9px;right:-5px;background:#ffd94d;color:#3a2703;
+ border:2px solid #8a6420;border-radius:999px;font-size:11px;font-weight:1000;padding:0 7px;line-height:1.5}
+.rareChip.elsewhere .chipBadge{background:#4b3a7d;color:#fff8e7;border-color:#9b84d8}
+.specialRow{gap:7px;margin-top:7px}
+.specialRow button{min-width:52px;min-height:52px;padding:2px 10px;font-size:23px;border-radius:12px}
+.specialRow .spCount{font-size:13.5px;line-height:1.3;text-align:center;min-width:74px;white-space:pre-line}
+@media(min-width:900px){
+ .menuGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .serveBar{left:50%;right:auto;transform:translateX(-50%);width:min(680px,92%);bottom:10px}
+ @keyframes serveBarPop{from{opacity:0}to{opacity:1}}
+ .tableScene .orderBubble{font-size:12.5px;min-height:30px}
+ .tableScene .orderBubble img{width:24px;height:24px}
+}
+@media(prefers-reduced-motion:reduce){.serveBar,.shopToast,.tableCard.selected{animation:none}}
+/* ===== v0.7.0 料理完成改到下方資訊區 =====
+   舊版揭曉卡蓋在舞台上，卡片 max-height 被舞台截住、料理圖照原尺寸
+   溢出框框下緣，左右還留大片空。改成下方橫式卡：料理圖完整收在框內
+   （正方形圖、正方形框，不裁切不溢出），標題、稀有度、料理名、
+   收入/經驗文字和上菜按鈕都在下方同一區，上方餐廳場景保持可見。 */
+#bottom.dishBottom{padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+.dishCard{display:flex;gap:11px;align-items:center;width:100%;max-width:760px;max-height:none;margin:0 auto;
+ padding:9px 11px;text-align:left;animation:dishPop .45s cubic-bezier(.2,1.5,.4,1)}
+.dishImg{flex:0 0 auto;display:block;width:min(132px,34vw);aspect-ratio:1;height:auto;
+ object-fit:contain;border-radius:12px;margin:0}
+.dishInfo{flex:1 1 auto;min-width:0}
+.dishTitleRow{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.dishCard .itemName{font-size:21px;line-height:1.25;margin:1px 0 3px;overflow-wrap:anywhere}
+.dishEffect{font-size:14px;line-height:1.45;font-weight:800;color:#fff3d6;white-space:pre-line;overflow-wrap:anywhere}
+.dishBtnRow{display:flex;max-width:760px;margin:8px auto 0}
+.dishBtnRow button{flex:1 1 auto;min-height:50px;font-size:16.5px}
+@media(max-height:700px){
+ .dishImg{width:min(104px,30vw)}
+ .dishCard .itemName{font-size:19px}
+ .dishEffect{font-size:13px;line-height:1.4}
+ .dishBtnRow button{min-height:46px}
+}
+@media(min-width:900px){
+ .dishImg{width:156px}
+ .dishDone{font-size:19px}
+ .dishCard .itemName{font-size:25px}
+ .dishEffect{font-size:15.5px}
+}
+/* 順查其他揭曉/結果卡：開箱卡在矮舞台也不溢出（可捲），
+   合成結果在可捲面板內、升級是置中文字，都沒有同樣問題 */
+.chestWrap .itemCard{max-height:100%;overflow-y:auto}
+.chestWrap>img{max-width:92%;max-height:100%}
+@media(prefers-reduced-motion:reduce){.dishCard{animation:none}}
+/* ===== v0.7.0 階段1 夥伴：個性標籤＋好感心數＋技能成長說明 ===== */
+.slot .bondRow{display:flex;justify-content:space-between;align-items:center;gap:3px;font-size:9.5px;font-weight:1000;line-height:1.35;white-space:nowrap}
+.slot .hearts{color:#ff8ac2;letter-spacing:.5px}
+.slot .traitTag{color:#ffe28a;overflow:hidden;text-overflow:ellipsis}
+.cand .ctrait{margin:3px 0 1px;background:#3a2c12;border:1.5px solid #ffd94d;color:#ffe9bb;border-radius:999px;padding:1px 6px;font-size:11.5px;font-weight:1000;line-height:1.45}
+.cand .ctraitRule{font-size:10px;line-height:1.35;color:#e8ddff;font-weight:800;margin:2px 0}
+.cand .cbond{font-size:11px;font-weight:1000;color:#ff8ac2;line-height:1.35}
+.cand .cstats{font-size:10.5px}
+@media(max-width:899px){.candidates{top:44px}.cand{padding:5px 4px}.cand img{width:34px;height:42px}
+ .cand .cname{font-size:14px}.cand .cclass{font-size:11px}.cand .ctrait{font-size:10.5px;padding:0 4px}
+ .cand .ctraitRule{font-size:9px;line-height:1.3}.cand .cbond{font-size:10px}
+ .cand .cstats{font-size:9.5px;line-height:1.32;margin:2px 0}.cand button{min-height:36px;padding:5px 6px}
+ .slot .bondRow{font-size:8.5px}.slot .hearts{font-size:7.5px;letter-spacing:0}}
+@media(min-width:900px){.slot .bondRow{font-size:11.5px}.cand .ctrait{font-size:13px}.cand .ctraitRule{font-size:11.5px}.cand .cstats{font-size:12px}}
+
+/* ===== v0.8.0 階段2 地下城豐富：9節點地圖・事件/陷阱/謎題/隱藏房・小Boss守樓梯 ===== */
+.floorNode{width:clamp(30px,11cqh,48px);height:clamp(30px,11cqh,48px);font-size:clamp(14px,4.6cqh,20px)}
+.floorNode .nodeLabel{font-size:clamp(8.5px,2.3cqh,10px);padding:0 5px}
+.floorNode .nodeLabel.labelSide{top:50%;left:calc(100% + 3px);transform:translateY(-50%)}
+.floorParty{width:clamp(48px,17cqh,76px);height:clamp(38px,13.5cqh,60px)}
+.floorNode.miniNode{border-color:#ffb020;background:radial-gradient(circle at 35% 30%,#7a4a12,#3a2008);box-shadow:0 0 14px #ffb02088,0 5px 10px #000b}
+.floorNode.hiddenNode{border-color:#3ddc68;border-style:dashed;background:radial-gradient(circle at 35% 30%,#14532d,#0a2e1a);box-shadow:0 0 14px #3ddc6888,0 5px 10px #000b}
+.floorNode.eventNode{border-color:#ff8ac2}
+.floorNode.trapNode{border-color:#ff5252}
+.floorNode.puzzleNode{border-color:#4da3ff}
+.floorNode.lockedStairs{opacity:.75;border-color:#8a6420;filter:grayscale(.4)}
+.objective.floorObjective{max-width:46%}
+#bottom.eventBottom .btnrow{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#bottom.eventBottom .btnrow button{font-size:13.5px;padding:8px 7px;min-height:44px;line-height:1.3}
+#bottom.eventBottom .dialogue{font-size:14.5px;line-height:1.42;min-height:0}
+.eventEmoji{position:absolute;left:50%;top:24%;transform:translateX(-50%);font-size:min(96px,26cqh);z-index:4;filter:drop-shadow(0 8px 6px #000c);pointer-events:none}
+.gateFoe{position:absolute;left:50%;top:16%;transform:translateX(-50%);width:min(190px,44cqh);height:min(190px,44cqh);object-fit:contain;image-rendering:pixelated;z-index:4;filter:drop-shadow(0 10px 8px #000c);pointer-events:none}
+.gateWeak{position:absolute;left:50%;top:calc(16% + min(190px,44cqh));transform:translateX(-50%);z-index:5;background:#120d22d9;border:1.5px solid #ffb020;color:#ffe28a;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:1000;white-space:nowrap;pointer-events:none}
+@media(min-width:900px){.floorNode{width:clamp(36px,11cqh,58px);height:clamp(36px,11cqh,58px)}
+ #bottom.eventBottom .btnrow button{font-size:15px;padding:10px 9px}
+ #bottom.eventBottom .dialogue{font-size:16px}}
+/* ===== v0.8.1 酒館候選卡不被蓋住 =====
+   根因：候選卡絕對定位在 overflow:hidden 的舞台裡，下方對話框隨招募訊息
+   變長、隊伍卡又高，舞台被壓成一條，候選卡只剩頂端露出、點不到；
+   每招募一位對話越長，蓋得越多。修法：酒館專用版面——候選卡改回舞台
+   正常流排版（舞台可捲動保底），對話框限高可捲、按鈕固定兩欄、
+   隊伍卡縮小，招募 0~3 位每個階段候選卡都完整可見可點。 */
+#app.tavernMode #stage{overflow-y:auto;overflow-x:hidden;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+#app.tavernMode .tavernSign{position:sticky;top:6px;left:auto;transform:none;width:fit-content;margin:6px auto 0;font-size:15px;padding:4px 12px;z-index:7}
+#app.tavernMode .candidates{position:relative;left:auto;right:auto;top:auto;margin:8px 7px 8px;align-items:stretch}
+#app.tavernMode .seat{min-height:0}
+#app.tavernMode #party{padding:7px 5px 4px}
+#app.tavernMode .slot img{width:24px;height:30px}
+#app.tavernMode .slot .name{font-size:13px}
+#app.tavernMode .slot .lv{font-size:9px}
+#app.tavernMode .bar{height:6px;margin-top:1px}
+#app.tavernMode .bar.exp{height:4px;margin-top:2px}
+#app.tavernMode .nums{font-size:8.5px;line-height:1.2}
+#app.tavernMode .slot .bondRow{font-size:8px;line-height:1.25}
+#bottom.tavernBottom{padding:7px 9px calc(7px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#bottom.tavernBottom .dialogue{font-size:14px;line-height:1.4;min-height:0;max-height:80px;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding:7px 10px}
+#bottom.tavernBottom .speaker{display:inline;margin-right:6px}
+#bottom.tavernBottom .dialogue>div:last-child{display:inline}
+#bottom.tavernBottom .btnrow{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}
+#bottom.tavernBottom .btnrow button{min-height:42px;padding:8px 6px;font-size:14px}
+@media(max-height:660px){
+ #bottom.tavernBottom .dialogue{max-height:68px}
+ #app.tavernMode .cand img{width:28px;height:34px}
+}
+@media(min-width:900px){
+ #app.tavernMode .tavernSign{font-size:17px;padding:5px 14px}
+ #app.tavernMode .candidates{margin:10px 60px 10px}
+ #app.tavernMode .cand img{width:72px;height:88px}
+ #app.tavernMode #party{padding:9px 12px 6px}
+ #app.tavernMode .slot img{width:34px;height:44px}
+ #app.tavernMode .slot .name{font-size:16px}
+ #app.tavernMode .slot .lv{font-size:11px}
+ #app.tavernMode .nums{font-size:11px}
+ #app.tavernMode .slot .bondRow{font-size:11px}
+ #bottom.tavernBottom .dialogue{font-size:15.5px;max-height:104px}
+ #bottom.tavernBottom .btnrow{grid-template-columns:repeat(4,1fr)}
+ #bottom.tavernBottom .btnrow button{min-height:46px;font-size:15px}
+}
+/* v0.8.1 續：最長的候選卡（技能說明多行）也要整張露出來——
+   名字/職業同行、文字行距收緊；酒館時隊伍卡不顯示經驗列
+   （經驗在下方對話有寫），把高度還給候選區 */
+#app.tavernMode .cand{padding:4px 4px 5px}
+#app.tavernMode .cand .cname{display:inline;font-size:13.5px;white-space:nowrap}
+#app.tavernMode .cand .cclass{display:inline;font-size:10.5px;margin-left:3px;white-space:nowrap}
+#app.tavernMode .cand .ctrait{font-size:10px;line-height:1.35;margin:2px 0 1px}
+#app.tavernMode .cand .ctraitRule{font-size:9px;line-height:1.28}
+#app.tavernMode .cand .cbond{font-size:10px;line-height:1.3}
+#app.tavernMode .cand .cstats{font-size:9.5px;line-height:1.3;margin:2px 0}
+#app.tavernMode .cand .cgear{font-size:10px;line-height:1.3}
+#app.tavernMode .cand button{min-height:38px}
+#app.tavernMode .candidates{gap:6px;margin:6px 6px 6px}
+#app.tavernMode .tavernSign{margin-top:4px;font-size:14px;padding:3px 11px}
+#app.tavernMode #party{padding:5px 5px 4px}
+#app.tavernMode .slot img{width:22px;height:27px}
+#app.tavernMode .bar.exp,#app.tavernMode .nums.expNums{display:none}
+#app.tavernMode .slot .bondRow{flex-wrap:nowrap}
+#app.tavernMode .slot .hearts{white-space:nowrap}
+#app.tavernMode .slot .traitTag{min-width:0}
+#bottom.tavernBottom .btnrow button{min-height:40px;padding:6px;line-height:1.25}
+@media(max-height:660px){#bottom.tavernBottom .dialogue{max-height:58px;font-size:13.5px}}
+@media(min-width:900px){
+ #app.tavernMode .candidates{margin:8px 60px 8px}
+ #app.tavernMode .cand{padding:7px 6px}
+ #app.tavernMode .cand img{width:64px;height:78px}
+ #app.tavernMode .cand .cname{font-size:18px}
+ #app.tavernMode .cand .cclass{font-size:13px}
+ #app.tavernMode .cand .ctrait{font-size:12.5px}
+ #app.tavernMode .cand .ctraitRule{font-size:11px;line-height:1.35}
+ #app.tavernMode .cand .cbond{font-size:12px}
+ #app.tavernMode .cand .cstats{font-size:12px;line-height:1.4}
+ #app.tavernMode .cand button{min-height:44px}
+ #app.tavernMode .tavernSign{font-size:16px;padding:4px 13px}
+ #bottom.tavernBottom .dialogue{max-height:86px}
+ #bottom.tavernBottom .btnrow button{min-height:46px}
+}
+@media(max-width:899px) and (max-height:660px){
+ #app.tavernMode .cand img{width:24px;height:30px}
+ #app.tavernMode .cand .ctraitRule{line-height:1.24}
+ #app.tavernMode .cand .cstats{line-height:1.26}
+ #app.tavernMode .candidates{margin-top:4px}
+ #app.tavernMode .tavernSign{margin-top:3px}
+}
+/* v0.8.1 法文酒館：法文說明較長，手機版卡片文字再收一號、
+   下方按鈕字縮小不換行，候選卡一樣整張露出來 */
+@media(max-width:899px){
+ html[lang="fr"] #app.tavernMode .cand img{width:24px;height:30px}
+ html[lang="fr"] #app.tavernMode .cand .cname{font-size:12.5px}
+ html[lang="fr"] #app.tavernMode .cand .cclass{font-size:9.5px}
+ html[lang="fr"] #app.tavernMode .cand .ctrait{font-size:9px;line-height:1.3}
+ html[lang="fr"] #app.tavernMode .cand .ctraitRule{font-size:8.5px;line-height:1.22}
+ html[lang="fr"] #app.tavernMode .cand .cbond{font-size:9px}
+ html[lang="fr"] #app.tavernMode .cand .cstats{font-size:8.5px;line-height:1.22}
+ html[lang="fr"] #app.tavernMode .cand .cgear{font-size:9px}
+ html[lang="fr"] #bottom.tavernBottom .btnrow button{font-size:12.5px}
+ html[lang="fr"] #bottom.tavernBottom .dialogue{font-size:13px;max-height:56px}
+ html[lang="fr"] #bottom.tavernBottom .btnrow button{font-size:11.5px;padding:6px 2px}
+ html[lang="fr"] #app.tavernMode .cand{padding:3px 3px 4px}
+ html[lang="fr"] #app.tavernMode .cand .ctraitRule,html[lang="fr"] #app.tavernMode .cand .cstats{letter-spacing:-.2px}
+ html[lang="fr"] #app.tavernMode .cand button{min-height:36px}
+ html[lang="fr"] #app.tavernMode .tavernSign{font-size:13px}
+}
+
+/* ===== v0.8.2 戰鬥兩排錯開：怪物後排上方、夥伴前排下方 =====
+   根因：怪物/夥伴圖是固定像素尺寸，電腦版舞台高度被頁首、隊伍卡、
+   指令區壓縮後，兩排總高超過舞台，夥伴身體就蓋住怪物與名牌血條。
+   修法：戰鬥舞台（有 .enemies 時）圖尺寸改依舞台高度 cqh 等比縮放，
+   怪物排固定在標題條下方、夥伴排貼舞台底，兩排總高永遠小於舞台，
+   名牌與血條完整露出、可點選目標；手機與電腦寬版同一套規則。 */
+#stage:has(>.enemies) .enemies{top:clamp(44px,13cqh,70px);z-index:3;gap:min(26px,4cqw);padding:0 6px}
+#stage:has(>.enemies) .enemy,#stage:has(>.enemies) .heroUnit{line-height:1}
+#stage:has(>.enemies) .enemy{min-width:0}
+#stage:has(>.enemies) .enemy img{display:block;margin:0 auto;height:min(140px,28cqh,27cqw);width:auto;aspect-ratio:1}
+#stage:has(>.enemies) .enemy.boss img{height:min(200px,35cqh,54cqw)}
+#stage:has(>.enemies) .enemy .ename{font-size:clamp(9.5px,min(3.2cqh,2.9cqw),13px);line-height:1.55;padding:0 6px;max-width:32cqw;white-space:normal;overflow-wrap:anywhere;vertical-align:top}
+#stage:has(>.enemies) .enemy.boss .ename{max-width:92cqw}
+#stage:has(>.enemies) .enemy .ebar{width:min(126px,24cqw);height:8px;margin:2px auto 0}
+#stage:has(>.enemies) .heroes{bottom:clamp(3px,2.5cqh,18px);z-index:4;gap:min(14px,2.5cqw);padding:0 6px}
+#stage:has(>.enemies) .heroes img{display:block;margin:0 auto;height:min(148px,30cqh,27cqw);width:auto;aspect-ratio:79/100}
+#stage:has(>.enemies) .heroUnit .heroName{font-size:clamp(10px,3cqh,12.5px);margin-top:-6px}
+/* 舞台被壓得很矮時（電腦視窗不高＋外殼標題列）再縮一級，
+   標題條、名牌、血條都收緊，兩排照樣不重疊 */
+@container (max-height:300px){
+ #stage:has(>.enemies) .objective{font-size:12.5px;padding:4px 8px;top:6px}
+ #stage:has(>.enemies) .enemies{top:42px}
+ #stage:has(>.enemies) .enemy img{height:min(140px,25cqh,27cqw)}
+ #stage:has(>.enemies) .enemy.boss img{height:min(200px,31cqh,54cqw)}
+ #stage:has(>.enemies) .enemy .ebar{height:7px}
+ #stage:has(>.enemies) .heroes img{height:min(148px,27cqh,27cqw)}
+}
+@container (max-height:210px){
+ #stage:has(>.enemies) .objective{font-size:11.5px;padding:3px 8px;top:5px}
+ #stage:has(>.enemies) .enemies{top:38px}
+ #stage:has(>.enemies) .enemy img{height:min(140px,21cqh,27cqw)}
+ #stage:has(>.enemies) .enemy.boss img{height:min(200px,24cqh,54cqw)}
+ #stage:has(>.enemies) .enemy .ename{font-size:9.5px;line-height:1.4}
+ #stage:has(>.enemies) .enemy .ebar{height:6px;margin-top:1px}
+ #stage:has(>.enemies) .heroes img{height:min(148px,23cqh,27cqw)}
+ #stage:has(>.enemies) .heroUnit .heroName{font-size:9.5px}
+}
+/* ===== v0.8.3 電腦寬版重排：左舞台＋右隊伍/指令欄 =====
+   根因：電腦版沿用手機直欄，舞台被壓成橫條，城鎮地圖固定比例置中
+   只剩中央窄直圖、兩邊大片空白，房子標籤擠在一起，隊伍卡又寬又高。
+   修法（≥900px）：舞台占左邊整高、隊伍卡改右欄直列收斂高度、
+   指令/對話在右欄下方；城鎮地圖全幅 cover 填滿舞台，標籤拉開不重疊。
+   手機版（<900px）完全不動。 */
+@media(min-width:900px){
+ #app{display:grid;grid-template-columns:minmax(0,1fr) clamp(348px,31vw,432px);
+  grid-template-rows:44px minmax(0,1fr) auto;
+  width:min(1600px,98.5vw);max-width:1600px;
+  height:calc(100dvh - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ header{grid-column:1/-1;grid-row:1}
+ #stage{grid-column:1;grid-row:2/4;min-width:0;min-height:0;border-right:2px solid #c9a24b}
+ /* 右欄隊伍卡：直列四張、頭像在左資訊在右，高度收斂不巨大 */
+ #party{grid-column:2;grid-row:2;min-height:0;container-type:size;
+  grid-template-columns:1fr;grid-template-rows:repeat(4,minmax(0,1fr));
+  gap:7px;padding:12px 10px 7px;border-top:none}
+ .slot{display:grid;grid-template-columns:66px minmax(0,1fr);column-gap:10px;
+  align-content:center;padding:7px 12px;border-radius:12px;min-height:0}
+ .slot.empty{display:flex;align-items:center;justify-content:center}
+ .slot .top{grid-column:1;grid-row:1/9;flex-direction:column;gap:2px;
+  align-items:center;justify-content:center;text-align:center}
+ .slot>:not(.top){grid-column:2;min-width:0}
+ .slot img{width:46px;height:58px}
+ .slot .name{font-size:17px}
+ .slot .lv{font-size:12.5px;line-height:1.3}
+ .bar{height:9px;margin-top:4px}.bar.exp{height:6px;margin-top:3px}
+ .nums{font-size:12px;line-height:1.4}
+ .slot .bondRow{font-size:11.5px;line-height:1.4}
+ .turnBadge{top:-10px}
+ /* 右欄指令/對話：長對話在框內捲，整欄也可捲，按鈕永遠到得了 */
+ #bottom{grid-column:2;grid-row:3;min-height:0;max-height:54dvh;overflow-y:auto;
+  touch-action:pan-y;padding:9px 11px 11px;border-top:2px solid #c9a24b}
+ .dialogue{font-size:15.5px;line-height:1.5;min-height:0;padding:10px 12px;
+  max-height:34dvh;overflow-y:auto;touch-action:pan-y}
+ button{font-size:15px;padding:10px 12px}
+ .btnrow{gap:7px}.btnrow button{flex:1 1 46%}
+ .grid2{gap:8px}.grid2 button{font-size:14.5px;padding:10px 6px;line-height:1.35}
+ .battleBar{font-size:13.5px;padding:8px 11px}.battleWho{font-size:15px}
+ .mapctl{grid-template-columns:1fr 150px;gap:8px}
+ .hint,.floorHint{font-size:13.5px}
+ .choiceRow{gap:8px}.choiceBtn{padding:10px 5px}
+ .choiceTitle{font-size:15.5px}.choiceSub{font-size:12px}
+ /* 城鎮地圖：全幅 cover 填滿舞台，不再中央窄條；標籤拉開 */
+ .mapWrap{top:0;bottom:0;left:0;right:0;transform:none;width:auto;aspect-ratio:auto;
+  background-size:cover;background-position:center 42%}
+ .mapPlace{font-size:16px;padding:9px 18px;min-height:44px}
+ #objective.mapObjective{top:10px;width:max-content;max-width:94%;font-size:14px;padding:7px 16px}
+ .leader{width:76px;height:96px}.follower{width:58px;height:73px}
+ /* 酒館：候選卡在高舞台置中，隊伍卡維持右欄收斂版 */
+ #app.tavernMode #stage{display:flex;flex-direction:column;justify-content:center;
+  overflow-y:auto;overflow-x:hidden}
+ #app.tavernMode .tavernSign{position:static;margin:0 auto 12px;flex:0 0 auto;font-size:17px;padding:5px 16px}
+ #app.tavernMode .candidates{margin:0 auto;width:min(980px,calc(100% - 52px));gap:14px;flex:0 0 auto}
+ #app.tavernMode .cand{padding:10px 8px}
+ #app.tavernMode .cand img{width:auto;height:min(132px,17cqh)}
+ #app.tavernMode .cand .cname{font-size:19px}
+ #app.tavernMode .cand .cclass{font-size:13.5px}
+ #app.tavernMode .cand .ctrait{font-size:13px}
+ #app.tavernMode .cand .ctraitRule{font-size:11.5px;line-height:1.4}
+ #app.tavernMode .cand .cbond{font-size:12.5px}
+ #app.tavernMode .cand .cstats{font-size:12.5px;line-height:1.45}
+ #app.tavernMode .cand button{min-height:46px;font-size:15px}
+ #app.tavernMode #party{padding:12px 10px 7px}
+ #app.tavernMode .slot img{width:46px;height:58px}
+ #app.tavernMode .slot .name{font-size:17px}
+ #app.tavernMode .slot .lv{font-size:12.5px}
+ #app.tavernMode .bar{height:9px;margin-top:4px}
+ #app.tavernMode .bar.exp{display:block;height:6px;margin-top:3px}
+ #app.tavernMode .nums{font-size:12px;line-height:1.4}
+ #app.tavernMode .nums.expNums{display:flex}
+ #app.tavernMode .slot .bondRow{font-size:11.5px;line-height:1.4}
+ #bottom.tavernBottom{padding:9px 11px 11px}
+ #bottom.tavernBottom .dialogue{font-size:14.5px;max-height:26dvh}
+ #bottom.tavernBottom .btnrow{grid-template-columns:1fr 1fr}
+ #bottom.tavernBottom .btnrow button{min-height:46px;font-size:14.5px}
+ /* 餐廳桌椅：填滿高舞台 */
+ .shopStrip{width:min(900px,95%);font-size:13.5px;min-height:38px}
+ .shopWrap .tables,.visitTables{width:min(900px,95%);top:54px;bottom:8px;gap:4px 10px}
+ .tableScene .orderBubble{font-size:13px;min-height:34px}
+ .tableScene .orderBubble img{width:28px;height:28px}
+ .tableScene .guestName{font-size:12.5px}
+ #bottom.shopBottom{padding:9px 11px 11px}
+ #bottom.shopBottom .dialogue{font-size:14.5px;line-height:1.45}
+ #bottom.shopBottom .btnrow button{font-size:14.5px}
+ .serveBar{width:min(680px,92%);bottom:12px}
+ /* 地下城節點圖：放寬，節點在高舞台拉開 */
+ .floorMap{width:min(840px,calc(100% - 28px));top:10px;bottom:10px}
+ .objective.floorObjective{top:12px;left:12px;font-size:13.5px;max-width:62%}
+ /* 戰鬥：高舞台兩排拉開、圖放大，仍以 cqh 封頂不重疊（保留 v0.8.2） */
+ #stage:has(>.enemies) .enemies{top:clamp(54px,16cqh,170px)}
+ #stage:has(>.enemies) .enemy img{height:min(300px,30cqh,32cqw)}
+ #stage:has(>.enemies) .enemy.boss img{height:min(340px,36cqh,58cqw)}
+ #stage:has(>.enemies) .enemy .ename{font-size:clamp(11px,min(3.4cqh,3cqw),14.5px)}
+ #stage:has(>.enemies) .enemy .ebar{width:min(170px,26cqw);height:10px}
+ #stage:has(>.enemies) .heroes{bottom:clamp(12px,6cqh,64px)}
+ #stage:has(>.enemies) .heroes img{height:min(320px,32cqh,28cqw)}
+ #stage:has(>.enemies) .heroUnit .heroName{font-size:clamp(11px,3.2cqh,14px)}
+ .objective,#objective{font-size:15px}
+ /* 料理/揭曉：右欄內收好 */
+ .ingTray{top:56px}
+ .ingCard{max-width:126px}.ingCard img{width:78px;height:78px}
+ .ingCard .ingName{font-size:14px}
+ .dishImg{width:112px}
+ .dishCard{gap:10px;padding:9px}
+ .dishCard .itemName{font-size:22px}
+ .dishEffect{font-size:14.5px}
+ .dishBtnRow button{min-height:50px;font-size:16px}
+ .eventEmoji{top:20%}
+ .gateFoe{width:min(240px,40cqh);height:min(240px,40cqh)}
+ .gateWeak{top:calc(16% + min(240px,40cqh) + 8px);font-size:14px;padding:4px 14px}
+ /* 面板（背包/合成/菜單）：放寬，短內容不撐滿高留大片空白 */
+ .panelOverlay{top:44px;padding:14px;align-items:flex-start}
+ .panel{width:min(980px,96%);max-height:100%}
+ .panelTitle{font-size:22px}
+ .bagGrid{grid-template-columns:repeat(4,1fr)}
+ .bagCard img{width:58px;height:58px}
+ .menuGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .furnace{min-height:260px}
+ #saveToast{top:100px;right:calc(clamp(348px,31vw,432px) + 12px)}
+ .title{font-size:54px}.subtitle{font-size:18px}
+ .chestWrap>img{width:280px;height:222px}
+ .itemCard{width:min(380px,92%)}
+}
+/* 右欄被長對話/多按鈕壓矮時，隊伍卡自動收一級，資訊不溢出蓋住鄰卡 */
+@container (max-height:540px){
+ .slot{grid-template-columns:54px minmax(0,1fr);column-gap:8px;padding:5px 10px}
+ .slot img,#app.tavernMode .slot img{width:36px;height:46px}
+ .slot .name,#app.tavernMode .slot .name{font-size:15px}
+ .slot .lv,#app.tavernMode .slot .lv{font-size:11.5px}
+ .bar,#app.tavernMode .bar{height:7px;margin-top:3px}
+ .bar.exp,#app.tavernMode .bar.exp{display:none}
+ .nums.expNums,#app.tavernMode .nums.expNums{display:none}
+ .nums,#app.tavernMode .nums{font-size:11.5px;line-height:1.35}
+ .slot .bondRow,#app.tavernMode .slot .bondRow{font-size:11px;line-height:1.35}
+}
+@container (max-height:430px){
+ .slot{grid-template-columns:46px minmax(0,1fr);padding:4px 9px}
+ .slot img,#app.tavernMode .slot img{width:30px;height:38px}
+ .slot .name,#app.tavernMode .slot .name{font-size:13.5px}
+ .slot .lv,#app.tavernMode .slot .lv{font-size:10.5px}
+ .slot .bondRow,#app.tavernMode .slot .bondRow{font-size:10.5px;line-height:1.3}
+ .nums,#app.tavernMode .nums{font-size:11px;line-height:1.3}
+}
+@container (max-height:370px){
+ .slot .bondRow,#app.tavernMode .slot .bondRow{display:none}
+}
+/* 矮電腦視窗：右欄與候選卡再收，舞台不被壓扁 */
+@media(min-width:900px) and (max-height:760px){
+ #party,#app.tavernMode #party{padding:9px 9px 6px;gap:6px}
+ #bottom{max-height:58dvh}
+ .dialogue{max-height:30dvh}
+ #bottom.tavernBottom .dialogue{max-height:22dvh}
+ #app.tavernMode .cand img{height:min(96px,15cqh)}
+ #app.tavernMode .cand .ctraitRule{font-size:11px}
+ #app.tavernMode .cand .cstats{font-size:12px;line-height:1.4}
+}
+/* 大螢幕：隊伍卡內容跟著放大，不留空殼 */
+@media(min-width:900px) and (min-height:960px){
+ .slot{grid-template-columns:76px minmax(0,1fr);padding:10px 14px;align-content:space-evenly}
+ .slot img,#app.tavernMode .slot img{width:56px;height:70px}
+ .slot .name,#app.tavernMode .slot .name{font-size:19px}
+ .slot .lv,#app.tavernMode .slot .lv{font-size:14px}
+ .bar,#app.tavernMode .bar{height:11px;margin-top:5px}
+ .bar.exp,#app.tavernMode .bar.exp{height:7px}
+ .nums,#app.tavernMode .nums{font-size:13.5px;line-height:1.5}
+ .slot .bondRow,#app.tavernMode .slot .bondRow{font-size:13px;line-height:1.5}
+ .dialogue{font-size:16.5px}
+}
+
+/* ===== v0.8.4 餐廳桌椅與壁爐比例：桌椅放大到一眼看清、壁爐明顯 =====
+   根因：桌椅用格子高度 cqh 定尺寸，電腦寬扁舞台每格高度小，桌子被壓到
+   只剩椅墊、又與木地板同色融在一起；壁爐在背景圖左緣，cover 裁切後
+   縮在左上被資訊條與 1 號桌蓋住。
+   修法：桌/椅/客人改用 min(cqh,cqw) 同時吃格子寬與高，寬扁格子也放大；
+   桌椅圖加深陰影與飽和度跟地板分開；桌號標籤移到桌旁右下角不遮桌面；
+   餐廳背景放大框景讓壁爐占左側約四分之一寬，桌區往右讓出壁爐位置，
+   客人腰部落在桌面後、椅背在客人後，空桌/入座/離開桌子原地不移位。 */
+#stage.diningStage{background-size:auto 118%;background-position:3% 36%}
+.shopWrap .tables,.visitTables{left:auto;right:2px;width:84%;top:30%;bottom:2px;gap:2px 6px;transform:none}
+.tableScene .tableSet{height:min(58cqh,44cqw);width:auto;max-width:104%;bottom:3%;
+ filter:drop-shadow(0 8px 7px #000d) saturate(1.18) brightness(1.07)}
+.tableScene .chairBack{height:min(45cqh,34cqw);width:auto;bottom:calc(3% + min(58cqh,44cqw) - min(37cqh,29cqw));
+ filter:drop-shadow(0 6px 5px #000c) saturate(1.15) brightness(1.05)}
+.tableScene .guestImg{height:min(50cqh,38cqw);width:auto;bottom:calc(3% + min(58cqh,44cqw) - min(28cqh,22cqw))}
+.tableScene .dishOnTable{height:min(25cqh,20cqw);width:auto;bottom:calc(3% + min(27cqh,21cqw))}
+.tableScene .hearts{left:66%;bottom:calc(6% + min(58cqh,44cqw) + min(18cqh,15cqw))}
+.tableScene .guestName{left:auto;right:1px;bottom:1px;transform:none}
+@media(min-width:900px){
+ #stage.diningStage{background-size:134% auto;background-position:2% 42%}
+ .shopWrap .tables,.visitTables{width:min(880px,76%);right:14px;top:34%;bottom:6px;gap:4px 12px;transform:none}
+ .tableScene .guestName{font-size:12.5px;padding:2px 11px}
+}
+
+/* ===== v0.8.5 餐廳背景不拼貼＋桌椅再放大 =====
+   根因：v0.8.4 背景用 background-size:auto 118% / 134% auto 又沒關
+   background-repeat，舞台比例一變（寬扁視窗）背景圖寬度不足就左右
+   重複拼貼，出現兩個壁爐、兩段櫃台。
+   修法：所有場景背景一律 no-repeat（順查城鎮地圖 .mapWrap、合成爐
+   .furnace、地下城/營火/料理舞台 #stage 本來就是 cover，一併鎖死
+   不重複）；餐廳背景改單張 cover 靠左裁切，壁爐固定在左側一座，
+   桌區往右讓出壁爐欄。桌椅改以 min(51cqh,46cqw) 定高（寬扁格子
+   吃高度、方格吃寬度），桌寬約九成格寬；椅背在客人後、客人腰部
+   落在桌面後、料理在桌面中央，桌號標籤移到桌腳下方地板處不遮桌面。
+   舞台很寬扁（比例≥7:4）時四桌改一排，客人與訂單泡泡都有高度，
+   不再擠成兩排小桌。 */
+#stage,.mapWrap,.furnace{background-repeat:no-repeat}
+#stage.diningStage{background-size:cover;background-position:0% 56%}
+.shopWrap .tables,.visitTables{left:auto;right:2px;width:90%;top:50px;bottom:2px;gap:2px 6px;transform:none}
+.tableScene .tableSet{height:min(51cqh,46cqw);width:auto;max-width:96%;bottom:26px}
+.tableScene .chairBack{height:min(57.1cqh,51.5cqw);width:auto;bottom:calc(26px + min(15.3cqh,13.8cqw))}
+.tableScene .guestImg{height:min(55.1cqh,49.7cqw);width:auto;bottom:calc(26px + min(21.4cqh,19.3cqw))}
+.tableScene .dishOnTable{height:min(18.4cqh,16.6cqw);width:auto;bottom:calc(26px + min(24.5cqh,22.1cqw))}
+.tableScene .hearts{left:67%;bottom:calc(28px + min(69.4cqh,62.6cqw))}
+.tableScene .orderBubble{top:auto;bottom:calc(28px + min(76.5cqh,69cqw))}
+.tableScene .guestName{left:50%;right:auto;bottom:1px;transform:translateX(-50%)}
+.tableCard .missTag{top:2px;right:2px}
+@media(min-width:900px){
+ .shopWrap .tables,.visitTables{width:min(1040px,85%);right:8px;top:54px;bottom:4px;gap:4px 12px}
+}
+@container (min-width:700px) and (max-aspect-ratio:5/4){
+ .shopWrap .tables,.visitTables{top:16%}
+}
+@container (max-height:230px){
+ .tableScene .orderBubble{font-size:11px;min-height:26px;padding:2px 5px}
+ .tableScene .orderBubble img{width:20px;height:20px}
+}
+@container (min-aspect-ratio:7/4){
+ .shopWrap .tables,.visitTables{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr;
+  width:86%;right:6px;top:24%;bottom:4px;gap:6px}
+ .tableScene .orderBubble{font-size:11px;min-height:26px;padding:2px 5px}
+ .tableScene .orderBubble img{width:20px;height:20px}
+ .tableScene .guestName{font-size:11px;padding:1px 7px}
+}
+/* ===== v0.8.6 城鎮地圖加大＋拿掉方向鍵整塊 =====
+   Lila：城鎮下方方向鍵十字鍵加說明文字「超級沒必要」，中央地圖
+   「應該加大」——地圖小小一塊嵌在背景上，食堂/酒館標籤在中央重疊。
+   根因：地圖盒被 top:56px 說明帶與下方方向鍵塊擠壓，矮視窗時
+   地圖跟著縮小，固定字級的標籤相對變寬就互相重疊。
+   修法：城鎮拿掉方向鍵與冗長說明整塊（#bottom.mapBottom 不顯示，
+   空間全給舞台，點標籤直接進去，點地圖走過去照舊）；地圖改以
+   舞台容器單位等比放大到填滿舞台（寬吃滿或高吃滿，圖不裁切、
+   房子/池塘/洞口都完整），兩側剩餘空間用同一張圖模糊壓暗墊底，
+   不再是小圖嵌在空背景上；標籤貼各自房子正上方，字級與最大寬度
+   跟著地圖寬度縮放（cqw），矮視窗/法文長標籤也不重疊；
+   隊伍小人改以腳底為錨點跟著地圖等比放大。 */
+#stage:has(>.mapWrap)::before{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;
+ background:#100b20a6;backdrop-filter:blur(7px) saturate(.85);-webkit-backdrop-filter:blur(7px) saturate(.85)}
+.mapWrap{top:50%;bottom:auto;left:50%;right:auto;transform:translate(-50%,calc(-50% + 23px));
+ width:min(100cqw,calc(80cqh - 37px));height:auto;aspect-ratio:900/1125;
+ background-size:100% 100%;background-position:center;container-type:size;z-index:1;
+ box-shadow:0 0 0 2px #c9a24b88,0 14px 44px #000c}
+.mapPlace{font-size:clamp(11px,4.4cqw,17px);padding:.42em .85em;min-height:40px;
+ width:max-content; /* 不加的話靠右的酒館標籤 shrink-to-fit 被地圖右緣截斷、擠成方塊 */
+ max-width:47cqw;white-space:normal;line-height:1.25;text-align:center}
+.sprite{transform:translate(-50%,-100%)}
+.mapWrap .leader{width:clamp(46px,14cqw,88px);height:auto;aspect-ratio:62/78}
+.mapWrap .follower{width:clamp(36px,11cqw,68px);height:auto;aspect-ratio:48/60}
+#bottom.mapBottom:empty{display:none} /* 只藏城鎮的空底欄；其他場景填入內容自動顯示，不怕 class 殘留 */
+/* ===== v0.8.7 橫版城鎮地圖：房子完整、標籤貼屋頂、無留空無模糊墊底 =====
+   Lila 電腦版截圖：直版地圖 cover 裁切後食堂/酒館房子被裁掉，
+   標籤指著池塘草地，只剩左下屋頂一角——「你倒是說說看酒館跟餐廳在哪」。
+   修法：新畫一張橫版城鎮圖（assets/town_wide.jpg，左食堂、右酒館、
+   上方中央洞口、池塘小橋小路，房子完整在畫面內），電腦寬版用橫版圖、
+   手機用原直版圖；地圖一律填滿整個舞台（100%×100%，不裁切房子、
+   不留空、不墊模糊底圖），標籤用各自圖的屋頂座標貼在房子正上方，
+   任何視窗比例標籤都跟著房子，不指空地。方向鍵維持拿掉。 */
+#stage:has(>.mapWrap)::before{display:none} /* 拿掉模糊壓暗墊底 */
+.mapWrap{top:0;bottom:0;left:0;right:0;transform:none;width:auto;height:auto;
+ aspect-ratio:auto;background-size:100% 100%;background-position:center;box-shadow:none}
+
+/* ===== v0.9.0 階段3 餐廳豐富：熟客・裝潢・節日・聲望解鎖新桌包廂 =====
+   裝潢/節日/包廂全用生成像素真圖疊放（去背 webp），不 CSS 拼形；
+   桌數 4→5→6→包廂時格線改 3 欄/4 欄，包廂占兩格寬，桌子不移位原則不變。 */
+.decorLayer{position:absolute;pointer-events:none;image-rendering:pixelated;filter:drop-shadow(0 5px 5px #000a)}
+.decorWall{top:46px;left:1%;width:min(170px,23%);z-index:2}
+.decorLight1{top:36px;left:50%;transform:translateX(-50%);width:min(430px,60%);z-index:3;opacity:.97}
+.decorLight2{top:32px;left:50%;transform:translateX(-50%);width:min(150px,24%);z-index:3}
+.decorFire{left:0;top:21%;bottom:auto;width:min(218px,26%);height:45%;object-fit:fill;z-index:3}
+.decorFire.lv2{top:19%;width:min(240px,28%);height:49%;filter:drop-shadow(0 0 18px #ffb02088) drop-shadow(0 5px 5px #000a) saturate(1.15)}
+.festGarland{top:34px;left:0;width:100%;height:78px;object-fit:cover;object-position:50% 0;z-index:2;opacity:.96}
+.shopWrap.fireUp .tables,.shopWrap.fireUp .visitTables{width:84%}
+@media(min-width:900px){
+ .shopWrap.fireUp .tables,.shopWrap.fireUp .visitTables{width:min(980px,80%)}
+ .decorWall{width:min(210px,20%)}
+ .decorFire{width:min(252px,25%)}.decorFire.lv2{width:min(278px,27%)}
+ .festGarland{height:92px}
+}
+.shopWrap .tables.n5,.shopWrap .tables.n6,.visitTables.n5,.visitTables.n6{grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr}
+.shopWrap .tables.n7,.visitTables.n7{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr}
+.tableCard.privateCard{grid-column:span 2}
+.visitCell.privateCell{grid-column:span 2}
+.tableScene .privateBg{position:absolute;left:50%;bottom:2%;transform:translateX(-50%);height:min(88cqh,88cqw);width:auto;max-width:98%;z-index:0;image-rendering:pixelated;filter:drop-shadow(0 6px 6px #000b);pointer-events:none}
+.tableScene .privateTag{position:absolute;top:1px;left:4px;z-index:8;background:linear-gradient(#ffe28a,#f2b63c);color:#3a2703;border:2px solid #8a6420;border-radius:999px;font-size:11px;font-weight:1000;padding:1px 9px;pointer-events:none}
+.tableScene .orderBubble .favTag{color:#d6336c;font-weight:1000;white-space:nowrap}
+.tableScene .orderBubble .festTag{color:#b35c00;font-weight:1000;white-space:nowrap}
+@container (min-aspect-ratio:7/4){
+ .shopWrap .tables.n5,.shopWrap .tables.n6,.visitTables.n5,.visitTables.n6{grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;top:20%}
+ .shopWrap .tables.n7,.visitTables.n7{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;top:20%}
+}
+.menuCard .festBadge{position:absolute;top:5px;right:5px;z-index:3;background:linear-gradient(#ffb35c,#f27d3c);color:#3a1c03;border:2px solid #fff3d6;border-radius:999px;font-size:11.5px;font-weight:1000;padding:1px 7px;box-shadow:0 0 12px #ffb35c}
+.menuCard .pickBadge{top:auto;bottom:5px}
+.festBanner{background:linear-gradient(#4a2c08,#3a2008);border:2px solid #ffb35c;border-radius:11px;padding:7px 10px;margin:7px 0;font-size:13.5px;font-weight:900;color:#ffe9bb;line-height:1.5;white-space:pre-line}
+.unlockBar{height:10px;background:#120d22;border:1px solid #7d68b8;border-radius:5px;overflow:hidden;margin:4px 0 2px}
+.unlockBar i{display:block;height:100%;background:linear-gradient(90deg,#3ddc68,#ffd94d)}
+.guestGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.guestCard{background:#17112a;border:2px solid #c9a24b;border-radius:12px;padding:7px 8px;display:flex;gap:8px;align-items:flex-start;min-width:0}
+.guestCard.unmet{opacity:.62;border-color:#7d68b8}
+.guestCard img{width:52px;height:66px;object-fit:contain;image-rendering:pixelated;flex:0 0 auto}
+.guestCard.unmet img{filter:brightness(0) opacity(.4)}
+.guestCard .gInfo{min-width:0;flex:1 1 auto}
+.guestCard .gName{font-weight:1000;font-size:14.5px;line-height:1.25}
+.guestCard .gHearts{color:#ff8ac2;font-size:12px;font-weight:1000}
+.guestCard .gSub{font-size:11.5px;font-weight:800;color:#cbbcf5;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}
+.satBar{height:8px;background:#120d22;border:1px solid #7d68b8;border-radius:4px;overflow:hidden;margin:3px 0}
+.satBar i{display:block;height:100%;background:linear-gradient(90deg,#ff8ac2,#ffd94d)}
+.decorPreview{position:relative;height:196px;border:2.5px solid #c9a24b;border-radius:13px;overflow:hidden;margin:7px 0;background-size:cover;background-position:0% 56%}
+.decorPreview .decorWall{top:8px;left:28%;width:20%}
+.decorPreview .decorLight1{top:2px;width:62%}
+.decorPreview .decorLight2{top:0;width:24%}
+.decorPreview .decorFire{top:auto;bottom:0;width:min(240px,26%);height:auto}.decorPreview .decorFire.lv2{top:auto;width:34%;height:auto}
+.decorPreview .festGarland{top:0;height:64px}
+.decorPreview .previewTable{position:absolute;right:4%;bottom:2%;width:min(330px,40%);max-height:94%;object-fit:contain;z-index:4;image-rendering:pixelated;filter:drop-shadow(0 6px 5px #000a);pointer-events:none}
+.decorGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.decorCard{background:#17112a;border:2px solid #c9a24b;border-radius:12px;padding:7px 8px;text-align:center;min-width:0}
+.decorCard img{width:100%;height:104px;object-fit:contain;image-rendering:pixelated;display:block}
+.decorCard .dName{font-weight:1000;font-size:14.5px;line-height:1.3}
+.decorCard .dPips{color:#ffd94d;font-size:13px;letter-spacing:2px}
+.decorCard .dSub{font-size:11.5px;font-weight:800;color:#cbbcf5;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}
+.decorCard button{width:100%;margin-top:6px;padding:8px 4px;font-size:13.5px}
+@media(min-width:900px){
+ .guestGrid{grid-template-columns:repeat(3,1fr)}
+ .decorGrid{grid-template-columns:repeat(4,1fr)}
+ .decorPreview{height:240px}
+ .guestCard img{width:62px;height:80px}
+}
+@media(max-width:380px){.guestGrid,.decorGrid{grid-template-columns:1fr 1fr;gap:6px}.guestCard img{width:44px;height:56px}}
+.tables.n5 .orderBubble,.tables.n6 .orderBubble,.tables.n7 .orderBubble,
+.visitTables.n5 .orderBubble,.visitTables.n6 .orderBubble,.visitTables.n7 .orderBubble{font-size:10.5px;min-height:24px;padding:2px 5px;gap:3px;white-space:nowrap}
+.tables.n5 .orderBubble img,.tables.n6 .orderBubble img,.tables.n7 .orderBubble img{width:17px;height:17px}
+.tables.n7 .orderBubble .dishName,.tables.n6 .orderBubble .dishName{display:none}
+.tables.n7 .orderBubble .favTag,.tables.n7 .orderBubble .festTag{font-size:9.5px}
+.tables.n5 .guestName,.tables.n6 .guestName,.tables.n7 .guestName,
+.visitTables.n5 .guestName,.visitTables.n6 .guestName,.visitTables.n7 .guestName{font-size:10px;padding:1px 6px;max-width:99%;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:900px){
+ .tables.n5 .orderBubble,.tables.n6 .orderBubble,.tables.n7 .orderBubble{font-size:12px}
+ .tables.n7 .orderBubble .dishName,.tables.n6 .orderBubble .dishName{display:inline}
+ .tables.n5 .guestName,.tables.n6 .guestName,.tables.n7 .guestName{font-size:11.5px}
+}
+@media(prefers-reduced-motion:reduce){.tableScene .guestImg.happy,.tableScene .hearts{animation:none}}
+
+/* ===== v0.9.1 裝潢圖層對位＋手機戰鬥舞台加大 =====
+   裝潢根因：底圖本身已有壁爐/掛毯/吊燈，裝潢圖再疊上去就變兩個；
+   且底圖用 cover 裁切、圖層用容器百分比定位，舞台比例一變全部錯位，
+   燈籠串素材下緣還被切掉一半。修法：底圖換成沒有壁爐/掛畫/吊燈的
+   空房間（左牆與中央牆面留空），燈籠串換完整素材、牆飾/壁爐素材
+   清掉邊緣殘片；所有圖層改放進與底圖同比例的 .diningScene 場景盒，
+   座標一律用底圖百分比（掛畫貼中央空牆、燈具掛樑下、壁爐貼左牆
+   落在牆腳、節日拱門框住壁爐），cover 裁切到哪圖層就跟到哪，
+   預覽改 4:3 全圖不裁切，營業實景同一套座標。 */
+.diningScene{position:absolute;z-index:1;left:0;pointer-events:none;
+ top:calc((100cqh - max(75cqw,100cqh))*.56);
+ width:max(100cqw,133.334cqh);height:max(75cqw,100cqh);
+ background-size:100% 100%;background-repeat:no-repeat}
+.diningScene .decorWall{left:45%;top:12%;width:17%;z-index:2}
+.diningScene .decorWall.lv2{left:45.8%;top:10.5%;width:15.5%}
+.diningScene .decorLight1{left:27%;top:0;width:46%;transform:none;z-index:3}
+.diningScene .decorLight2{left:43.25%;top:0;width:13.5%;transform:none;z-index:3}
+.diningScene .decorFire{left:.2%;top:auto;bottom:45.5%;width:20%;height:auto;object-fit:contain;z-index:2}
+.diningScene .decorFire.lv2{left:0;bottom:45%;width:21.5%}
+.diningScene .festGarland{left:.5%;top:1.5%;width:20%;height:auto;object-fit:contain;z-index:2}
+.decorPreview{height:auto;aspect-ratio:4/3;container-type:size;background:none}
+.decorPreview .diningScene{inset:0;width:auto;height:auto;top:0}
+.diningScene .previewTable{position:absolute;right:10%;bottom:3%;width:33%;max-height:none;object-fit:contain;z-index:4;image-rendering:pixelated;filter:drop-shadow(0 6px 5px #000a);pointer-events:none}
+.diningScene .previewTable.base{right:4%;width:40%}
+/* 手機戰鬥：舞台被隊伍卡（經驗列/羈絆列）與指令區壓扁、下方還留
+   一大片空白（app 高度沒扣掉殼的底欄）。修法：app 高度扣底欄、
+   戰鬥時隊伍卡收掉經驗/羈絆列、指令區收緊，省下的高度全給舞台，
+   怪物夥伴依舞台高度放大，兩排錯開、名牌血條完整。電腦版不動。 */
+@media(max-width:899px){
+ #app{height:calc(100dvh - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ body{padding-bottom:0}
+ #bottom{padding-bottom:10px}
+ #app:has(#stage>.enemies) #party{padding:12px 5px 4px}
+ #app:has(#stage>.enemies) .slot{padding:3px 5px}
+ #app:has(#stage>.enemies) .slot img{width:24px;height:30px}
+ #app:has(#stage>.enemies) .slot .name{font-size:13.5px}
+ #app:has(#stage>.enemies) .slot .lv{font-size:9.5px}
+ #app:has(#stage>.enemies) .bar{height:6px;margin-top:2px}
+ #app:has(#stage>.enemies) .bar.exp,#app:has(#stage>.enemies) .nums.expNums,
+ #app:has(#stage>.enemies) .slot .bondRow{display:none}
+ #app:has(#stage>.enemies) .nums{font-size:10px;line-height:1.3}
+ #app:has(#stage>.enemies) #bottom{padding:6px 8px 8px}
+ #app:has(#stage>.enemies) .battleBar{padding:5px 8px;font-size:12.5px;min-height:0}
+ #app:has(#stage>.enemies) .battleWho{font-size:13.5px}
+ #app:has(#stage>.enemies) .grid2{gap:6px;margin-top:6px}
+ #app:has(#stage>.enemies) .grid2 button{padding:7px 4px;font-size:14px;min-height:46px;line-height:1.25}
+ #stage:has(>.enemies) .enemies{top:clamp(42px,13cqh,72px)}
+ #stage:has(>.enemies) .enemy img{height:min(150px,30cqh,32cqw)}
+ #stage:has(>.enemies) .enemy.boss img{height:min(190px,34cqh,52cqw)}
+ #stage:has(>.enemies) .heroes{bottom:clamp(8px,5cqh,32px)}
+ #stage:has(>.enemies) .heroes img{height:min(158px,30cqh,26cqw)}
+}
+
+/* ===== v0.9.2 地下城結算精簡＋拿掉方向鍵＋節點拉開＋舞台加大 =====
+   Lila 截圖：戰鬥結算說明佔半屏、方向鍵佔位、節點上下重疊。
+   根因：結算文字每項一行又擠在方向鍵旁的窄欄裡折行，底部欄撐到
+   半屏，舞台被壓扁後節點垂直間距（舞台高 12%）小於節點直徑。
+   修法：地下城拿掉方向鍵、說明改全寬幾行重點（金幣・經驗・好感
+   合併一行、掉落一行、裂縫一行）；探索時隊伍卡比照戰鬥收掉
+   經驗/羈絆列，省下的高度全給舞台；節點座標交錯拉開（分支左右
+   錯半列、上下間距加大）、節點直徑依舞台高封頂不重疊、標籤
+   貼節點下方不壓下一列，隱藏房間移到地圖邊緣不擠鄰居。 */
+#bottom.floorBottom{padding:7px 10px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.floorHint{background:#17112a;border:1.5px solid #7d68b8;border-radius:10px;
+ padding:7px 11px;font-size:14px;line-height:1.5}
+.floorNode{width:clamp(32px,9.8cqh,46px);height:clamp(32px,9.8cqh,46px);
+ font-size:clamp(14px,4.4cqh,20px)}
+.floorParty{width:clamp(44px,15cqh,68px);height:clamp(36px,12cqh,54px)}
+@media(max-width:899px){
+ #app:has(#stage>.floorMap) #party{padding:12px 5px 4px}
+ #app:has(#stage>.floorMap) .slot{padding:3px 5px}
+ #app:has(#stage>.floorMap) .slot img{width:24px;height:30px}
+ #app:has(#stage>.floorMap) .slot .name{font-size:13.5px}
+ #app:has(#stage>.floorMap) .slot .lv{font-size:9.5px}
+ #app:has(#stage>.floorMap) .bar{height:6px;margin-top:2px}
+ #app:has(#stage>.floorMap) .bar.exp,#app:has(#stage>.floorMap) .nums.expNums,
+ #app:has(#stage>.floorMap) .slot .bondRow{display:none}
+ #app:has(#stage>.floorMap) .nums{font-size:10px;line-height:1.3}
+}
+@media(min-width:900px){
+ .floorMap{width:min(940px,calc(100% - 20px));top:8px;bottom:8px}
+ .floorNode{width:clamp(38px,9.8cqh,58px);height:clamp(38px,9.8cqh,58px);
+  font-size:clamp(16px,4.4cqh,25px)}
+ .floorParty{width:clamp(56px,15cqh,92px);height:clamp(45px,12cqh,74px)}
+ .floorHint{font-size:14.5px}
+ #bottom.floorBottom{padding:9px 11px 11px}
+}
+
+/* ===== v0.9.4 餐桌位置＋泡泡標籤不重疊＋裝潢預覽＋關閉返回 =====
+   Lila iPhone 截圖：營業中 5 桌上排整排坐在櫃台上、訂單泡泡文字
+   溢出格子互相重疊、桌號標籤被下一排泡泡壓住；裝潢升級後預覽是
+   空房間（沒桌椅沒裝潢），關閉/返回按了回不去（覆蓋層沒移除，
+   商店在底下重繪、面板還蓋著，JS 已修）。
+   修法：桌區整塊下移到地板區（舞台 43% 起，櫃台前緣在約 53%，
+   上排桌腳落在地板、客人與泡泡在櫃台前），手機營業時隊伍卡比照
+   戰鬥收掉經驗/羈絆列，省下的高度全給舞台；桌/客人/泡泡/標籤
+   全部收進自己格子內（泡泡貼格頂、標籤貼格底、桌椅放大），
+   5 桌時下排兩桌置中均勻排布；裝潢預覽不用容器單位場景盒
+   （iPhone Safari 預覽圖層消失），改明確 inset 定位，地板上
+   擺三張目前桌椅＋牆飾/燈具/壁爐/節日裝飾全顯示。 */
+.shopWrap .tables,.visitTables{top:43%;bottom:2px;left:auto;right:2px;width:90%;gap:4px 6px;transform:none}
+.shopWrap.fireUp .tables,.shopWrap.fireUp .visitTables{width:84%}
+.shopWrap .tables.n5,.visitTables.n5{grid-template-columns:repeat(6,1fr)}
+.shopWrap .tables.n5 .tableCard,.visitTables.n5 .visitCell{grid-column:span 2}
+.shopWrap .tables.n5 .tableCard:nth-child(4),.visitTables.n5 .visitCell:nth-child(4){grid-column:2/span 2}
+.tableScene .tableSet{height:min(58cqh,72cqw);width:auto;max-width:94%;bottom:20px}
+.tableScene .chairBack{height:min(52cqh,60cqw);width:auto;bottom:calc(20px + min(13cqh,16cqw))}
+.tableScene .guestImg{height:min(50cqh,60cqw);width:auto;bottom:calc(20px + min(24cqh,30cqw))}
+.tableScene.decorTable .guestImg{left:35%} /* 裝潢桌中央有燭台，客人坐左邊座位才看得見臉 */
+.tableScene .dishOnTable{height:min(20cqh,24cqw);width:auto;bottom:calc(20px + min(25cqh,31cqw))}
+.tableScene .hearts{left:68%;bottom:calc(22px + min(56cqh,68cqw))}
+.tableScene .orderBubble{top:1px;bottom:auto;max-width:98%;overflow:hidden;
+ font-size:11px;min-height:25px;padding:2px 5px;gap:3px;white-space:nowrap}
+.tableScene .orderBubble img{width:18px;height:18px}
+.tableScene .orderBubble .dishName{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tableScene .guestName{bottom:1px;max-width:98%;overflow:hidden;text-overflow:ellipsis;font-size:10.5px;padding:1px 6px}
+.tables.n5 .orderBubble .dishName{display:none} /* 3 欄時泡泡只留料理圖＋標籤＋價格，不溢出 */
+@media(max-width:899px){
+ #app:has(.shopWrap) #party{padding:12px 5px 4px}
+ #app:has(.shopWrap) .slot{padding:3px 5px}
+ #app:has(.shopWrap) .slot img{width:24px;height:30px}
+ #app:has(.shopWrap) .slot .name{font-size:13.5px}
+ #app:has(.shopWrap) .slot .lv{font-size:9.5px}
+ #app:has(.shopWrap) .bar{height:6px;margin-top:2px}
+ #app:has(.shopWrap) .bar.exp,#app:has(.shopWrap) .nums.expNums,
+ #app:has(.shopWrap) .slot .bondRow{display:none}
+ #app:has(.shopWrap) .nums{font-size:10px;line-height:1.3}
+}
+@media(min-width:900px){
+ .shopWrap .tables,.visitTables{width:min(1040px,88%);right:8px;top:40%;bottom:6px;gap:6px 12px}
+ .shopWrap.fireUp .tables,.shopWrap.fireUp .visitTables{width:min(980px,82%)}
+ .tableScene .orderBubble{font-size:12.5px;min-height:30px}
+ .tableScene .orderBubble img{width:24px;height:24px}
+ .tables.n5 .orderBubble .dishName{display:inline}
+ .tableScene .guestName{font-size:12px;padding:2px 10px}
+}
+@container (min-aspect-ratio:7/4){
+ .shopWrap .tables,.visitTables{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr;
+  width:88%;right:6px;top:36%;bottom:4px;gap:6px}
+ .shopWrap.fireUp .tables,.shopWrap.fireUp .visitTables{width:84%}
+ .shopWrap .tables.n5,.shopWrap .tables.n6,.visitTables.n5,.visitTables.n6{
+  grid-template-columns:repeat(6,1fr);grid-template-rows:1fr 1fr;top:30%}
+ .shopWrap .tables.n6 .tableCard,.visitTables.n6 .visitCell{grid-column:span 2}
+ .shopWrap .tables.n7,.visitTables.n7{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;top:30%}
+}
+/* 裝潢預覽：明確定位不用容器單位，地板三桌＋目前裝潢全顯示 */
+.decorPreview{container-type:normal}
+.decorPreview .diningScene.previewScene{inset:0;left:0;top:0;width:100%;height:100%}
+.diningScene .previewTable{right:auto;max-height:none}
+.diningScene .previewTable.pvBackL{left:23%;bottom:27%;width:23%}
+.diningScene .previewTable.pvBackR{left:auto;right:5%;bottom:27%;width:23%}
+.diningScene .previewTable.pvFront{left:39%;bottom:3%;width:29%}
+.diningScene .previewTable.pvBackL.base,.diningScene .previewTable.pvBackR.base{width:27%}
+.diningScene .previewTable.pvFront.base{left:35%;width:34%}
+/* 面板標題列黏住頂部：捲到裝潢卡下面，關閉按鈕隨時按得到 */
+.panelHead{position:sticky;top:-11px;z-index:6;background:#2b2050;
+ padding:8px 2px 7px;margin:-6px -2px 2px;border-bottom:1.5px solid #c9a24b66}
+/* 客人露出臉：基本圓桌縮小、客人坐高一點；裝潢桌客人坐左座、泡泡偏右不擋臉 */
+.tableScene:not(.decorTable) .tableSet{height:min(47cqh,55cqw)}
+.tableScene .guestImg{height:min(49cqh,58cqw);bottom:calc(20px + min(27cqh,34cqw))}
+.tableScene .guestImg{left:38%}
+.tableScene.decorTable .guestImg{left:32%}
+.tableScene.decorTable .orderBubble{left:61%}
+@media(max-width:899px){.tableScene .orderBubble .dishName{display:none}}
+/* 7 桌（包廂）格子窄：泡泡標籤縮小、包廂牌移到泡泡下方不重疊 */
+.tables.n7 .orderBubble,.visitTables.n7 .orderBubble{font-size:10px;min-height:23px;padding:1px 4px}
+.tables.n7 .orderBubble img,.visitTables.n7 .orderBubble img{width:15px;height:15px}
+.tables.n7 .guestName,.visitTables.n7 .guestName{font-size:9.5px;padding:1px 4px}
+.tableScene .privateTag{top:29px;left:2px;font-size:10px;padding:1px 7px}
+/* 參觀食堂（還沒開店）：說明與按鈕收緊，舞台留給桌子看得見 */
+#bottom.visitBottom{max-height:48dvh;overflow-y:auto;padding-top:7px}
+#bottom.visitBottom .dialogue{font-size:13.5px;line-height:1.4;min-height:0;max-height:19dvh;overflow-y:auto;padding:7px 10px}
+#bottom.visitBottom .btnrow{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}
+#bottom.visitBottom .btnrow button{padding:8px 6px;font-size:13.5px;min-height:42px;line-height:1.25}
+#bottom.visitBottom .btnrow button:first-child,#bottom.visitBottom .btnrow button:last-child{grid-column:span 2}
+@media(min-width:900px){
+ .tables.n7 .orderBubble{font-size:12px}
+ .tables.n7 .guestName{font-size:11px}
+ #bottom.visitBottom{max-height:54dvh}
+ #bottom.visitBottom .dialogue{max-height:none;font-size:14.5px}
+}
+
+/* ===== v0.9.5 客人完整露出＋上菜鈕不蓋桌＋寶箱揭曉框不截字 =====
+   Lila iPhone 截圖「客人在哪裡呢⋯⋯」：蕾絲桌椅升級後客人整個人在
+   桌椅圖後面、又正對左椅背，只露一顆頭；下排客人被蓋在舞台底部的
+   上菜大按鈕遮住。根因：桌椅是一張圖（兩張高椅背＋桌子），客人圖層
+   在它後面，桌子又大又高，客人上半身全被椅背與桌巾吃掉。
+   修法：桌椅圖拆後層＋前景層（JS 同圖兩份，前景用 clip-path 只留
+   桌面/桌巾/燭台/花瓶），客人夾在中間——椅背在客人後、桌面在客人
+   腰前，上半身完整露出；桌子縮小下移、客人放大坐高，腰落在桌面後；
+   桌區上移一點把高度給客人；上菜大按鈕改放底部欄，不再蓋舞台。
+   寶箱「字遮住了」：揭曉框內容比矮舞台高、標題被框蓋、裝備名被框
+   底截斷。修法：框避開標題、圖示/字級依舞台高縮放、內容完整入框，
+   底部按鈕改格線＋隊伍卡收緊，省下的高度全給舞台。 */
+.shopWrap .tables,.visitTables{top:38%}
+.tableScene .tableBack{z-index:1}
+.tableScene .tableFront{z-index:3;pointer-events:none}
+.tableScene.tlv2 .tableFront{clip-path:polygon(37% 4%,63% 4%,63% 36%,85% 42%,86% 94%,14% 94%,15% 42%,37% 36%)}
+.tableScene.tlv1 .tableFront{clip-path:polygon(40% 3%,61% 3%,61% 30%,86% 38%,84% 62%,62% 66%,60% 97%,40% 97%,38% 66%,16% 62%,14% 38%,40% 30%)}
+.tableScene.tlv0 .tableFront{clip-path:polygon(21% 16%,79% 16%,80% 58%,64% 62%,66% 98%,34% 98%,36% 62%,20% 58%)}
+.tableScene .tableSet{height:min(50cqh,66cqw);width:auto;max-width:94%;bottom:17px}
+.tableScene.tlv0 .tableSet{height:min(40cqh,50cqw)}
+.tableScene .guestImg{height:min(68cqh,86cqw);width:auto;
+ left:calc(50% - min(15cqh,20cqw));bottom:calc(15px + min(2cqh,3cqw));z-index:2}
+.tableScene.tlv0 .guestImg{left:calc(50% - min(11cqh,14cqw))}
+.tableScene .chairBack{height:min(58cqh,72cqw);width:auto;
+ left:calc(50% - min(11cqh,14cqw));bottom:calc(17px + min(9cqh,11cqw));z-index:1}
+/* 包廂占兩格寬：客人/桌子縮回與其他桌同比例，不變巨人 */
+.tableScene.privateScene .guestImg{height:min(54cqh,62cqw)}
+.tableScene.privateScene .tableSet{height:min(40cqh,52cqw)}
+.tableScene.privateScene .privateBg{height:min(82cqh,82cqw)}
+@media(max-width:899px){
+ .tables.n7 .orderBubble .spTag,.tables.n7 .orderBubble .favTag,
+ .tables.n7 .orderBubble .festTag{display:none}
+ .tables.n7 .orderBubble{left:calc(50% + min(5cqh,7cqw))}
+}
+.tableScene .dishOnTable{height:min(17cqh,22cqw);width:auto;z-index:4;
+ left:calc(50% + min(7cqh,9cqw));bottom:calc(17px + min(27cqh,36cqw))}
+.tableScene.tlv0 .dishOnTable{bottom:calc(17px + min(24cqh,30cqw))}
+.tableScene .hearts{left:calc(50% - min(12cqh,16cqw));
+ bottom:calc(20px + min(64cqh,80cqw))}
+.tableScene .orderBubble{left:calc(50% + min(10cqh,13cqw));top:1px}
+.tableScene .guestName{bottom:1px}
+/* 上菜按鈕在底部欄：靜態排版，永遠不蓋舞台客人/桌子 */
+#bottom .serveBar{position:relative;left:auto;right:auto;bottom:auto;
+ width:auto;transform:none;margin-bottom:6px}
+#bottom .serveBar .serveMain{min-height:52px}
+#bottom .serveBar .serveCancel{min-height:52px}
+/* v0.9.7 自動上菜：桌上金幣、聲望星星飄起、收入聲望資訊條跳動 */
+.tableScene .coinPile{position:absolute;left:calc(50% + min(9cqh,11cqw));bottom:calc(15px + min(20cqh,25cqw));z-index:7;
+ background:#3a2703e8;color:#ffe28a;border:2px solid #ffd94d;border-radius:999px;padding:2px 9px;
+ font-size:13px;font-weight:1000;white-space:nowrap;pointer-events:none;animation:coinPop .5s cubic-bezier(.2,1.6,.4,1)}
+.tableScene .repStarsFloat{position:absolute;left:50%;bottom:calc(20px + min(58cqh,72cqw));transform:translateX(-50%);z-index:7;
+ color:#ffe14d;font-size:15px;font-weight:1000;text-shadow:0 2px 3px #000;white-space:nowrap;pointer-events:none;
+ animation:repFloat 1.6s ease-out forwards}
+@keyframes coinPop{from{transform:scale(.4) translateY(10px);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes repFloat{from{transform:translate(-50%,8px);opacity:0}25%{opacity:1}to{transform:translate(-50%,-26px);opacity:.95}}
+.shopStrip .stripStats.tick{animation:stripTick .55s ease-out;color:#ffe28a}
+@keyframes stripTick{0%{transform:scale(1)}35%{transform:scale(1.09)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.tableScene .coinPile,.tableScene .repStarsFloat,.shopStrip .stripStats.tick{animation:none}}
+/* v0.9.7 上菜不誤觸打烊：營業底部欄固定高度，忙碌/選桌/閒置三種狀態
+   舞台與桌子位置完全不移位——以前底部高度一變，下排客人位置跟著跳，
+   點第二位客人時打烊鈕正好滑到手指下被誤觸結算 */
+#bottom.shopBottom{height:176px;flex:0 0 176px;overflow:hidden;display:flex;flex-direction:column}
+#bottom.shopBottom .dialogue{flex:1 1 auto;min-height:0;overflow-y:auto}
+#bottom.shopBottom .serveBar,#bottom.shopBottom .btnrow{flex:0 0 auto}
+@media(min-width:900px){#bottom.shopBottom{height:168px;flex-basis:168px}}
+@media(max-height:740px){#bottom.shopBottom{height:164px;flex-basis:164px}}
+@media(min-width:900px){
+ .shopWrap .tables,.visitTables{top:40%}
+ .shopWrap.fireUp .tables,.shopWrap.fireUp .visitTables{width:min(980px,82%)}
+}
+@container (min-aspect-ratio:7/4){
+ .shopWrap .tables,.visitTables{top:36%}
+ .shopWrap .tables.n5,.shopWrap .tables.n6,.visitTables.n5,.visitTables.n6,
+ .shopWrap .tables.n7,.visitTables.n7{top:30%}
+}
+/* 寶箱揭曉框：標題不被蓋、稀有度/裝備名/數值完整在框內 */
+#stage:has(.chestWrap) .tavernSign{z-index:7}
+.chestWrap{padding:54px 12px 10px;justify-content:center}
+.chestWrap .itemCard{width:min(360px,94%);max-height:calc(100cqh - 56px);overflow:hidden;
+ padding:9px 12px 10px;line-height:1.4}
+.chestWrap .itemCard img{width:auto;height:min(84px,26cqh);max-width:62%}
+.chestWrap .itemName .rarity{font-size:14px;letter-spacing:1px;margin-left:7px;white-space:nowrap}
+.chestWrap .itemName{font-size:21px;line-height:1.25;margin:1px 0;overflow-wrap:anywhere}
+.chestWrap .itemStats{font-size:14px;line-height:1.45}
+.chestWrap .bSub{font-size:11.5px;font-weight:800;color:#cbbcf5;line-height:1.4}
+.chestWrap .legend{font-size:10.5px;margin-top:5px;line-height:1.5}
+@container (max-height:320px){
+ .chestWrap{padding-top:50px}
+ .chestWrap .itemCard{padding:7px 10px 8px;font-size:13.5px}
+ .chestWrap .itemCard img{height:min(44px,16cqh)}
+ .chestWrap .itemName{font-size:19px}
+ .chestWrap .bSub{font-size:11px}
+ .chestWrap .legend{font-size:9.5px;letter-spacing:-.2px;margin-top:3px;white-space:nowrap}
+}
+/* 寶箱底部：按鈕格線收緊＋手機隊伍卡收掉經驗/羈絆列，高度給舞台 */
+#bottom.chestBottom{padding:6px 8px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#bottom.chestBottom .dialogue{font-size:13.5px;line-height:1.45;padding:7px 10px}
+#bottom.chestBottom .btnrow{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+#bottom.chestBottom .btnrow button{min-height:46px;padding:7px 6px;font-size:14.5px;line-height:1.25}
+#bottom.chestBottom .btnrow button:first-child,#bottom.chestBottom .btnrow button:last-child{grid-column:span 2}
+/* 小餐館開張：可愛菜單本真圖按鈕只寫「今日菜單」，點進去選菜看食材；
+   開店經營/全隊吃掉完整入畫不被底欄切 */
+#bottom.openBottom{padding:6px 8px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.menuBookBtn{display:block;margin:0 auto;padding:0;background:none;border:none;
+ box-shadow:none;position:relative;line-height:0;cursor:pointer}
+.menuBookBtn img{width:min(196px,54vw);height:auto;image-rendering:pixelated;
+ filter:drop-shadow(0 6px 6px #000a);pointer-events:none}
+.menuBookBtn .menuBookLabel{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);
+ background:linear-gradient(#ffe28a,#f2b63c);color:#3a2703;border:2.5px solid #8a6420;
+ border-radius:999px;padding:3px 22px;font-size:18px;font-weight:1000;line-height:1.35;
+ white-space:nowrap;box-shadow:0 3px 0 #8a6420,0 6px 14px #0009;pointer-events:none}
+.menuBookBtn:active{transform:scale(.97)}
+@media(min-width:900px){.menuBookBtn img{width:220px}}
+html[lang="fr"] #bottom.openBottom .choiceTitle{font-size:14.5px}
+html[lang="fr"] #bottom.openBottom .choiceSub{font-size:11px}
+html[lang="fr"] #bottom.openBottom .mgmtRow button{font-size:12px}
+#bottom.openBottom .choiceRow{gap:7px;margin-top:7px}
+#bottom.openBottom .choiceBtn{padding:8px 5px;min-height:58px}
+#bottom.openBottom .choiceTitle{font-size:16px}
+#bottom.openBottom .choiceSub{font-size:11.5px;line-height:1.35}
+#bottom.openBottom .mgmtRow{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+#bottom.openBottom .mgmtRow button{min-height:40px;padding:6px 4px;font-size:13px;line-height:1.25}
+@media(max-width:899px){
+ #app:has(#bottom.openBottom) #party{padding:12px 5px 4px}
+ #app:has(#bottom.openBottom) .slot{padding:3px 5px}
+ #app:has(#bottom.openBottom) .slot img{width:24px;height:30px}
+ #app:has(#bottom.openBottom) .slot .name{font-size:13.5px}
+ #app:has(#bottom.openBottom) .slot .lv{font-size:9.5px}
+ #app:has(#bottom.openBottom) .bar{height:6px;margin-top:2px}
+ #app:has(#bottom.openBottom) .bar.exp,#app:has(#bottom.openBottom) .nums.expNums,
+ #app:has(#bottom.openBottom) .slot .bondRow{display:none}
+ #app:has(#bottom.openBottom) .nums{font-size:10px;line-height:1.3}
+ #app:has(.chestWrap) #party{padding:12px 5px 4px}
+ #app:has(.chestWrap) .slot{padding:3px 5px}
+ #app:has(.chestWrap) .slot img{width:24px;height:30px}
+ #app:has(.chestWrap) .slot .name{font-size:13.5px}
+ #app:has(.chestWrap) .slot .lv{font-size:9.5px}
+ #app:has(.chestWrap) .bar{height:6px;margin-top:2px}
+ #app:has(.chestWrap) .bar.exp,#app:has(.chestWrap) .nums.expNums,
+ #app:has(.chestWrap) .slot .bondRow{display:none}
+ #app:has(.chestWrap) .nums{font-size:10px;line-height:1.3}
+}
+
+/* ===== v1.0.0 路徑整齊＋菜單底欄不遮＋裝潢 Lv.5＋金幣去處 =====
+   Lila 三截圖：地下城節點左右錯半列，路徑線看起來歪歪的；選菜單
+   烹飪備餐 sticky 浮層蓋住料理卡特製區；裝潢 Lv.2 就滿級，
+   5583 G 沒地方花。修法：節點改對稱整齊排版（左右同高、橫線
+   水平、斜線鏡像對稱）；菜單面板改「標題＋可捲內容＋底部固定
+   欄」三段式，固定欄在捲動區外，永遠不遮料理卡，捲到底看得完；
+   裝潢四種各擴到 Lv.5（新樣式真圖、加成與價格逐級遞增），
+   另加金幣去處：擴建桌位（提前開第5/6桌/包廂）＋高級食材採購
+   （開店前買罕見食材，越買越貴、明天重置）。 */
+.panel.menuPanel{display:flex;flex-direction:column;height:100%;overflow:hidden;padding-bottom:0}
+.panel.menuPanel .panelHead{position:static;flex:0 0 auto}
+.menuScroll{flex:1 1 auto;min-height:0;overflow-y:auto;padding:2px 2px 12px;scrollbar-width:thin}
+.panel.menuPanel .menuFoot{position:static;flex:0 0 auto;margin:0 -11px;
+ padding:9px 11px calc(9px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+ background:#1d1730;border-top:2px solid #c9a24b}
+.diningScene .decorWall.lv3{left:45.2%;top:9.5%;width:16%}
+.diningScene .decorWall.lv4{left:45%;top:9%;width:16.5%}
+.diningScene .decorWall.lv5{left:44.6%;top:8.5%;width:17.5%}
+.diningScene .decorLight2.lv3{left:42.5%;width:15%}
+.diningScene .decorLight2.lv4{left:41.75%;width:16.5%}
+.diningScene .decorLight2.lv5{left:41%;width:18%}
+.diningScene .decorFire.lv3{left:0;bottom:44.5%;width:22.5%}
+.diningScene .decorFire.lv4{left:0;bottom:44.5%;width:23.5%}
+.diningScene .decorFire.lv5{left:0;bottom:44.5%;width:24.5%}
+.tableScene.tlv3 .tableFront,.tableScene.tlv4 .tableFront,.tableScene.tlv5 .tableFront{
+ clip-path:polygon(38% 20%,62% 20%,70% 43%,81% 48%,81% 99%,19% 99%,19% 48%,30% 43%)}
+.tableScene.tlv3 .tableSet,.tableScene.tlv4 .tableSet,.tableScene.tlv5 .tableSet{height:min(54cqh,72cqw)}
+.spendHead{font-weight:1000;color:#ffe28a;margin:13px 0 2px;font-size:16px}
+.menuCard .pickBadge{top:5px;bottom:auto} /* 徽章回右上角，不壓特製區文字 */
+.menuCard .festBadge{left:5px;right:auto;top:34px}
+
+/* ===== v1.0.0 階段4 收集：裝備三格 / 套裝 / 圖鑑 / 成就稱號 ===== */
+#dexBtn{padding:2px 7px}
+.gearRow{display:grid;grid-template-columns:44px 1fr;gap:7px;align-items:center;background:#17112a;border:2px solid #7d68b8;border-radius:12px;padding:6px 8px;margin:6px 0}
+.gearRow .gWho{text-align:center}
+.gearRow .gWho img{width:36px;height:44px;object-fit:contain;image-rendering:pixelated}
+.gearRow .gName{font-weight:1000;font-size:13px;line-height:1.15}
+.setBadge{display:inline-block;background:#14351f;border:1.5px solid #3ddc68;color:#9be15d;border-radius:999px;padding:0 7px;font-size:11px;font-weight:1000;white-space:nowrap}
+.gearSlots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;min-width:0}
+.gearSlot{background:#241a42;border:2px dashed #7d68b8;color:#cbbcf5;border-radius:10px;padding:4px 2px 3px;text-align:center;box-shadow:none;min-width:0}
+.gearSlot.filled{border-style:solid;background:#2b2050;color:#fff8e7}
+.gearSlot img{width:34px;height:34px;object-fit:contain;image-rendering:pixelated;display:block;margin:0 auto}
+.gearSlot .gsLabel{font-size:11px;font-weight:1000;line-height:1.2}
+.gearSlot .gsName{font-size:10.5px;font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slotTag{display:inline-block;border:1.5px solid #c9a24b;color:#ffe28a;border-radius:999px;padding:0 8px;font-size:12px;font-weight:1000;margin:2px}
+.setBox{background:#12291a;border:2px solid #3ddc68;border-radius:12px;padding:8px 10px;margin:8px 0;font-size:14px;font-weight:800;line-height:1.6;text-align:left}
+.setBox .off{opacity:.55}
+.dexHead{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:7px 0}
+.dexHead .dh{background:#17112a;border:2px solid #c9a24b;border-radius:12px;padding:7px 4px;text-align:center;font-weight:1000;font-size:14px;line-height:1.35}
+.dexHead .dh small{display:block;color:#ffe28a;font-size:12px}
+.bagCard.unseen img{filter:brightness(0) opacity(.55)}
+.bagCard.unseen.dishDex img{filter:grayscale(1) opacity(.38)}
+.achRow{display:grid;grid-template-columns:44px 1fr auto;gap:8px;align-items:center;background:#17112a;border:2px solid #7d68b8;border-radius:12px;padding:7px 9px;margin:6px 0}
+.achRow.done{border-color:#ffd94d;background:#2b2410}
+.achRow .aIcon{font-size:28px;text-align:center}
+.achRow .aName{font-weight:1000;font-size:15px}
+.achRow .aSub{font-size:12.5px;font-weight:800;color:#cbbcf5;line-height:1.4}
+.achRow button{padding:7px 9px;font-size:13px}
+.achToast{pointer-events:none;position:absolute;left:50%;top:52px;transform:translateX(-50%);z-index:90;background:#2b2410f2;border:2.5px solid #ffd94d;color:#ffe9bb;border-radius:14px;padding:10px 16px;font-weight:1000;font-size:15px;text-align:center;box-shadow:0 10px 30px #000c;white-space:pre-line;max-width:92%;animation:serveBarPop .3s cubic-bezier(.2,1.5,.4,1)}
+@media(max-width:380px){#dexBtn{padding:2px 5px}.gearRow{grid-template-columns:38px 1fr;padding:5px}.gearSlot img{width:28px;height:28px}}
+@media(min-width:900px){.gearSlot img{width:44px;height:44px}.gearRow .gWho img{width:46px;height:56px}.achRow .aName{font-size:16.5px}}
+
+/* ===== v1.1.2 桌椅＋背景比例 =====
+   Lila 營業截圖「桌椅的大小是不是不太對勁」「背景的比例也不對」：
+   Lv.3-5 桌椅圖本身椅背又高又窄、桌面小又高（圖寬高比 ~0.99，
+   Lv.2 是 1.16），7 桌時每桌又被格子壓小，看起來像細長王座；
+   背景吊燈 Lv.3-5 寬 15-18% 又正掛在掛畫正前方把畫擋住，
+   掛畫/壁爐也比櫃台大一號。修法：Lv.3-5 桌椅重畫成寬椅背＋
+   寬圓桌（寬高比 1.43-1.69，與 Lv.1/2 同一比例家族）；桌椅改
+   以寬度定尺寸（舊的高度定尺寸＋max-width 會把寬圖橫向壓扁），
+   桌區上移給桌椅更多高度，客人縮回坐姿比例（頭略高於椅背、
+   腰在桌面後）；吊燈縮小並移到櫃台左上方不再擋畫，掛畫/壁爐
+   縮回與櫃台協調的大小，底圖維持 4:3 場景盒等比不拉伸。 */
+.shopWrap .tables,.visitTables{top:35%}
+.tableScene .tableSet{width:min(98cqw,68cqh);height:auto;max-width:none;bottom:17px}
+.tableScene.tlv0 .tableSet{width:min(96cqw,74cqh)}
+.tableScene.tlv1 .tableSet{width:min(97cqw,66cqh)}
+.tableScene.tlv3 .tableSet{width:min(104cqw,94cqh)}
+.tableScene.tlv4 .tableSet{width:min(104cqw,90cqh)}
+.tableScene.tlv5 .tableSet{width:min(102cqw,84cqh)}
+.tableScene.tlv3 .tableFront,.tableScene.tlv4 .tableFront,.tableScene.tlv5 .tableFront{
+ clip-path:polygon(41% 16%,59% 16%,61% 38%,77% 45%,79% 99%,21% 99%,23% 45%,39% 38%)}
+.tableScene .guestImg{height:min(67cqh,85cqw);width:auto;
+ left:calc(50% - min(24cqh,28cqw));bottom:calc(15px + min(3cqh,4cqw))}
+.tableScene.tlv0 .guestImg{left:calc(50% - min(19cqh,23cqw))}
+.tableScene .chairBack{height:min(54cqh,66cqw);
+ left:calc(50% - min(15cqh,18cqw));bottom:calc(17px + min(7cqh,9cqw))}
+.tableScene.privateScene .tableSet{width:min(54cqw,90cqh);height:auto}
+.tableScene.privateScene .guestImg{height:min(52cqh,34cqw)}
+.tableScene .dishOnTable{height:min(16cqh,20cqw);
+ left:calc(50% + min(6cqh,7cqw));bottom:calc(17px + min(25cqh,31cqw))}
+.tableScene .hearts{left:calc(50% - min(17cqh,21cqw));
+ bottom:calc(20px + min(56cqh,68cqw))}
+/* 背景裝潢：吊燈不擋掛畫、大小與櫃台協調（座標為底圖百分比） */
+.diningScene .decorWall.lv3{left:46%;top:10.5%;width:14%}
+.diningScene .decorWall.lv4{left:45.75%;top:10.5%;width:14.5%}
+.diningScene .decorWall.lv5{left:45.5%;top:10%;width:15%}
+.diningScene .decorLight2{left:31.25%;width:11.5%}
+.diningScene .decorLight2.lv3{left:31%;width:12%}
+.diningScene .decorLight2.lv4{left:30.75%;width:12.5%}
+.diningScene .decorLight2.lv5{left:30.25%;width:13.5%}
+.diningScene .decorFire.lv3{bottom:45.5%;width:20%}
+.diningScene .decorFire.lv4{bottom:45.5%;width:20.5%}
+.diningScene .decorFire.lv5{bottom:45.5%;width:21%}
+/* 裝潢預覽：新桌椅較寬，預覽桌跟著放大一點 */
+.diningScene .previewTable.pvBackL,.diningScene .previewTable.pvBackR{width:26%}
+.diningScene .previewTable.pvFront{left:36.5%;width:33%}
+@media(min-width:900px){.shopWrap .tables,.visitTables{top:38%}}
+@container (min-aspect-ratio:7/4){
+ .shopWrap .tables,.visitTables{top:34%}
+ .shopWrap .tables.n5,.shopWrap .tables.n6,.visitTables.n5,.visitTables.n6,
+ .shopWrap .tables.n7,.visitTables.n7{top:29%}
+}
+/* ===== v1.1.2 地下城節點真圖：不用 icon 圓點，改像素圖磚 =====
+   戰鬥=當層怪物、守護者/小Boss=守門怪、寶箱/營火/採集/事件=
+   對應場景與人物真圖；完成=圖變淡+綠勾徽章，樓梯鎖著=鎖徽章。 */
+.floorNode{width:clamp(44px,12.5cqh,60px);height:clamp(44px,12.5cqh,60px);
+ border-radius:15px;background:#241a42;overflow:visible;padding:0}
+.floorNode .nodeArt{position:absolute;inset:0;width:100%;height:100%;
+ object-fit:cover;border-radius:13px;image-rendering:pixelated;pointer-events:none}
+.floorNode .nodeBadge{position:absolute;right:-6px;top:-6px;z-index:2;
+ width:20px;height:20px;border-radius:50%;background:#1d7a3a;border:2px solid #d8ffd8;
+ color:#fff;font-size:12px;font-weight:1000;line-height:16px;text-align:center;
+ box-shadow:0 2px 6px #000a}
+.floorNode .nodeBadge.lock{background:#5a430f;border-color:#ffd94d;font-size:11px}
+.floorNode.cleared .nodeArt{filter:grayscale(.55) brightness(.72)}
+.floorNode.lockedStairs .nodeArt{filter:grayscale(.5) brightness(.75)}
+.floorNode.adjacent{box-shadow:0 0 0 2px #ffd94d,0 0 16px #ffd94d99,0 5px 10px #000b}
+.floorNode .nodeLabel{z-index:2}
+@media(min-width:900px){.floorNode{width:clamp(52px,12.5cqh,72px);height:clamp(52px,12.5cqh,72px)}}
+/* 節點圖變大，路徑跟著加寬：未走虛線、相鄰發亮、走過實線都放大 */
+.floorPaths line{stroke-width:6px;stroke-dasharray:10px 7px;stroke-linecap:round;
+ filter:drop-shadow(0 2px 3px #000c)}
+.floorPaths line.next{stroke-width:8px;stroke-dasharray:12px 7px}
+.floorPaths line.walked,.floorPaths line.walking{stroke-width:9px;stroke-dasharray:none}
+
+/* ===== v1.2.0 毛毛實玩建議：操作區不裁切可捲、響應式、比例統一、篩選與詳情 ===== */
+#bottom{max-height:48dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;
+ padding-bottom:calc(9px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#bottom .btnrow{position:sticky;bottom:0;background:#241b3d;padding:6px 0 2px;z-index:3}
+#bottom.shopBottom{height:auto;max-height:48dvh;overflow-y:auto}
+.candidates{max-height:calc(100% - 58px);overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px;scrollbar-width:thin}
+.panel{width:min(720px,100%);-webkit-overflow-scrolling:touch;scrollbar-width:thin;
+ padding-bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.panelHead{position:sticky;top:-10px;background:#2b2050;z-index:5;padding:8px 0 6px;margin-top:-8px}
+.bagGrid{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}
+.bagCard img{width:52px;height:52px}
+.bagCard img.charImg{width:56px;height:72px}
+.bagCard img.dishImg2{width:64px;height:64px;object-fit:cover;border-radius:9px}
+.slot{cursor:pointer}.slot.empty{cursor:default}
+.slot img,.cand img,.heroes img,.gearRow .gWho img{aspect-ratio:13/17;object-fit:contain}
+.cand{cursor:pointer}#app.tavernMode .cand img{display:block;margin:0 auto;width:54px;height:70px}
+@media(max-width:899px) and (max-height:660px){#app.tavernMode .cand img{width:40px;height:52px}}
+@media(max-width:899px){html[lang="fr"] #app.tavernMode .cand img{width:44px;height:57px}}.cand .cHint{font-size:11px;font-weight:900;color:#ffd94d;margin-top:3px}
+header button img{width:19px;height:19px;object-fit:contain;vertical-align:-4px;margin-right:2px;image-rendering:pixelated}
+.filterRow{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0}
+.filterRow button{padding:6px 11px;font-size:13px;min-height:36px;border-radius:999px}
+.filterRow button.off{background:linear-gradient(#4b3a7d,#33265c);color:#fff8e7;border-color:#9b84d8;box-shadow:0 3px 0 #1c1436}
+.heroDetail{display:grid;grid-template-columns:118px 1fr;gap:10px;align-items:start;background:#17112a;border:2.5px solid #c9a24b;border-radius:14px;padding:10px;margin:7px 0}
+.heroDetail>img{width:118px;height:154px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 6px 5px #000a)}
+.heroDetail .hdName{font-size:21px;font-weight:1000;line-height:1.2}
+.heroDetail .hdSub{color:#ffe28a;font-weight:900;font-size:13.5px;line-height:1.45}
+.heroDetail .hdLine{font-size:14px;font-weight:800;line-height:1.55;margin-top:5px;white-space:pre-line}
+button.gearRow{color:#fff8e7;box-shadow:none}
+.statGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:7px 0}
+.statGrid .sg{background:#17112a;border:1.5px solid #7d68b8;border-radius:10px;padding:6px 4px;text-align:center;font-weight:1000;font-size:15px;line-height:1.3}
+.statGrid .sg small{display:block;color:#cbbcf5;font-size:11px;font-weight:900}
+.tierTint1{filter:saturate(1.25) hue-rotate(8deg)}
+.tierTint2{filter:saturate(1.5) brightness(1.08) drop-shadow(0 0 5px #ffe14d88)}
+.tierTint3{filter:saturate(1.45) hue-rotate(38deg) drop-shadow(0 0 5px #3ddc6888)}
+.tierTint4{filter:saturate(1.6) brightness(1.12) drop-shadow(0 0 8px #ffb020aa)}
+.eventArt{position:absolute;left:50%;top:17%;transform:translateX(-50%);width:min(118px,30cqh);height:min(118px,30cqh);object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 7px 6px #000a);z-index:4;pointer-events:none}
+.achRow .aIcon{font-size:20px;font-weight:1000;color:#ffe28a;background:#3a2c12;border:1.5px solid #c9a24b;border-radius:50%;width:40px;height:40px;line-height:37px;margin:0 auto}
+@media(min-width:600px) and (max-width:899px){
+ #app{max-width:640px;width:min(640px,98vw);box-shadow:0 0 0 2px #c9a24b55,0 18px 60px #000c}
+ .slot img{width:36px;height:47px}.cand img{width:74px;height:97px}
+ .candidates{left:26px;right:26px;gap:12px}
+ .heroes img{width:92px;height:120px}.enemy img{width:112px;height:112px}
+}
+@media(min-width:900px){.bagGrid{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}.heroDetail{grid-template-columns:150px 1fr}.heroDetail>img{width:150px;height:196px}}
+@media(max-width:380px){.heroDetail{grid-template-columns:92px 1fr}.heroDetail>img{width:92px;height:120px}.bagGrid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}header button img{display:none}}
+@media(max-height:620px){#bottom{max-height:54dvh}.dialogue{font-size:14.5px}}
+@media(max-width:430px){header{padding:0 4px;gap:2px;font-size:11.5px}header small{display:none}header button{padding:2px 4px;font-size:11.5px}#gold{padding:2px 5px;font-size:11px}}
+
+/* ===== v1.2.1 寶箱框不擋字：矮舞台改橫式卡（圖左文右），
+   拿掉 max-height+overflow:hidden 的靜默截字，屬性/說明/限職業/稀有度表完整入框 ===== */
+.chestWrap{padding:46px 10px 6px;overflow-y:auto}
+.chestWrap .itemCard{max-height:none;overflow:visible;margin:auto 0}
+.chestWrap>img{height:min(190px,calc(100cqh - 56px));width:auto;max-width:92%;margin:auto 0}
+.chestWrap .itemDesc{font-size:13px;line-height:1.4;font-weight:700;color:#e8ddff}
+#bottom.chestBottom .dialogue{font-size:13px;padding:6px 10px}
+#bottom.chestBottom .btnrow button{min-height:42px}
+@container (max-height:400px){
+ .chestWrap{padding-top:44px}
+ .chestWrap .itemCard{display:grid;grid-template-columns:58px minmax(0,1fr);column-gap:9px;align-items:center;text-align:left;padding:8px 11px}
+ .chestWrap .itemCard>img{grid-row:1/span 4;width:58px;height:min(58px,22cqh);justify-self:center}
+ .chestWrap .itemName{font-size:19px}
+ .chestWrap .itemStats{font-size:13.5px;line-height:1.35}
+ .chestWrap .itemDesc{font-size:12.5px;line-height:1.35}
+ .chestWrap .bSub{font-size:11px;line-height:1.35}
+ .chestWrap .legend{grid-column:1/-1;text-align:center;font-size:10px;margin-top:5px;line-height:1.4;white-space:normal}
+}
+@container (max-height:290px){
+ .chestWrap{padding-top:42px}
+ .chestWrap .itemCard{grid-template-columns:42px minmax(0,1fr);column-gap:7px;padding:6px 9px}
+ .chestWrap .itemCard>img{width:42px;height:min(42px,18cqh)}
+ .chestWrap .itemName{font-size:17px}.chestWrap .itemName .rarity{font-size:12px}
+ .chestWrap .itemStats{font-size:12.5px}
+ .chestWrap .itemDesc{font-size:11.5px}
+ .chestWrap .bSub{font-size:10.5px}
+ .chestWrap .legend{font-size:9.5px;margin-top:3px}
+}
+@container (max-height:230px){
+ .chestWrap .itemCard{grid-template-columns:34px minmax(0,1fr);padding:5px 8px}
+ .chestWrap .itemCard>img{width:34px;height:34px}
+ .chestWrap .itemName{font-size:16px}
+ .chestWrap .itemStats{font-size:12px;line-height:1.3}
+ .chestWrap .itemDesc{font-size:11px;line-height:1.3}
+ .chestWrap .bSub{font-size:10px;line-height:1.3}
+ .chestWrap .legend{font-size:9px}
+}
+/* v1.2.1 升級成長明示：每人加多少寫在演出框裡 */
+.levelUpFx .luGains{background:#120d22d9;border:2px solid #ffd94d;border-radius:12px;
+ padding:6px 14px;font-size:14.5px;font-weight:1000;line-height:1.55;color:#ffe9bb;white-space:pre-line}
+@media(min-width:900px){.levelUpFx .luGains{font-size:17px}}
+
+/* ===== v1.2.3 經濟/難度/版面修正 ===== */
+#saveToast{top:44px;left:10px;right:auto}
+@media(min-width:900px){#saveToast{top:100px;left:12px;right:auto}}
+.menuBookBtn img{width:min(150px,42vw)}
+@media(min-width:900px){.menuBookBtn img{width:170px}}
+#bottom.openBottom .choiceBtn{min-height:52px;padding:7px 5px}
+#bottom.openBottom .mgmtRow{grid-template-columns:repeat(3,1fr)}
+#bottom.openBottom .mgmtRow button{min-height:38px;font-size:12.5px}
+.btnrow:has(.replayBtn){justify-content:center}
+.btnrow .replayBtn{flex:0 1 68%;margin-top:16px;min-height:38px;padding:6px 10px;font-size:13px;opacity:.92}
+.floorPaths line.hiddenPath{stroke:#3ddc68;stroke-width:8px;stroke-dasharray:12px 7px;filter:drop-shadow(0 0 5px #3ddc68) drop-shadow(0 1px 2px #000)}
+.floorPaths line.hiddenPath.next{stroke:#8dffb0;stroke-width:10px}
+.mapWrap{--town-char-h:clamp(64px,20cqh,104px)}
+.mapWrap .leader,.mapWrap .follower{height:var(--town-char-h);width:auto;aspect-ratio:auto;object-fit:contain;object-position:center bottom;transform:translate(-50%,-100%)}
+.mapWrap .sprite[data-sprite^="hero_"]{height:calc(var(--town-char-h)*1.07)}
+.mapWrap .sprite[data-sprite="hero_aira"],.mapWrap .sprite[data-sprite="hero_vera"]{height:calc(var(--town-char-h)*1.12)}
+.heroes img[data-sprite^="hero_"]{transform:scale(1.07);transform-origin:bottom center}
+.heroes img[data-sprite="hero_aira"],.heroes img[data-sprite="hero_vera"]{transform:scale(1.12)}
+.heroes img.current{animation:hop .45s infinite alternate}
+@media(max-width:520px){html[lang="fr"] header{gap:1px;padding:0 2px;font-size:10.5px}html[lang="fr"] header button{padding:2px 3px;font-size:10.5px}html[lang="fr"] #gold{padding:2px 3px;font-size:10px}html[lang="fr"] header>span:first-child{display:none}}
+/* ===== v1.2.4 酒館招募卡簡化（Lila：顯示等級和名字就好，其他點進去看）=====
+   卡面只留大人物＋名字＋Lv＋點卡提示＋招募鈕；職業/個性/好感/HP/MP/
+   攻防速/技能/裝備全在點卡後的詳情頁。省下的高度全還給人物圖：
+   手機約 148px 高（舊 70px）、桌面約 240px 高（舊被後段規則壓回 70px），
+   並以舞台 cqh/cqw 封頂，矮視窗自動收一級，卡片不撐出舞台。 */
+#app.tavernMode .cand{display:flex;flex-direction:column;align-items:center;padding:8px 6px 7px}
+#app.tavernMode .cand img{width:auto;height:min(148px,32cqh,38cqw);max-width:100%;margin:0 auto;
+ filter:drop-shadow(0 7px 6px #000a)}
+#app.tavernMode .cand .cname{display:block;font-size:17px;line-height:1.25;margin-top:4px;white-space:normal}
+#app.tavernMode .cand .cclass{display:block;font-size:13px;line-height:1.3;margin:1px 0 0}
+#app.tavernMode .cand .cHint{font-size:11.5px;margin:3px 0 6px}
+#app.tavernMode .cand button{width:100%;min-height:44px;font-size:14.5px;margin-top:auto}
+@media(max-height:660px){
+ #app.tavernMode .cand img{height:min(112px,27cqh,38cqw)}
+ #app.tavernMode .cand .cname{font-size:15.5px}
+ #app.tavernMode .cand button{min-height:40px}
+}
+@media(min-width:600px) and (max-width:899px){
+ #app.tavernMode .cand img{height:min(190px,36cqh,30cqw)}
+ #app.tavernMode .cand .cname{font-size:19px}
+ #app.tavernMode .cand .cclass{font-size:14px}
+}
+@media(min-width:900px){
+ #app.tavernMode .cand{padding:12px 10px 10px}
+ #app.tavernMode .cand img{height:min(240px,38cqh,24cqw)}
+ #app.tavernMode .cand .cname{font-size:22px;margin-top:6px}
+ #app.tavernMode .cand .cclass{font-size:15px}
+ #app.tavernMode .cand .cHint{font-size:12.5px;margin:4px 0 8px}
+ #app.tavernMode .cand button{min-height:50px;font-size:16px}
+}
+@media(min-width:900px) and (max-height:760px){
+ #app.tavernMode .cand img{height:min(168px,30cqh,24cqw)}
+ #app.tavernMode .cand .cname{font-size:19px}
+}
+/* 法文舊規則把人物壓到 24px，卡面簡化後法文一樣放大（名字長，字收一號） */
+@media(max-width:899px){
+ html[lang="fr"] #app.tavernMode .cand img{width:auto;height:min(148px,32cqh,38cqw)}
+ html[lang="fr"] #app.tavernMode .cand .cname{font-size:15px}
+ html[lang="fr"] #app.tavernMode .cand .cclass{font-size:12px}
+ html[lang="fr"] #app.tavernMode .cand button{min-height:42px}
+}
+@media(max-width:899px) and (max-height:660px){
+ html[lang="fr"] #app.tavernMode .cand img{height:min(112px,27cqh,38cqw)}
+}
+/* ===== v1.2.5 合成台去說明欄（Lila：直接一個鐵爐圖示，下面已經有說明，
+   不要說明欄就可以點到開始合成不用往下拉）=====
+   上方四行成功率/手續費說明欄移除，標題列改放鐵爐圖示；
+   成功率/手續費/失敗消失在爐子下方標籤、裝備卡與確認頁都還在。
+   選滿 3 件（或選好強化裝備）時，開始合成鈕直接接在爐子下方、
+   裝備格之前，不用往下拉找按鈕。 */
+.panelHead:has(.furnaceIcon) .panelTitle{margin-right:auto}
+.panelHead .furnaceIcon{width:54px;height:54px;flex:0 0 auto;object-fit:contain;
+ filter:drop-shadow(0 3px 5px #000a)}
+/* v1.3.1 鐵爐插槽固定 54px，手機電腦一致 */
+/* v1.2.5 招募卡名字縮小（Lila：把名字的字體縮小一點就不用有下拉的需要）
+   名字各尺寸收一級、行距與提示間距收緊，矮視窗人物圖 cqh 上限再降，
+   整張卡含招募按鈕不用往下拉就完整可見（手機/電腦/矮視窗）。 */
+#app.tavernMode .cand .cname{font-size:14.5px;line-height:1.2;margin-top:3px}
+#app.tavernMode .cand .cclass{font-size:12px}
+#app.tavernMode .cand .cHint{margin:2px 0 5px}
+@media(max-height:660px){#app.tavernMode .cand .cname{font-size:13.5px}}
+@media(min-width:600px) and (max-width:899px){
+ #app.tavernMode .cand .cname{font-size:16px}
+}
+@media(min-width:900px){
+ #app.tavernMode .cand{padding:10px 10px 9px}
+ #app.tavernMode .cand img{height:min(228px,36cqh,24cqw)}
+ #app.tavernMode .cand .cname{font-size:17px;margin-top:4px}
+ #app.tavernMode .cand .cclass{font-size:13.5px}
+ #app.tavernMode .cand .cHint{margin:3px 0 6px}
+}
+@media(min-width:900px) and (max-height:760px){
+ #app.tavernMode .cand img{height:min(156px,27cqh,24cqw)}
+ #app.tavernMode .cand .cname{font-size:15.5px}
+}
+@media(max-width:899px){
+ html[lang="fr"] #app.tavernMode .cand .cname{font-size:13.5px}
+}
+/* v1.2.5 隱藏房比例（Lila：比例顯得很奇怪，角色太小散四角、寶箱浮在紫色方塊上）
+   四人集中站成一排、高度與戰鬥/採集場景一致（36cqh 上限，手機以 cqw 收寬不溢出），
+   寶箱落在隊伍後方地面（腳底影＋去背圖，不再有紫色底方塊）。 */
+.eventPartyRow{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);
+ display:flex;align-items:flex-end;gap:min(16px,3cqw);z-index:5;pointer-events:none}
+.eventPartyRow .sceneHero{position:relative;height:min(150px,36cqh,28cqw);width:auto}
+.eventArt.hiddenChest{top:auto;bottom:calc(3% + min(82px,20cqh,16cqw));
+ width:min(150px,34cqh);height:min(150px,34cqh);z-index:4}
+.hiddenChestShadow{position:absolute;left:50%;bottom:calc(3% + min(76px,18.5cqh,15cqw));
+ transform:translateX(-50%);width:min(150px,34cqh);height:min(26px,6cqh);
+ background:radial-gradient(ellipse at center,#000c 0%,#0000 70%);z-index:3;pointer-events:none}
+/* ===== v1.3.0 主角外觀/職業選擇＋節點彎曲小徑 =====
+   開局選現有角色圖素當外觀＋10 職業之一；舊存檔城鎮地圖「轉職・換外觀」
+   花金幣換（外觀 100 G、轉職 200 G，支出選擇不是稅），數值/技能/可裝
+   裝備依職業，不符職業的身上裝備自動回背包不消失。 */
+.leaderPickPreview{display:flex;gap:14px;align-items:center;background:#17112a;
+ border:2px solid #c9a24b;border-radius:14px;padding:8px 14px;margin:7px 0}
+.leaderPickPreview img{height:118px;width:auto;image-rendering:pixelated;
+ filter:drop-shadow(0 7px 6px #000a)}
+.leaderPickName{font-size:20px;font-weight:1000;color:#ffe28a}
+.leaderPickStats{font-size:13.5px;font-weight:800;color:#e8ddff;line-height:1.6;white-space:pre-line}
+.lookGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.lookBtn{padding:5px 2px 4px}
+.lookBtn img{height:58px;width:auto;display:block;margin:0 auto;image-rendering:pixelated}
+.lookBtn span{display:block;font-size:11.5px;font-weight:900;margin-top:2px}
+.clsGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.clsBtn{padding:8px 2px;font-size:14.5px;font-weight:1000;line-height:1.3}
+.clsBtn small{display:block;font-size:10.5px;font-weight:800;opacity:.85}
+.lookBtn.off,.clsBtn.off{background:linear-gradient(#4b3a7d,#33265c);color:#fff8e7;
+ border-color:#9b84d8;box-shadow:0 3px 0 #1c1436}
+@media(max-width:600px){
+ .leaderPickPreview{padding:6px 10px;gap:10px;margin:5px 0}
+ .leaderPickPreview img{height:76px}
+ .leaderPickName{font-size:17px}
+ .leaderPickStats{font-size:12px;line-height:1.45}
+ .lookBtn{padding:3px 1px 2px}
+ .lookBtn img{height:38px}
+ .lookBtn span{font-size:10.5px;margin-top:1px}
+ .clsBtn{font-size:12px;padding:5px 1px}
+ .clsBtn small{font-size:9.5px}
+}
+/* 節點路徑改彎曲石板小徑（Lila：為什麼路徑一定要這樣，配不上漂亮的節點）
+   深色路基＋一顆顆石板光點沿曲線排，端點收在節點邊緣不穿圖；
+   已走金色、可走亮黃光點往前流（看得出岔路方向）、未開淡奶油、隱藏房綠色。
+   節點直徑依舞台高封頂（11cqh）小於列距，上下不重疊、完整可點。 */
+.floorPaths path{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.floorPaths path.pathUnder{stroke:#1c120ab8;stroke-width:13px}
+.floorPaths path.pathDots{stroke:#e8ddffb0;stroke-width:6.5px;stroke-dasharray:.1px 11px;
+ filter:drop-shadow(0 1px 1px #000c)}
+.floorPaths path.pathDots.next{stroke:#ffe28a;stroke-width:7.5px;stroke-dasharray:.1px 10px;
+ animation:pathFlow .9s linear infinite}
+.floorPaths path.pathDots.walked,.floorPaths path.pathDots.walking{
+ stroke:#ffd94d;stroke-width:7.5px;stroke-dasharray:.1px 9px}
+.floorPaths path.pathDots.walking{animation:pathFlow .5s linear infinite}
+.floorPaths path.pathDots.hiddenPath{stroke:#3ddc68}
+@keyframes pathFlow{to{stroke-dashoffset:-10.1px}}
+.floorNode{width:clamp(40px,11cqh,60px);height:clamp(40px,11cqh,60px)}
+@media(min-width:900px){.floorNode{width:clamp(46px,11cqh,66px);height:clamp(46px,11cqh,66px)}}
+@media(prefers-reduced-motion:reduce){.floorPaths path.pathDots.next,
+ .floorPaths path.pathDots.walking{animation:none}}
+
+.depthPanel{background:linear-gradient(180deg,#fff8e6,#ffeec9);border:3px solid #b8860b;border-radius:14px;padding:8px 10px;color:#4a3205}
+.depthTitle{font-weight:900;font-size:17px;color:#8a5a00}
+.depthRow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.depthChip{display:inline-flex;align-items:center;gap:4px;background:#fffdf4;border:2px solid #e3c878;border-radius:999px;padding:2px 9px 2px 3px;font-weight:800;font-size:14px}
+.depthChip img{width:28px;height:28px;object-fit:contain}
+.depthChip .bar{display:inline-block;width:64px;height:9px;border-radius:99px;background:#e8dcc0;overflow:hidden;vertical-align:middle}
+.depthChip .bar i{display:block;height:100%}
+.depthGate img.foe{width:44px;height:44px;object-fit:contain}
+.depthNote{margin-top:6px;font-size:13.5px;font-weight:700;color:#7a4a12}
+.depthLootLabel{font-weight:900;color:#8a5a00;font-size:14px}
+@media(min-width:900px){.depthChip img{width:34px;height:34px}.depthGate img.foe{width:56px;height:56px}.depthTitle{font-size:19px}}
+
+.menuChips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 0 8px}
+.menuChip{display:inline-flex;align-items:center;gap:4px;background:#241a45;border:2px solid #7d68b8;border-radius:999px;padding:2px 10px 2px 4px;font-weight:800;font-size:13.5px;color:#fff3d6}
+.menuChip img{width:26px;height:26px;object-fit:contain}
+.menuChip button{padding:2px 10px;min-height:30px;font-size:13px;border-radius:999px}
+.menuDetails{margin-top:10px;background:#1b1238;border:2px solid #4b3a7d;border-radius:12px;padding:8px 10px}
+.menuDetails summary{cursor:pointer;font-weight:900;color:#ffe28a;font-size:14.5px;padding:4px 0}
+
+/* ===== v1.3.2 版面與重疊修正 ===== */
+header small{margin-left:5px}
+#saveToast{top:auto!important;left:auto!important;right:12px!important;bottom:12px!important;pointer-events:none;z-index:95}
+.achToast{top:auto!important;bottom:16px!important;left:50%!important;transform:translateX(-50%)!important;z-index:95}
+.gateWeak{top:42px!important;bottom:auto!important}
+.candBody{display:flex;flex-direction:column;align-items:center;width:100%;cursor:pointer}
+.queuedBadge{position:absolute;top:-8px;right:4px;z-index:5;background:linear-gradient(#2d8f4e,#1c6334);color:#eafff0;border:1.5px solid #9be15d;border-radius:999px;padding:1px 6px;font-size:10px;font-weight:900;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 6px #0008}
+#bottom{display:flex;flex-direction:column;gap:6px}
+#bottom>.dialogue{flex:0 1 auto;max-height:24dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#bottom>.btnrow{flex:0 0 auto;margin-top:0}
+.leaderPickPreview{padding:8px 12px;gap:12px}
+.leaderPickPreview img{height:88px}
+.lookGrid{gap:6px}
+.clsGrid{gap:6px}
+.panelBtns{position:sticky;bottom:0;background:linear-gradient(transparent,#1d1730 22%);padding-top:8px;padding-bottom:2px;z-index:4}
+.tableScene .repPop{top:-4px!important}
+.tableScene .guestHeart{top:16px!important}
+.floorNode .nodeLabel{max-width:92px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
