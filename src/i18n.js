@@ -39,6 +39,9 @@ const FR={
 '村長':'Chef du village','老闆娘':'Patronne','酒館老闆娘':'Patronne de la taverne','客人':'Client','全隊':'Toute l’équipe','寶箱開啟':'Coffre ouvert','戰鬥勝利':'Victoire','料理完成':'Plat terminé','小餐館開張':'La cantine ouvre','米娜的料理時間':'Mina cuisine',
 // 開場
 '招募夥伴・深入地下城・開餐館經營':'Recruter · Descendre · Gérer la cantine',
+'梨亞，恭喜妳的「地下城食堂」準備開張！正好村子北邊的地下城最近魔物變活躍了，我這裡貼了不少討伐懸賞。':'Liya, félicitations pour l\'ouverture de ta « Cantine du Donjon » ! Justement, les monstres du donjon au nord s\'agitent ces temps-ci, j\'ai affiché plusieurs primes de chasse.',
+'太好了！打倒魔物既能賺村長的懸賞金，又能順便蒐集稀有食材跟寶箱——聽說越深層的食材越美味呢！':'Parfait ! En battant ces monstres, on gagnera tes primes tout en récoltant des ingrédients rares et des coffres — on dit que plus on descend, plus ils sont délicieux !',
+'有幹勁是好事，但一個人太危險了。先去橡木酒館找齊三位夥伴吧！切記：打不過就主動撤退保住戰利品，全滅可是會兩手空空的。':'J\'aime ton entrain, mais seule c\'est trop dangereux. Recrute d\'abord trois compagnons à la taverne du Chêne ! N\'oublie pas : replie-toi pour garder ton butin, car une défaite totale te ferait tout perdre.',
 '村子北邊的地下城裡，最近半夜都會傳來奇怪的鈴聲……':'La nuit, une clochette étrange sonne dans le donjon au nord du village…',
 '傳說地下城越深，寶箱和稀有食材越好，但怪物也越強。梨亞，先去橡木酒館找齊夥伴吧，一個人太危險了。':'Plus on descend dans le donjon, meilleurs sont les coffres et les ingrédients rares, mais plus les monstres sont forts. Liya, recrute d’abord des compagnons à la taverne du Chêne, seule c’est trop dangereux.',
 '好！招募三位夥伴，組成四人隊伍，我們就出發！':'D’accord ! Recrutons trois compagnons, formons une équipe de quatre, et en route !',
@@ -824,6 +827,11 @@ const FR={
 '地下城入口・樓層掉落預覽（檢查點 ':'Entrée du donjon · Aperçu des butins (palier ',
 '／最深 ':' / max ','先不進去':'Pas maintenant',
 '存檔✓':'Sauver ✓','存檔':'Sauver','背包':'Sac','圖鑑成就':'Collection','圖鑑':'Collection','成就':'','看':'Voir ','詳情':' détails','集':'Collection','草':'Herbes','辣':'Piment','夜':'Nuit','早':'Matin','甜':'Doux',
+// v1.4.3 村長怪物懸賞
+'⚔️ 村長佈告欄・怪物懸賞':'⚔️ Tableau du chef · Primes de chasse',
+'⚔️ 村長懸賞':'⚔️ Primes du chef','⚔️懸賞':'⚔️ Prime','返回城鎮':'Retour au village',
+'點食堂、酒館、村長懸賞或地下城入口標籤直接進去':'Touche la cantine, la taverne, les primes du chef ou l\'entrée du donjon',
+'藥草':'Herbes','經驗':'EXP',
 // 通用
 '第':'Jour ','天':'','。':'. ','！':' !','，':', ','：':' : ','、':', ','；':'; ','～':'–','＋':' + ','／':' / ','・':' · ','「':'« ','」':' »','【':'[','】':'] ','（':' (','）':')','？':' ?','……':'…',
 };
@@ -883,6 +891,36 @@ const TPL={
  },
  sigNeedTwo:{zh:()=>'至少需要 2 份食材才能試作主廚特餐。',fr:()=>'Il faut au moins 2 ingrédients pour créer un plat signature.'},
  sigDoneMsg:{zh:v=>`今日已試作「${v.name}」，明天可以再研發新菜。`,fr:v=>`Plat signature du jour déjà prêt : « ${translateText(v.name)} ». Reviens demain !`},
+ // v1.4.3 村長怪物懸賞模板
+ chiefBoardTitle:{zh:()=>'⚔️ 村長佈告欄・怪物懸賞',fr:()=>'⚔️ Tableau du chef · Primes de chasse'},
+ chiefGreeting:{
+  zh:v=>v.allDone?'村長：今天的懸賞都完成啦！村子安穩多了，明天有新委託再來找我吧。':'村長：地下城最近魔物不少，幫村裡清一清吧！達成條件就能直接找我領賞。',
+  fr:v=>v.allDone?'Chef : Toutes les primes du jour sont accomplies ! Le village est plus sûr, reviens demain !':'Chef : Les monstres s\'agitent dans le donjon. Aide-nous à les chasser et viens réclamer ta prime !'
+ },
+ chiefTitleHunt:{zh:v=>`討伐「${v.name}」×${v.max}`,fr:v=>`Chasser « ${translateText(v.name)} » ×${v.max}`},
+ chiefTitleBoss:{zh:v=>`擊敗 B${v.floor} 守護者「${v.name}」`,fr:v=>`Vaincre le Gardien B${v.floor} « ${translateText(v.name)} »`},
+ chiefTitleDepth:{zh:v=>`深入 B${v.floor} 並平安撤退`,fr:v=>`Atteindre B${v.floor} et revenir sain et sauf`},
+ chiefSubHunt:{zh:v=>`出沒：B${v.floor} 起｜進度 ${v.cur}/${v.max}`,fr:v=>`Dès B${v.floor} | Progrès ${v.cur}/${v.max}`},
+ chiefSubBoss:{zh:v=>`地點：B${v.floor} 樓梯前｜進度 ${v.cur}/${v.max}`,fr:v=>`B${v.floor} (escalier) | Progrès ${v.cur}/${v.max}`},
+ chiefSubDepth:{
+  zh:v=>v.done?`目標：B${v.floor}｜已達成！`:`目標：到達 B${v.floor} 後主動撤退回村`,
+  fr:v=>v.done?`Objectif : B${v.floor} | Accompli !`:`Atteins B${v.floor} puis replie-toi au village`
+ },
+ chiefBtnClaim:{zh:()=>'領取懸賞獎勵',fr:()=>'Réclamer la prime'},
+ chiefBtnClaimed:{zh:()=>'✓ 已領賞',fr:()=>'✓ Réclamé'},
+ chiefBtnProg:{zh:v=>`進行中（${v.cur}/${v.max}）`,fr:v=>`En cours (${v.cur}/${v.max})`},
+ chiefBtnDepthTodo:{zh:v=>`待達成（目標 B${v.floor}）`,fr:v=>`À faire (objectif B${v.floor})`},
+ chiefClaimedToast:{zh:v=>`✓ 已向村長領取懸賞獎勵：${v.rewards}！`,fr:v=>`✓ Prime du chef reçue : ${translateText(v.rewards)} !`},
+ chiefProg:{zh:v=>`⚔️ 村長懸賞：${v.name} ${v.cur}/${v.max}`,fr:v=>`⚔️ Prime du chef : ${translateText(v.name)} ${v.cur}/${v.max}`},
+ chiefReady:{zh:v=>`⚔️ 村長懸賞達成！「${v.title}」可回村找村長領賞！`,fr:v=>`⚔️ Prime accomplie ! « ${v.title} » prête à réclamer au village !`},
+ chiefShortHunt:{zh:v=>`${v.name} ${v.cur}/${v.max}${v.done?'✓':''}`,fr:v=>`${translateText(v.name)} ${v.cur}/${v.max}${v.done?'✓':''}`},
+ chiefShortBoss:{zh:v=>`B${v.floor} ${v.name}${v.done?'✓':''}`,fr:v=>`B${v.floor} ${translateText(v.name)}${v.done?'✓':''}`},
+ chiefShortDepth:{zh:v=>`深入 B${v.floor} 撤退${v.done?'✓':''}`,fr:v=>`B${v.floor} + repli${v.done?'✓':''}`},
+ chiefBannerLine:{
+  zh:v=>`⚔️ 村長怪物懸賞：${v.items}${v.ready?'（有獎勵可領！）':''}`,
+  fr:v=>`⚔️ Primes du chef : ${v.items}${v.ready?' (prime prête !)':''}`
+ },
+ chiefBannerAllDone:{zh:()=>'⚔️ 今日村長怪物懸賞已全數領取【✓】',fr:()=>'⚔️ Toutes les primes du chef du jour sont réclamées [✓]'},
 };
 function T(key,vars){
  const entry=TPL[key];if(!entry)return '';

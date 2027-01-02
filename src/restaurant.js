@@ -1365,7 +1365,7 @@ function nextDay(){
  S.day++;S.buffAtk=S.foodBuff||0;S.foodBuff=0; // 昨晚吃掉的增益只在今天生效
  ensureDailyEconomy(); // v1.2.3 刷新/選隊次數、好感上限、訓練每日重置
  S.party=[leader];S.candidates=freshCandidates(leader.lv);
- S.depth=1;S.maxDepth=0;S.inDungeon=false;S.floor=null;S.returnedToday=false;S.chestGoldTaken=false;S.herbs=3;S.ingredients=S.ingredients.filter(i=>i.premium||i.preserved);S.item=null;S.equipped=false;S.active=-1;MENU=null;S.todayMenu=null;S.dailyOrder=null;S.dailySignature=null;
+ S.depth=1;S.maxDepth=0;S.inDungeon=false;S.floor=null;S.returnedToday=false;S.chestGoldTaken=false;S.herbs=3;S.ingredients=S.ingredients.filter(i=>i.premium||i.preserved);S.item=null;S.equipped=false;S.active=-1;MENU=null;S.todayMenu=null;S.dailyOrder=null;S.dailySignature=null;S.chiefBounties=null;
  renderParty();
  tavern(`第 ${S.day} 天啦！餐館生意不錯嘛。今天想招募哪幾位夥伴？（刷新 ${tavernRefreshCost()} G）${S.buffAtk>0?`\n 昨晚吃飽了：今天全隊攻擊 +${S.buffAtk}（只限今天）`:''}`);
 }

@@ -1,7 +1,155 @@
 /* ===== src/explore.js ===== */
 // ===== 探索模組：地圖 / 洞窟移動與觸發 =====
+// ===== 村長怪物懸賞（v1.4.3）：每日 2 則討伐／深入委託，與食堂熟客料理懸賞互補 =====
+const CHIEF_MON_UNLOCK=[
+ {key:'slime',minDepth:1},{key:'bat',minDepth:1},{key:'mushroom',minDepth:2},
+ {key:'chili',minDepth:4},{key:'crab',minDepth:5},{key:'bear',minDepth:7},{key:'fox',minDepth:7},
+ {key:'rabbit',minDepth:9},{key:'pearl',minDepth:10},{key:'cloud',minDepth:11},{key:'dragon',minDepth:12},
+ {key:'panda',minDepth:13},{key:'grape',minDepth:14},{key:'tanuki',minDepth:15},{key:'mouse',minDepth:16},
+];
+function ensureChiefBounties(){
+ if(!S)return null;
+ if(S.chiefBounties&&S.chiefBounties.day===S.day&&Array.isArray(S.chiefBounties.list))return S.chiefBounties;
+ const reach=Math.max(1,S.lastDepth||1,S.checkpointDepth||1);
+ const pool=CHIEF_MON_UNLOCK.filter(m=>m.minDepth<=reach);
+ const recent=pool.length>3?pool.slice(-Math.ceil(pool.length/2)):pool;
+ const pick=recent[rnd(0,recent.length-1)]||CHIEF_MON_UNLOCK[0];
+ const mon=MON_BASE[pick.key];
+ const huntTarget=reach<=2?2:3;
+ const huntBounty={
+  id:'hunt',kind:'hunt',monKey:pick.key,monName:mon.name,sprite:mon.sprite,
+  floorHint:pick.minDepth,target:huntTarget,progress:0,
+  rewardGold:90+reach*20,rewardHerbs:1,rewardMat:pick.key,rewardMatCount:2,rewardExp:0,claimed:false,
+ };
+ let chalBounty;
+ if(reach>=3){
+  const bossFloor=Math.max(3,Math.floor(reach/3)*3);
+  const boss=BOSS_ROTATION[(bossFloor/3-1)%BOSS_ROTATION.length];
+  const base=MON_BASE[boss.key];
+  chalBounty={
+   id:'boss',kind:'boss',monKey:boss.key,monName:boss.name,sprite:base.sprite,
+   floorHint:bossFloor,target:1,progress:0,
+   rewardGold:160+bossFloor*25,rewardHerbs:0,rewardMat:boss.key,rewardMatCount:3,rewardExp:25+bossFloor*5,claimed:false,
+  };
+ }else{
+  const targetDepth=reach+1;
+  chalBounty={
+   id:'depth',kind:'depth',monKey:'',monName:`B${targetDepth}`,sprite:'chest',
+   floorHint:targetDepth,target:targetDepth,progress:0,
+   rewardGold:120+targetDepth*25,rewardHerbs:2,rewardMat:'',rewardMatCount:0,rewardExp:20+targetDepth*5,claimed:false,
+  };
+ }
+ S.chiefBounties={day:S.day,list:[huntBounty,chalBounty]};
+ return S.chiefBounties;
+}
+function isChiefBountyDone(b){return b&&(b.kind==='depth'?b.progress>=b.target:b.progress>=b.target)}
+function chiefClaimableCount(){
+ const cb=ensureChiefBounties();if(!cb)return 0;
+ return cb.list.filter(b=>isChiefBountyDone(b)&&!b.claimed).length;
+}
+function chiefBountyBannerEl(){
+ const cb=ensureChiefBounties();if(!cb)return null;
+ const active=cb.list.filter(b=>!b.claimed);
+ if(!active.length)return tEl('div','bountyBanner chief done','chiefBannerAllDone');
+ const parts=active.map(b=>{
+  if(b.kind==='hunt')return T('chiefShortHunt',{name:b.monName,cur:b.progress,max:b.target,done:b.progress>=b.target});
+  if(b.kind==='boss')return T('chiefShortBoss',{floor:b.floorHint,name:b.monName,done:b.progress>=b.target});
+  return T('chiefShortDepth',{floor:b.target,done:b.progress>=b.target});
+ });
+ const ready=active.some(b=>isChiefBountyDone(b));
+ return tEl('div','bountyBanner chief'+(ready?' ready':''),'chiefBannerLine',{items:parts.join('｜'),ready});
+}
+function recordChiefBountyKill(foes,depth,isBoss){
+ const cb=ensureChiefBounties();if(!cb||!foes||!foes.length)return [];
+ const notes=[];
+ cb.list.forEach(b=>{
+  if(b.claimed||b.progress>=b.target)return;
+  if(b.kind==='hunt'){
+   const hits=foes.filter(f=>f.mat===b.monKey).length;
+   if(hits>0){
+    b.progress=Math.min(b.target,b.progress+hits);
+    notes.push(b.progress>=b.target
+     ?T('chiefReady',{title:T('chiefTitleHunt',{name:b.monName,max:b.target})})
+     :T('chiefProg',{name:b.monName,cur:b.progress,max:b.target}));
+   }
+  }else if(b.kind==='boss'&&isBoss&&foes.some(f=>f.mat===b.monKey)){
+   b.progress=1;
+   notes.push(T('chiefReady',{title:T('chiefTitleBoss',{floor:b.floorHint,name:b.monName})}));
+  }
+ });
+ return notes;
+}
+function recordChiefBountyRetreat(deepest){
+ const cb=ensureChiefBounties();if(!cb)return;
+ cb.list.forEach(b=>{
+  if(!b.claimed&&b.kind==='depth'&&deepest>=b.target)b.progress=b.target;
+ });
+}
+function claimChiefBounty(b){
+ if(!b||b.claimed||!isChiefBountyDone(b))return;
+ b.claimed=true;
+ S.gold+=b.rewardGold;
+ if(b.rewardHerbs>0)S.herbs+=b.rewardHerbs;
+ if(b.rewardMat&&b.rewardMatCount>0)addMaterial(b.rewardMat,b.rewardMatCount);
+ const expR=b.rewardExp>0?gainExp(b.rewardExp):null;
+ sfx('victory');renderParty();
+ const parts=[`${b.rewardGold} G`];
+ if(b.rewardHerbs>0)parts.push(`藥草 ×${b.rewardHerbs}`);
+ if(b.rewardMat&&b.rewardMatCount>0&&MATERIALS[b.rewardMat])parts.push(`${MATERIALS[b.rewardMat].name} ×${b.rewardMatCount}`);
+ if(expR)parts.push(`經驗 +${expR.gained}`);
+ openChiefBoard(T('chiefClaimedToast',{rewards:parts.join('・')}));
+ checkpoint({name:'map',objective:'點食堂、酒館、村長懸賞或地下城入口標籤直接進去'});
+}
+function openChiefBoard(notice){
+ const cb=ensureChiefBounties();
+ const panel=panelShell(T('chiefBoardTitle'));
+ panel.classList.add('chiefBoardPanel');
+ const headTitle=panel.querySelector('.panelHead h3, .panelHead strong, .panelHead span');
+ if(headTitle){headTitle.dataset.tKey='chiefBoardTitle';headTitle.dataset.tVars='{}'}
+ const closeBtn=panel.querySelector('.panelHead button');
+ if(closeBtn)closeBtn.onclick=()=>{clearPanelOverlay();startMap()};
+ const allClaimed=cb.list.every(b=>b.claimed);
+ panel.append(tEl('div','bagMsg','chiefGreeting',{allDone:allClaimed}));
+ if(notice)panel.append(el('div','bountyBanner done',notice));
+ const list=el('div','chiefList');
+ cb.list.forEach(b=>{
+  const done=isChiefBountyDone(b);
+  const card=el('div','chiefCard'+(b.claimed?' claimed':done?' ready':''));
+  const head=el('div','chiefCardHead');
+  head.append(img(b.sprite,'chiefIcon'));
+  const info=el('div','chiefInfo');
+  const titleKey=b.kind==='hunt'?'chiefTitleHunt':b.kind==='boss'?'chiefTitleBoss':'chiefTitleDepth';
+  const titleVars=b.kind==='hunt'?{name:b.monName,max:b.target}:b.kind==='boss'?{floor:b.floorHint,name:b.monName}:{floor:b.target};
+  info.append(tEl('strong','',titleKey,titleVars));
+  const subKey=b.kind==='hunt'?'chiefSubHunt':b.kind==='boss'?'chiefSubBoss':'chiefSubDepth';
+  const subVars=b.kind==='hunt'?{floor:b.floorHint,cur:b.progress,max:b.target}:b.kind==='boss'?{floor:b.floorHint,cur:b.progress,max:b.target}:{floor:b.target,done};
+  info.append(tEl('div','chiefSub',subKey,subVars));
+  head.append(info);
+  const rew=el('div','chiefRewards');
+  rew.append(el('span','chiefRewChip',`+${b.rewardGold} G`));
+  if(b.rewardHerbs>0)rew.append(el('span','chiefRewChip',`藥草 ×${b.rewardHerbs}`));
+  if(b.rewardMat&&b.rewardMatCount>0&&MATERIALS[b.rewardMat])rew.append(el('span','chiefRewChip',`${MATERIALS[b.rewardMat].name} ×${b.rewardMatCount}`));
+  if(b.rewardExp>0)rew.append(el('span','chiefRewChip',`經驗 +${b.rewardExp}`));
+  let btn;
+  if(b.claimed){btn=tEl('button','secondary','chiefBtnClaimed');btn.disabled=true}
+  else if(done){btn=tEl('button','','chiefBtnClaim');btn.onclick=()=>claimChiefBounty(b)}
+  else{
+   btn=b.kind==='depth'
+    ?tEl('button','secondary','chiefBtnDepthTodo',{floor:b.target})
+    :tEl('button','secondary','chiefBtnProg',{cur:b.progress,max:b.target});
+   btn.disabled=true;
+  }
+  card.append(head,rew,btn);
+  list.append(card);
+ });
+ panel.append(list);
+ const btns=el('div','panelBtns');
+ const back=el('button','secondary wide','返回城鎮');
+ back.onclick=()=>{clearPanelOverlay();startMap()};
+ btns.append(back);panel.append(btns);
+}
 function startMap(){clearPanelOverlay();S.scene='map';S.depth=1;S.inDungeon=false;S.pos={x:44,y:86};S.trail=[{x:44,y:86},{x:32,y:86},{x:32,y:86},{x:56,y:86},{x:56,y:86},{x:68,y:86},{x:68,y:86},{x:68,y:86}]; // v1.2.3 四人腳底同線
-renderParty();drawExplore('點食堂、酒館或地下城入口標籤直接進去'+(S.buffAtk>0?`（今日增益：全隊攻擊 +${S.buffAtk}，只限今天）`:S.foodBuff>0?`（食堂增益：明天全隊攻擊 +${S.foodBuff}，只限明天）`:''))}
+renderParty();drawExplore('點食堂、酒館、村長懸賞或地下城入口標籤直接進去'+(S.buffAtk>0?`（今日增益：全隊攻擊 +${S.buffAtk}，只限今天）`:S.foodBuff>0?`（食堂增益：明天全隊攻擊 +${S.foodBuff}，只限明天）`:''))}
 function tryEnterDungeon(){
  if(S.returnedToday){S.pos={x:50,y:34};drawExplore('今天已經回來了，先去食堂結算休息，明天再深入。');return}
  if(S.party.length<4){S.pos={x:50,y:34};drawExplore('先去橡木酒館招募滿 4 人再深入！');return}
@@ -14,6 +162,9 @@ function tryEnterDungeon(){
  const panel=panelShell(T('floorPreviewTitle',{cp,last}));
  const bo=typeof dailyOrderBannerEl==='function'?dailyOrderBannerEl():null;
  if(bo)panel.append(bo);
+ const cbo=chiefBountyBannerEl();
+ if(cbo)panel.append(cbo);
+ const cb=ensureChiefBounties();
  if(S.buffAtk>0)panel.append(el('div','bagMsg',`今日增益：全隊攻擊 +${S.buffAtk}（只限今天，不疊加）`));
  const list=el('div','floorPickList');
  floors.forEach(d=>{
@@ -31,6 +182,17 @@ function tryEnterDungeon(){
    chip.append(img(ing.icon),el('span','',ing.name+(match?' ★懸賞':'')));
    drops.append(chip);
   });
+  if(cb){
+   cb.list.forEach(b=>{
+    if(b.claimed||isChiefBountyDone(b))return;
+    const hit=(b.kind==='hunt'&&b.floorHint<=d)||(b.kind==='boss'&&isBossFloor(d)&&BOSS_ROTATION[(d/3-1)%BOSS_ROTATION.length].key===b.monKey);
+    if(hit){
+     const chip=el('span','floorDropChip chiefMatch');
+     chip.append(img(b.sprite),el('span','',`${b.monName} ⚔️懸賞`));
+     drops.append(chip);
+    }
+   });
+  }
   const go=el('button','',`↓ 從 B${d} 開始探索`);
   go.onclick=()=>{clearPanelOverlay();S.depth=d;enterDungeon()};
   card.append(head,drops,go);list.append(card);
@@ -111,7 +273,7 @@ function enterDungeon(){
  drawFloorMap(`↓ B${S.depth} 探索開始！打贏守樓梯的小Boss才能下樓，留意牆壁裂縫。${buffNote}${cpNote}`);
 }
 function descend(){sfx('descend');S.depth++;enterDungeon()}
-function retreat(){sfx('retreat');S.lastRunLootText=runLootSummaryText();S.runLoot=null;
+function retreat(){sfx('retreat');recordChiefBountyRetreat(Math.max(S.depth||1,S.maxDepth||1));S.lastRunLootText=runLootSummaryText();S.runLoot=null;
  S.inDungeon=false;S.returnedToday=true;S.floor=null;renderParty();returnTown('retreat')}
 // ===== 每層探索地圖（v0.8.0 階段2）：9 個節點，兩條分岔路在營火匯合，小Boss 守往下樓梯 =====
 // 分佈：樓梯口・戰鬥・（採集/隨機事件）・（陷阱或謎題/寶箱）・營火・小Boss（每3層為守護者）・下樓梯
@@ -628,17 +790,21 @@ function drawExplore(objective){
   const townImg=wide?DATA.town_wide:DATA.overworld;
   st.style.backgroundImage=`url(${townImg})`;st.style.backgroundPosition='center';
   field=el('div','mapWrap');field.style.backgroundImage=`url(${townImg})`;st.append(field);
-  const place=(label,x,y,fn)=>{const b=el('button','mapPlace',label);b.style.left=x+'%';b.style.top=y+'%';
+  const place=(label,x,y,fn,cls)=>{const b=el('button','mapPlace'+(cls?' '+cls:''),label);b.style.left=x+'%';b.style.top=y+'%';
    b.onclick=ev=>{ev.stopPropagation();fn()};field.append(b)};
-  if(wide){ // 橫版圖：左食堂屋頂 (19.5,64.5)、右酒館屋頂 (77.5,70.5)、洞口下方小路 (50,23.5)
+  const chiefReady=chiefClaimableCount();
+  const chiefLabel=chiefReady>0?`⚔️ 村長懸賞 !${chiefReady}`:'⚔️ 村長懸賞';
+  if(wide){ // 橫版圖：左食堂屋頂 (19.5,64.5)、右酒館屋頂 (77.5,70.5)、洞口下方小路 (50,23.5)、廣場中央村長懸賞 (50,52)
    place(' 地下城食堂',19.5,64.5,restaurantVisit);
    place(' 橡木酒館',77.5,70.5,()=>tavern('老闆娘：歡迎光臨橡木酒館！今天有幾位冒險者在找隊伍喔。'));
    place('↓ 地下城入口',50,23.5,tryEnterDungeon);
+   place(chiefLabel,50,52,()=>openChiefBoard(),chiefReady>0?'hasAlert':'');
    place('轉職',50,93,()=>leaderSelect('town'));
-  }else{ // 直版圖：左食堂 (20,70)、右酒館 (79,72.5)、洞口下方 (50,27)
+  }else{ // 直版圖：左食堂 (20,70)、右酒館 (79,72.5)、洞口下方 (50,27)、廣場中央村長懸賞 (50,52)
    place(' 地下城食堂',20,70,restaurantVisit);
    place(' 橡木酒館',79,72.5,()=>tavern('老闆娘：歡迎光臨橡木酒館！今天有幾位冒險者在找隊伍喔。'));
    place('↓ 地下城入口',50,27,tryEnterDungeon);
+   place(chiefLabel,50,52,()=>openChiefBoard(),chiefReady>0?'hasAlert':'');
    place('轉職',50,94,()=>leaderSelect('town'));
   }
  }else{st.style.backgroundPosition='center';addDepthTint(st)}

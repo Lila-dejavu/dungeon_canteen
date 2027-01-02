@@ -328,6 +328,7 @@ function winBattle(){
  col.deepest=Math.max(col.deepest||0,d);
  B.foes.forEach(f=>{col.monsters[f.mat]=(col.monsters[f.mat]||0)+1});
  const achNotes=checkAchievements(true);
+ const chiefNotes=typeof recordChiefBountyKill==='function'?recordChiefBountyKill(B.foes,d,boss):[];
  const expGain=B.foes.reduce((a,f)=>a+(f.exp||7),0);
  const bondNote=gainAffinity(3,'一起冒險');
  const expR=gainExp(expGain); // Boss 給大量經驗，走同一套門檻，不再直接升一級
@@ -336,7 +337,7 @@ function winBattle(){
  const head=boss?`B${d} 守護者倒下！`:mini?`B${d} 小Boss倒下，樓梯開了！`:`B${d} 勝利！`;
  const loot=[drops.filter(x=>x!==exIng).length?`食材 ${drops.filter(x=>x!==exIng).map(x=>`【${x.rarity}】${x.name}`).join('、')}`:'',
   `素材 ${matDrops.map(m=>`${MATERIALS[m.key].name}×${m.count}`).join('、')}`].filter(Boolean).join('｜');
- const msg=`${head}金幣 ${goldBefore} → ${S.gold} G（戰鬥 +${gold} G${S.gold>goldAfterBattle?`・成就 +${S.gold-goldAfterBattle} G`:''}）・經驗 +${expR.gained}（${S.exp}/${expNeed(S.party[0].lv)}）${bondNote?'・'+bondNote:''}${expR.leveled?`LEVEL UP Lv.${expR.toLv}！\n${levelGainText(expR)}`:''}${achNotes.length?'\n '+achNotes.join('、'):''}`
+ const msg=`${head}金幣 ${goldBefore} → ${S.gold} G（戰鬥 +${gold} G${S.gold>goldAfterBattle?`・成就 +${S.gold-goldAfterBattle} G`:''}）・經驗 +${expR.gained}（${S.exp}/${expNeed(S.party[0].lv)}）${bondNote?'・'+bondNote:''}${expR.leveled?`LEVEL UP Lv.${expR.toLv}！\n${levelGainText(expR)}`:''}${achNotes.length?'\n '+achNotes.join('、'):''}${chiefNotes.length?'\n '+chiefNotes.join('｜'):''}`
   +`\n ${loot}${exIng?exclusiveNote:''}${pendingNote()}`
   +(exIng?'':exclusiveNote)
   +(crackNote?'\n'+crackNote:'');

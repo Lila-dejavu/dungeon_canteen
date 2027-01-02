@@ -2011,3 +2011,21 @@ header small{margin-left:5px}
  .leaderPanel .lookBtn img{height:84px}
  .leaderPanel .lookBtn span{font-size:13px}
 }
+
+/* ===== v1.4.3 村長怪物懸賞佈告欄與城鎮提醒 ===== */
+.mapPlace.hasAlert{border-color:#ffd94d;background:linear-gradient(#7a4b10,#4a2a08);color:#fff3c4;box-shadow:0 0 12px #ffd94d99;animation:chiefPulse 1.5s ease-in-out infinite alternate}
+@keyframes chiefPulse{from{box-shadow:0 0 6px #ffd94d66}to{box-shadow:0 0 16px #ffd94dcc}}
+.bountyBanner.chief{border-color:#f09c5a;background:linear-gradient(90deg,#3f213b,#231a42);color:#ffe4cc}
+.bountyBanner.chief.ready{border-color:#ffd94d;background:linear-gradient(90deg,#593a0d,#35224f);color:#fff3c4}
+.floorDropChip.chiefMatch{border-color:#ff9466;background:#4a1f2d;color:#ffd9c4;box-shadow:0 0 8px #ff946655}
+.chiefList{display:flex;flex-direction:column;gap:10px;margin:8px 0}
+.chiefCard{background:#1d1538;border:2px solid #7d68b8;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.chiefCard.ready{border-color:#ffd94d;background:linear-gradient(135deg,#3a2815,#241942);box-shadow:0 0 12px #ffd94d44}
+.chiefCard.claimed{opacity:.72;border-color:#5b8f6b}
+.chiefCardHead{display:flex;align-items:center;gap:10px}
+.chiefIcon{width:46px;height:46px;object-fit:contain;flex:0 0 auto;background:#120d22;border:1.5px solid #6b58a6;border-radius:10px;padding:3px}
+.chiefInfo{display:flex;flex-direction:column;gap:3px;min-width:0}
+.chiefInfo strong{color:#ffe28a;font-size:15px}
+.chiefSub{color:#cbbcf5;font-size:12.5px;font-weight:800}
+.chiefRewards{display:flex;flex-wrap:wrap;gap:6px}
+.chiefRewChip{background:#2b2050;border:1.5px solid #8a73c9;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:900;color:#fff8e7}
